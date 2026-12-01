@@ -1,10 +1,252 @@
+@import '@fontsource-variable/space-grotesk';
+@import '@fontsource-variable/plus-jakarta-sans';
 @import 'tailwindcss';
+@import './tokens.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
-@source '../js/**/*.vue';
+@source '../js/**/*.{vue,js}';
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-highest: var(--highest);
+  --color-well: var(--well);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-rule: var(--rule);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-link: var(--link);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-success: var(--success);
+  --color-success-fill: var(--success-fill);
+  --color-on-success-fill: var(--on-success-fill);
+  --color-danger: var(--danger);
+  --color-danger-fill: var(--danger-fill);
+  --color-on-danger-fill: var(--on-danger-fill);
+  --color-violet: var(--violet);
+  --color-teal: var(--teal);
+  --color-scrim: var(--scrim);
+  /* The brand plinth looks the same in both themes */
+  --color-plinth: #005f8f;
+  --color-plinth-deep: #004c73;
+  --color-plinth-ink: #ffffff;
+  --color-plinth-muted: #d5ecf9;
+  --color-plinth-accent: #ffd43b;
+
+  --font-display: 'Space Grotesk Variable', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+
+  --shadow-*: initial;
+  --shadow-hard: 3px 3px 0 0 var(--shadow-accent);
+  --shadow-primary: 3px 3px 0 0 var(--shadow-primary-color);
+  --shadow-card: 5px 5px 0 0 var(--shadow-color);
+  --shadow-modal: 8px 8px 0 0 var(--shadow-accent);
+}
+
+@layer base {
+  *,
+  ::before,
+  ::after {
+    border-radius: 0 !important;
+    border-color: var(--line);
+  }
+
+  html {
+    background: var(--canvas);
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    min-height: 100vh;
+    background: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  .dark :focus-visible {
+    outline-color: var(--accent);
+  }
+
+  button:not(:disabled),
+  [role='button']:not([aria-disabled='true']),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  [role='region'] {
+    position: relative;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* Type scale: the design scale with an 11px floor for legibility */
+@utility t-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 1.4rem + 2.2vw, 3rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+@utility t-h1 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.625rem, 1.25rem + 1.4vw, 2.25rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+@utility t-h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+@utility t-h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.0625rem;
+  line-height: 1.4;
+}
+@utility t-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+@utility t-micro {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.6875rem;
+  line-height: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+@utility t-data {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+/* Page container: 1440px desktop standard */
+@utility shell {
+  width: 100%;
+  max-width: 90rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+  @media (width >= 48rem) {
+    padding-inline: 1.5rem;
+  }
+}
+
+@layer components {
+  .card {
+    background: var(--surface);
+    border: 2px solid var(--line);
+    box-shadow: 5px 5px 0 0 var(--shadow-color);
+    min-width: 0;
+  }
+
+  .card-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.875rem 1.25rem;
+    background: var(--raised);
+    border-bottom: 2px solid var(--line);
+  }
+
+  .control {
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0.5rem 0.75rem;
+    background: var(--well);
+    color: var(--ink);
+    border: 2px solid var(--line);
+    font-family: var(--font-display);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+  .control::placeholder {
+    color: var(--subtle);
+    opacity: 1;
+  }
+  .control:focus-visible {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 2px 2px 0 0 var(--primary);
+  }
+  .dark .control:focus-visible {
+    border-color: var(--accent);
+    box-shadow: 2px 2px 0 0 var(--accent);
+  }
+  .control[aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+  .control:read-only:not(select) {
+    color: var(--muted);
+  }
+  textarea.control {
+    font-family: var(--font-body);
+    line-height: 1.6;
+    resize: vertical;
+  }
+
+  .press:active:not(:disabled) {
+    transform: translate(3px, 3px);
+    box-shadow: none;
+  }
 }

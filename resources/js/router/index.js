@@ -1,0 +1,35 @@
+// Two addresses: /login (every sign-in screen) and / (Home). Laravel locks every
+// page except /login; this guard keeps the Vue app in step with it.
+import { createRouter, createWebHistory } from 'vue-router'
+
+import { setScreen } from '@/composables/useAuthScreen'
+import AuthLayout from '@/layouts/AuthLayout.vue'
+import { useAuthStore } from '@/stores/auth'
+import HomeView from '@/views/HomeView.vue'
+
+export const routes = [
+  { path: '/login', name: 'login', component: AuthLayout },
+  { path: '/', name: 'home', component: HomeView },
+  { path: '/:pathMatch(.*)*', redirect: { name: 'home' } },
+]
+
+export function createAppRouter(history = createWebHistory()) {
+  const router = createRouter({ history, routes })
+
+  // Locked by default: every route except 'login' needs a signed-in user.
+  router.beforeEach((to) => {
+    const auth = useAuthStore()
+    if (to.name !== 'login' && !auth.isSignedIn) return { name: 'login' }
+    if (to.name === 'login' && auth.isSignedIn) return { name: 'home' }
+    return true
+  })
+
+  router.afterEach((to) => {
+    if (to.name === 'home') {
+      setScreen('sign-in') // the next visit to /login starts at the beginning
+      document.title = 'Home · LancerSky'
+    }
+  })
+
+  return router
+}

@@ -21,7 +21,9 @@ class SessionController extends Controller
      */
     public function store(LoginRequest $request, PasswordResetVerification $verification): UserResource
     {
-        if (! Auth::attempt($request->validated())) {
+        // "remember" is not a credential: it only decides whether to also set the
+        // long-lived "remember me" cookie.
+        if (! Auth::attempt($request->safe()->only(['email', 'password']), $request->boolean('remember'))) {
             throw ValidationException::withMessages([
                 'email' => 'These credentials do not match our records.',
             ]);

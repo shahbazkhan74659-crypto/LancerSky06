@@ -1,0 +1,65 @@
+/* Light: "Warm Paper" palette from DESIGN.md */
+:root {
+  color-scheme: light;
+  --canvas: #f2f0e9;
+  --surface: #ffffff;
+  --raised: #e6e3d9;
+  --highest: #d9d5c7;
+  --well: #fbfaf6;
+  --ink: #0b1622;
+  --muted: #33445a;
+  --subtle: #4d5e74;
+  --line: #0b1622;
+  --rule: #b9b5a8;
+  --primary: #006699;
+  --on-primary: #ffffff;
+  --link: #005a87;
+  --accent: #ffd43b;
+  --on-accent: #0b1622;
+  --accent-ink: #6b4f00;
+  --success: #0b5f45;
+  --success-fill: #9bebc4;
+  --on-success-fill: #06301f;
+  --danger: #a51f18;
+  --danger-fill: #ffb4ab;
+  --on-danger-fill: #4d0804;
+  --violet: #4b32a8;
+  --teal: #00595f;
+  --shadow-color: #0b1622;
+  --shadow-accent: #0b1622;
+  --shadow-primary-color: #0b1622;
+  --scrim: rgb(11 17 24 / 75%);
+}
+
+/* Dark: values taken from the screen designs */
+.dark {
+  color-scheme: dark;
+  --canvas: #0e141b;
+  --surface: #171e26;
+  --raised: #242a32;
+  --highest: #2f353d;
+  --well: #090f16;
+  --ink: #e4eaf3;
+  --muted: #bec8d0;
+  --subtle: #9ba6af;
+  --line: #3e484f;
+  --rule: #2c353d;
+  --primary: #5cc8ff;
+  --on-primary: #00283a;
+  --link: #9bdaff;
+  --accent: #efc52b;
+  --on-accent: #231b00;
+  --accent-ink: #f3cd45;
+  --success: #6ff0b7;
+  --success-fill: #4fd39c;
+  --on-success-fill: #00301d;
+  --danger: #ffb4ab;
+  --danger-fill: #93000a;
+  --on-danger-fill: #ffdad6;
+  --violet: #c4b5ff;
+  --teal: #63e0e6;
+  --shadow-color: #00344a;
+  --shadow-accent: #000000;
+  --shadow-primary-color: #0a76ad;
+  --scrim: rgb(5 9 14 / 85%);
+}

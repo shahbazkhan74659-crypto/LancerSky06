@@ -18,6 +18,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Throwable;
 
@@ -119,8 +120,8 @@ class PasswordResetController extends Controller
     }
 
     /**
-     * Set the new password. Every existing session of that user ends; they sign
-     * in again with the new password.
+     * Set the new password. Every existing session and "remember me" cookie of
+     * that user ends; they sign in again with the new password.
      */
     public function reset(ResetPasswordRequest $request): JsonResponse
     {
@@ -138,7 +139,10 @@ class PasswordResetController extends Controller
         }
 
         DB::transaction(function () use ($user, $password) {
-            $user->forceFill(['password' => $password])->save(); // hashed by the model's cast
+            $user->forceFill([
+                'password' => $password, // hashed by the model's cast
+                'remember_token' => Str::random(60), // old remember cookies stop working
+            ])->save();
 
             DB::table(config('session.table'))->where('user_id', $user->id)->delete();
         });

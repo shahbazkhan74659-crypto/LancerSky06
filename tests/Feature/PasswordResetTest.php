@@ -335,6 +335,17 @@ class PasswordResetTest extends TestCase
             ->assertOk();
     }
 
+    public function test_a_reset_replaces_the_remember_token(): void
+    {
+        $user = $this->verified();
+        $user->forceFill(['remember_token' => 'token-before-reset'])->save();
+
+        $this->reset()->assertOk();
+
+        $this->assertNotSame('token-before-reset', $user->fresh()->remember_token);
+        $this->assertSame(60, strlen($user->fresh()->remember_token));
+    }
+
     public function test_a_reset_gives_a_first_password_to_an_account_without_one(): void
     {
         $user = User::factory()->create(['email' => 'a@example.com', 'password' => null]);

@@ -1,19 +1,36 @@
 <script setup>
-import { ref } from 'vue';
+import { ConfigProvider } from 'reka-ui'
+import { onBeforeUnmount, watch } from 'vue'
+import { RouterView, useRoute, useRouter } from 'vue-router'
 
-const count = ref(0);
+import ToastHost from '@/components/ui/ToastHost.vue'
+import { useToast } from '@/composables/useToast'
+import { useAuthStore } from '@/stores/auth'
+import { onStorageError } from '@/utils/storage'
+
+const auth = useAuthStore()
+const route = useRoute()
+const router = useRouter()
+const toast = useToast()
+
+onBeforeUnmount(
+  onStorageError(() =>
+    toast.error('Browser storage is full or blocked. Changes may not be saved.'),
+  ),
+)
+
+// Leaving the session (sign out) always returns to the sign-in screen.
+watch(
+  () => auth.isSignedIn,
+  (signedIn) => {
+    if (!signedIn && route.name !== 'login') router.replace({ name: 'login' })
+  },
+)
 </script>
 
 <template>
-    <main class="flex min-h-screen flex-col items-center justify-center gap-6 bg-slate-50 px-4 text-slate-900">
-        <h1 class="text-3xl font-semibold">LancerSky</h1>
-        <p class="text-slate-600">Laravel, Vite and Vue are working.</p>
-        <button
-            type="button"
-            class="rounded-lg bg-slate-900 px-5 py-2 font-medium text-white hover:bg-slate-700"
-            @click="count++"
-        >
-            Clicked {{ count }} times
-        </button>
-    </main>
+  <ConfigProvider dir="ltr" locale="en-IN">
+    <RouterView />
+    <ToastHost />
+  </ConfigProvider>
 </template>

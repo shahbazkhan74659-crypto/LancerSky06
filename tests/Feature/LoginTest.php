@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Database\Factories\UserFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Testing\TestResponse;
 use Tests\TestCase;
@@ -102,9 +103,10 @@ class LoginTest extends TestCase
 
     public function test_the_old_sign_up_endpoints_are_gone(): void
     {
+        // Unknown addresses are locked like everything else: 401 for a guest.
         foreach (['/api/auth/otp/request', '/api/auth/otp/verify', '/api/auth/register'] as $path) {
             $this->postJson($path, ['email' => 'new@example.com', 'code' => '123456'])
-                ->assertNotFound();
+                ->assertUnauthorized();
         }
 
         $this->assertSame(0, User::count());
@@ -144,6 +146,65 @@ class LoginTest extends TestCase
         }
 
         $this->login('user21@example.com')->assertStatus(429);
+    }
+
+    // ---- remember me ----------------------------------------------------
+
+    private function rememberCookie(): string
+    {
+        return Auth::guard('web')->getRecallerName();
+    }
+
+    public function test_remember_me_sets_a_thirty_day_cookie(): void
+    {
+        $user = $this->user();
+
+        $response = $this->postJson('/api/auth/login', [
+            'email' => 'a@example.com', 'password' => UserFactory::PASSWORD, 'remember' => true,
+        ])->assertOk()->assertCookie($this->rememberCookie());
+
+        $this->assertEqualsWithDelta(
+            now()->addDays(30)->timestamp,
+            $response->getCookie($this->rememberCookie())->getExpiresTime(),
+            5,
+        );
+        $this->assertNotNull($user->fresh()->remember_token);
+        $response->assertJsonMissingPath('remember_token');
+    }
+
+    public function test_without_remember_me_there_is_no_remember_cookie(): void
+    {
+        $this->user();
+
+        $this->login()->assertOk()->assertCookieMissing($this->rememberCookie());
+
+        $this->postJson('/api/auth/login', [
+            'email' => 'a@example.com', 'password' => UserFactory::PASSWORD, 'remember' => false,
+        ])->assertOk()->assertCookieMissing($this->rememberCookie());
+    }
+
+    public function test_the_remember_cookie_alone_signs_in_again_until_the_token_changes(): void
+    {
+        $user = $this->user();
+        $user->forceFill(['remember_token' => 'the-first-token'])->save();
+        $cookie = $user->id.'|the-first-token|'.Auth::guard('web')->hashPasswordForCookie($user->password);
+
+        $this->withCredentials()->withCookie($this->rememberCookie(), $cookie)
+            ->getJson('/api/me')->assertOk();
+
+        $user->forceFill(['remember_token' => 'a-new-token'])->save();
+        Auth::forgetGuards();
+        $this->flushSession();
+
+        $this->withCredentials()->withCookie($this->rememberCookie(), $cookie)
+            ->getJson('/api/me')->assertUnauthorized();
+    }
+
+    public function test_remember_must_be_true_or_false(): void
+    {
+        $this->postJson('/api/auth/login', [
+            'email' => 'a@example.com', 'password' => 'x', 'remember' => 'sometimes',
+        ])->assertStatus(422)->assertJsonValidationErrors('remember');
     }
 
     // ---- me and logout --------------------------------------------------

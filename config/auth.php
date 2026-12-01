@@ -41,6 +41,8 @@ return [
         'web' => [
             'driver' => 'session',
             'provider' => 'users',
+            // Minutes a "remember me" sign-in lasts: 30 days.
+            'remember' => 60 * 24 * 30,
         ],
     ],
 

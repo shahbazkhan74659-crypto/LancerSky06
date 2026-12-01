@@ -16,16 +16,15 @@ class AppShellTest extends TestCase
      * list makes something public, so do it on purpose.
      */
     private const PUBLIC_ROUTES = [
-        '/',
+        'login', // the sign-in screens: the only page open to everyone
         'api/auth/login',
         'api/auth/password/forgot',
         'api/auth/password/verify',
         'api/auth/password/continue', // refuses without a verified code
         'api/auth/password/reset', // refuses without a verified code
-        'up', // Laravel's health check: shows only that the app is running
     ];
 
-    private const PAGES = ['/home', '/profile', '/a-page-added-later', '/a/nested/page'];
+    private const PAGES = ['/', '/home', '/profile', '/up', '/a-page-added-later', '/a/nested/page'];
 
     protected function setUp(): void
     {
@@ -36,13 +35,13 @@ class AppShellTest extends TestCase
 
     public function test_the_sign_in_page_is_public(): void
     {
-        $this->get('/')->assertOk()->assertSee('id="app"', false);
+        $this->get('/login')->assertOk()->assertSee('id="app"', false);
     }
 
     public function test_guests_are_sent_to_sign_in_from_every_other_page(): void
     {
         foreach (self::PAGES as $path) {
-            $this->get($path)->assertRedirect('/');
+            $this->get($path)->assertRedirect('/login');
         }
     }
 
@@ -55,9 +54,17 @@ class AppShellTest extends TestCase
         }
     }
 
-    public function test_an_unknown_api_address_is_not_found(): void
+    public function test_an_unknown_api_address_is_locked_then_not_found(): void
     {
-        $this->getJson('/api/nothing-here')->assertNotFound();
+        foreach (['/api', '/api/nothing-here', '/api/a/b'] as $path) {
+            $this->getJson($path)->assertUnauthorized();
+        }
+
+        $this->actingAs(User::factory()->create());
+
+        foreach (['/api', '/api/nothing-here', '/api/a/b'] as $path) {
+            $this->getJson($path)->assertNotFound();
+        }
     }
 
     public function test_every_route_requires_login_unless_listed_as_public(): void
@@ -73,6 +80,6 @@ class AppShellTest extends TestCase
 
     public function test_the_shell_hands_out_the_csrf_cookie_the_vue_app_needs(): void
     {
-        $this->get('/')->assertCookie('XSRF-TOKEN');
+        $this->get('/login')->assertCookie('XSRF-TOKEN');
     }
 }
