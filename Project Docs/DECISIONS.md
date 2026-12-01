@@ -43,7 +43,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: Passwordless email OTP, SendGrid in production and SMTP in development
 
-- Status: **Passwordless sign-in superseded 2026-11-27** (see "Password sign-in without sign-up"); the mail choices still apply. SMTP is configured but its credentials are blank; SendGrid not set up
+- Status: **Passwordless sign-in superseded 2026-11-27** (see "Password sign-in without sign-up"); the mail choices still apply. Gmail SMTP works in development (2026-12-01); SendGrid not set up
 - Date: 2026-11-24
 - Context: The owner chose SendGrid for production and SMTP for development.
 - Decision: Login is by email OTP. The mail driver is selected by environment config. No SMS or phone OTP in v1.0.

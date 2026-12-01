@@ -105,7 +105,7 @@ All paths are under `resources/js/`.
 ### Configuration
 
 - **Database:** local PostgreSQL service on `127.0.0.1:5432`, database `lancersky06`, user `postgres`. `config/database.php` reads `PG_USERNAME` and `PG_PASSWORD` for `pgsql` (see `DECISIONS.md`).
-- **`.env`:** `APP_NAME=LancerSky`; sessions, queue and cache use the database; `MAIL_MAILER=smtp` (Gmail, `smtp.gmail.com:587`, app password; the username, password and sender are still blank, so no email can be sent). It holds the secrets and stays out of git.
+- **`.env`:** `APP_NAME=LancerSky`; sessions, queue and cache use the database; `MAIL_MAILER=smtp` (Gmail, `smtp.gmail.com:587`, app password); a real reset email was sent and its code accepted on 2026-12-01. It holds the secrets and stays out of git.
 
 ### Access (locked by default)
 

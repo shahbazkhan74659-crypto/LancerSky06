@@ -4,7 +4,7 @@
 
 **State on 2026-12-01:** restart from scratch. The authentication backend is built, connected to PostgreSQL and tested, and the owner account exists; it is committed and pushed. The screens are not done.
 
-- [ ] Owner: fill `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM_ADDRESS` in `.env`, then check a real email.
+- [x] Mail values filled in `.env` by the owner; a real reset email and its code tested (2026-12-01).
 - [x] Create the `lancersky06` database, run the migrations and repeat the HTTP check on PostgreSQL (2026-12-01).
 - [ ] Owner's say-so needed before dropping the test database `lancersky06_test`.
 - [ ] Owner's say-so needed before deleting the leftover `public/hot` file (the page loads blank until Vite runs again).

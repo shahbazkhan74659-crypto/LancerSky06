@@ -8,10 +8,10 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 - **Restart:** LancerSky is being rebuilt from scratch in `C:\LancerSky`. The idea, goals and scope are unchanged (`PROJECT.md`).
 - **Built:** Laravel 13.44.1 on PHP 8.5.12, with Vite 8, Vue 3 and Tailwind CSS 4 (`/` shows a starter component), and the authentication backend. No sign-in screens.
-- **Database:** PostgreSQL `lancersky06` created and migrated; one user, the owner. `lancersky06_test` has no users (its 2 test users were deleted); other test rows remain. The mail values in `.env` are still blank. The old SQLite file is unused.
+- **Database:** PostgreSQL `lancersky06` created and migrated; one user, the owner. `lancersky06_test` has no users (its 2 test users were deleted); other test rows remain. The mail values in `.env` are filled. The old SQLite file is unused.
 - **Git:** branch `main`, remote `shahbazkhan74659-crypto/LancerSky06`. The authentication work and `Project Docs/` (no longer ignored) were committed and pushed on 2026-12-01 at the owner's request.
-- **Tests:** 69 passed (in-memory SQLite), style check passed, 31 HTTP checks passed on SQLite and on PostgreSQL (`lancersky06_test`). No real email sent.
-- **Next:** fill the mail values (`TASKS.md`).
+- **Tests:** 69 passed (in-memory SQLite), style check passed, 31 HTTP checks passed on SQLite and on PostgreSQL (`lancersky06_test`). A real reset email was sent through Gmail and its code accepted.
+- **Next:** the first feature after sign-in has not been chosen; the sign-in screens are not built (`TASKS.md`).
 
 ### Progress (chronological log)
 
@@ -30,6 +30,7 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 - `.gitignore` found without the `Project Docs/` line (not changed by Claude).
 - Docs brought up to date at the owner's request.
 - At the owner's request, everything was committed and pushed, including `Project Docs/` for the first time.
+- The owner filled the mail values; a real reset email was sent, and with its code `verify`, `continue`, `me`, `logout` and refusal of a reused code passed on `lancersky06` (run by the owner). The password was not changed.
 
 ### Learning
 
