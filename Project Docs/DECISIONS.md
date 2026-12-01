@@ -362,3 +362,12 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision (owner): copy those screens as they look, show all five at `/login` without changing the address, connect them to the backend, and use `/` as Home (no `/home`). Only `/login` is open to everyone, so `/up` is locked as well. "Remember me" must work. Demo content is removed and the footer line reads "Private workspace · Secure session". Home is a placeholder for now.
 - Reasoning: Not stated beyond the choices.
 - Consequences: This replaces the neumorphic design and brings in Pinia and Reka UI. The sign-in API calls and the files in `public/` stay public by necessity. Remembered sign-in lasts 30 days (chosen by Claude in the approved plan). Hosting uptime checks need another method than `/up`. The browser Back button does not step between the screens.
+
+## Decision: On desktop the sign-in card fits the window and never scrolls
+
+- Status: Done 2026-12-01
+- Date: 2026-12-01
+- Context: The copied card was about 780px tall plus a theme-switch row, so common laptop screens had to scroll.
+- Decision (owner): on all five `/login` screens keep the whole card on screen, smaller, with no scrolling; desktop only for now; the theme switch stays in the top-right corner of the screen. Later the same day: the card is centred in the window. It has one fixed size on every screen, and the faint "LS" watermark was removed from the sign-in panel for consistency.
+- Reasoning: Owner's choice. The method (compact spacing, one card size, then scaling down) was Claude's proposal in the approved plan.
+- Consequences: The layout now differs from `C:\LancerSky_Frontend`. On short windows everything in the card is drawn smaller. Mobile views are deferred and still scroll. A new screen or longer content must fit the same card.

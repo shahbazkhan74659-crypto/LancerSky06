@@ -105,7 +105,8 @@ The meanings of Browse and Clients have not been given yet. (The owner renamed t
 
 As of 2026-12-01. The app is being **restarted from scratch** in `C:\LancerSky`; the idea, goals and scope are unchanged.
 
-- **Exists:** a new Laravel 13 project with Vite, Vue 3 and Tailwind CSS 4, and authentication end to end: sign-in with "Remember me" and password reset by emailed code on the screens at `/login`, light and dark themes, every other page locked, and a placeholder Home. It runs locally on PostgreSQL and sends real email through Gmail SMTP. It is not hosted.
+- **Authentication: done (2026-12-01).** Sign-in with "Remember me", password reset by emailed code, sign-out, no sign-up, and every other page locked. The five screens at `/login` are connected to the backend, have light and dark themes, and fit desktop windows without scrolling. A phone layout for them is deferred.
+- **Also exists:** the Laravel 13, Vite, Vue 3 and Tailwind CSS 4 base and a placeholder Home. It runs locally on PostgreSQL and sends real email through Gmail SMTP. It is not hosted.
 - **Not started:** every other product feature in this file.
 
 Details are in `ARCHITECTURE.md` and `TASKS.md`.

@@ -7,12 +7,13 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 ### Where things stand (current)
 
 - **Restart:** LancerSky is being rebuilt from scratch in `C:\LancerSky`. The idea, goals and scope are unchanged (`PROJECT.md`).
+- **Authentication: done** (marked by the owner on 2026-12-01).
 - **Built:** Laravel 13.44.1 on PHP 8.5.12 with Vite 8, Vue 3 and Tailwind CSS 4; authentication end to end (backend and the five screens at `/login`); a placeholder Home at `/`.
 - **Database:** PostgreSQL `lancersky06`: 7 migrations run, one user (the owner). `lancersky06_test`: 4 leftover test users (a@ to d@example.com). The mail values in `.env` are filled. The old SQLite file is unused.
-- **Git:** branch `main`, remote `shahbazkhan74659-crypto/LancerSky06`. All work, including the latest docs update, was committed and pushed on 2026-12-01 at the owner's request.
-- **Tests:** at the last run, 74 PHP tests, 11 frontend tests, the style check and the production build passed. Earlier the same day, 40 checks in headless Chrome against the real backend (`lancersky06_test`, mail to the log) passed.
-- **Not yet confirmed:** the owner has not reported trying the new screens; no reset code has been requested on `lancersky06` since they were built.
-- **Next:** the owner tries the screens, then chooses the next feature (`TASKS.md`).
+- **Git:** branch `main`, remote `shahbazkhan74659-crypto/LancerSky06`. All work, including the desktop card changes and docs, was committed and pushed on 2026-12-01 at the owner's request.
+- **Tests:** at the last run, 74 PHP tests, 14 frontend tests and the style check passed. Earlier the same day: the build, 90 desktop layout states (centred, no scrolling, 1024 x 543 and up) and the 38-check sign-in journey in headless Chrome passed.
+- **Seen in the database:** after the screens were built, a reset code was requested on `lancersky06` and used (06:08 UTC), and the account has a remember token.
+- **Next:** choose the next feature (`TASKS.md`).
 
 ### Progress (chronological log)
 
@@ -38,6 +39,12 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 - At the owner's request the sign-in screens and docs were committed and pushed, after 74 PHP tests, 11 frontend tests and the build passed.
 - The owner asked for both dev servers; Laravel started on port 8000 and Vite on 5174 (5173 was in use by the source frontend). They run only while that Claude session lives.
 - All docs reviewed against the code, Git and the databases and brought up to date at the owner's request.
+- Sign-in card made to fit desktop windows without scrolling on all five screens (approved plan): compact spacing, `useFitScale.js`, theme switch top right. Mobile views left as they were, at the owner's request. The test account made for the run was removed.
+- At the owner's request the card was measured in their Chrome (window 1366 x 543: gaps 62 px above, 14 px below) and centred (18 px above and below, 265 px each side).
+- The card differed by 6 px in width between sign-in and the other screens (its height was 679 px against 674, so it was scaled differently). It now has a fixed 1120 x 680 size; measured 835 x 507 on all five screens in the owner's Chrome, and 90 layout checks passed.
+- At the owner's request the faint "LS" watermark was removed from the sign-in blue panel, so all five screens match.
+- The owner declared authentication done; all docs updated to say so and to match the current state.
+- At the owner's request everything was committed and pushed, after 74 PHP tests, 14 frontend tests, the style check and the build passed.
 
 ### Learning
 

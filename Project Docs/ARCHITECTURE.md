@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status (2026-12-01): restart.** The app is being rebuilt from scratch. **Built:** the Laravel + Vite + Vue 3 + Tailwind base, the **authentication backend**, and the **five sign-in screens connected to it** at `/login`, with a placeholder Home at `/`. **Everything else below is the intended design (planned), not built**, unless it says it exists. Present-tense wording describes how it should work. Reasons are in `DECISIONS.md`. The sign-in design comes from `C:\LancerSky_Frontend`; references named `SDesign/` (older design) are in `C:\FreelanceApp\SDesign`.
+> **Status (2026-12-01): authentication is done.** The app is being rebuilt from scratch. **Built:** the Laravel + Vite + Vue 3 + Tailwind base and **authentication end to end** (backend, the five sign-in screens at `/login`, and the lock on every other page), with a placeholder Home at `/`. **Everything else below is the intended design (planned), not built**, unless it says it exists. Present-tense wording describes how it should work. Reasons are in `DECISIONS.md`. The sign-in design comes from `C:\LancerSky_Frontend`; references named `SDesign/` (older design) are in `C:\FreelanceApp\SDesign`.
 
 ## Stack
 
@@ -66,7 +66,7 @@ All paths are under `resources/js/`.
 - `composables/useAuthScreen.js`: which of the five screens shows, the order rules (reset screens need a requested, then a verified, code), memory across a refresh, and the page title. The browser's Back button does not step between screens.
 - `composables/useTheme.js`: dark unless this browser saved `light` (key `lancersky:theme`); the rule is repeated in `views/app.blade.php`.
 
-### Sign-in screens (built)
+### Sign-in screens (built; authentication is complete)
 
 > A screen changes only after the server has said yes. There is no sign-up.
 
@@ -79,7 +79,9 @@ All paths are under `resources/js/`.
 | `NewPasswordView` (Step 3) | New password with a strength bar | reset |
 
 - A 429 resend cooldown opens the code screen with its countdown; an expired verification (403) returns to the email screen with a message.
-- `layouts/AuthLayout.vue`: theme switch, framed card (form 5 of 12 columns, blue panel 7 from 1024px; the panel is below the form on narrower screens). The panel is `SignInPlinth` or `ResetPlinth`.
+- `layouts/AuthLayout.vue`: theme switch and a framed card (form 5 of 12 columns, blue panel 7). The panel is `SignInPlinth` or `ResetPlinth`.
+- **Desktop (1024px and wider):** the page never scrolls. The card is a fixed 1120 x 680px, so it has the same size on all five screens, in the exact centre of the window, with equal side gutters so it never reaches the theme switch (top right). `composables/useFitScale.js` shrinks it, never enlarges it, when the window is smaller (about 90% in a 1366 x 650 window, 75% in 1366 x 543). Spacing is tighter here than on small screens (`lg:` classes).
+- **Below 1024px:** the panel sits under the form and the page scrolls. A phone layout is not designed yet.
 - Shared controls: `components/ui/` (button, field, password field, checkbox, icon, toasts) and `components/shell/` (brand mark, theme toggle).
 - Terms of Service and Privacy Policy are plain text; those pages do not exist.
 - **Home (placeholder):** `views/HomeView.vue` shows the signed-in email, the theme switch and Sign out.

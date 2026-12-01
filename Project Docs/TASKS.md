@@ -2,9 +2,8 @@
 
 ## Active
 
-**State on 2026-12-01:** authentication is built end to end (backend and screens), committed and pushed; Home is a placeholder. The next feature has not been chosen.
+**State on 2026-12-01:** **authentication is done** (marked by the owner); all work is committed and pushed. Home is a placeholder. The next feature has not been chosen.
 
-- [ ] Owner: on the new screens, sign in once and run one real forgot-password round (none recorded in the database since the screens were built).
 - [ ] Owner: answer the three open questions in `PROJECT.md` (public posts, client logins, lead list or publishing first).
 - [ ] Owner: choose the design for the signed-in pages (`LancerSky_Frontend` or the older one in `ARCHITECTURE.md`).
 - [ ] Owner's say-so needed before removing the test accounts a@, b@, c@ and d@example.com from `lancersky06_test`, or dropping that database.
@@ -28,6 +27,12 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 - [ ] Home dashboard.
 - [ ] Profile backend: profile, experiences (at most 15, private certificates) and profile image.
 - [ ] Profile page, desktop and phone.
+
+**Left for later around authentication** (not blocking):
+
+- [ ] A phone and narrow-tablet layout for the sign-in screens (below 1024px they still scroll).
+- [ ] Terms of Service and Privacy Policy pages (plain text on the sign-in screens for now).
+- [ ] Before hosting: production email, a limited database user and a replacement for the removed `/up` health check.
 
 **Profile, later:**
 
@@ -70,6 +75,18 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 
 ## Completed
 
+### Authentication (done 2026-12-01)
+
+- Backend: password sign-in, no sign-up, reset by emailed code, sign-out, `me`, rate limits and `php artisan user:password`.
+- "Remember me" for 30 days, ended by sign-out or a password reset.
+- Five screens at `/login`, connected to the backend, with light and dark themes.
+- Only `/login` is public; every other page needs authentication.
+- Desktop: the card is centred, one size on all five screens, and never scrolls; the "LS" watermark was removed.
+- Real email through Gmail SMTP.
+
+### Log
+
+- 2026-12-01: the sign-in card fits desktop windows without scrolling; committed and pushed.
 - 2026-12-01: sign-in screens from `LancerSky_Frontend` connected at `/login`; "Remember me"; only `/login` public; committed and pushed.
 - 2026-12-01: authentication backend ported without the profile and connected to PostgreSQL `lancersky06`; 69 tests pass, 31 HTTP checks pass on SQLite and PostgreSQL; owner account created; committed and pushed.
 - 2026-12-01: lock on every page; light and dark theme switch, dark by default, on the sign-in screens and Home.
