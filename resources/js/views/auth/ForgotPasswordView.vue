@@ -31,12 +31,12 @@ async function submit() {
 </script>
 
 <template>
-  <div class="flex flex-col gap-5">
+  <div class="flex flex-col gap-5 lg:gap-3">
     <AuthHeading title="Forgot password?" step="Step 1 of 3" back>
       Enter your account email and we’ll send you a verification code.
     </AuthHeading>
 
-    <form class="flex flex-col gap-4" novalidate @submit.prevent="submit">
+    <form class="flex flex-col gap-4 lg:gap-3" novalidate @submit.prevent="submit">
       <BaseField
         v-model="email"
         label="Email address"

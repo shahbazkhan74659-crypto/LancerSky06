@@ -30,9 +30,9 @@ async function goHome() {
 </script>
 
 <template>
-  <div class="my-auto flex flex-col gap-6">
+  <div class="my-auto flex flex-col gap-6 lg:gap-4">
     <span
-      class="flex size-20 items-center justify-center border-2 border-line bg-success-fill text-on-success-fill shadow-modal"
+      class="flex size-20 lg:size-16 items-center justify-center border-2 border-line bg-success-fill text-on-success-fill shadow-modal"
     >
       <BaseIcon name="check" :size="46" />
     </span>

@@ -62,7 +62,7 @@ function onInput() {
 </script>
 
 <template>
-  <div class="flex flex-col gap-5">
+  <div class="flex flex-col gap-5 lg:gap-3">
     <div>
       <AuthHeading title="Check your email" step="Step 2 of 3" back>
         We sent a 6-digit code to
@@ -77,7 +77,7 @@ function onInput() {
       </button>
     </div>
 
-    <form class="flex flex-col gap-4" @submit.prevent="verify">
+    <form class="flex flex-col gap-4 lg:gap-3" @submit.prevent="verify">
       <fieldset>
         <legend class="t-label mb-2">Verification code</legend>
         <PinInputRoot
@@ -93,7 +93,7 @@ function onInput() {
             v-for="(_, index) in LIMITS.otpLength"
             :key="index"
             :index="index"
-            class="control h-14! px-0! text-center text-xl!"
+            class="control h-14! px-0! text-center text-xl! lg:h-12!"
             :class="error && 'border-danger! text-danger'"
             :aria-label="`Digit ${index + 1} of ${LIMITS.otpLength}`"
             :autofocus="index === 0"

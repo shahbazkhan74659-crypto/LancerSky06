@@ -49,12 +49,12 @@ async function submit() {
 </script>
 
 <template>
-  <div class="flex flex-col gap-5">
+  <div class="flex flex-col gap-5 lg:gap-3">
     <AuthHeading title="Set a new password" step="Step 3 of 3" back>
       Use {{ LIMITS.passwordMin }} to {{ LIMITS.passwordMax }} characters.
     </AuthHeading>
 
-    <form class="flex flex-col gap-4" novalidate @submit.prevent="submit">
+    <form class="flex flex-col gap-4 lg:gap-3" novalidate @submit.prevent="submit">
       <div class="flex flex-col gap-2">
         <PasswordField
           v-model="password"

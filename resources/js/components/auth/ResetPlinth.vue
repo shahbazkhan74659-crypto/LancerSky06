@@ -24,7 +24,7 @@ const rules = [
 </script>
 
 <template>
-  <div class="flex h-full flex-col justify-between gap-8 p-5 sm:p-10">
+  <div class="flex h-full flex-col justify-between gap-8 p-5 sm:p-10 lg:gap-5 lg:py-7">
     <div class="flex flex-wrap items-center gap-3">
       <span class="t-micro flex items-center gap-1.5 bg-plinth-accent px-3 py-1.5 text-[#231b00]">
         <BaseIcon name="lock" :size="14" /> Secure sign-in
@@ -44,11 +44,11 @@ const rules = [
       </p>
     </div>
 
-    <ul class="flex flex-col gap-4">
+    <ul class="flex flex-col gap-4 lg:gap-3">
       <li
         v-for="rule in rules"
         :key="rule.title"
-        class="flex items-start gap-4 border-2 border-white bg-plinth-deep p-4 shadow-[5px_5px_0_0_rgb(0_0_0/35%)]"
+        class="flex items-start gap-4 border-2 border-white bg-plinth-deep p-4 lg:py-3 shadow-[5px_5px_0_0_rgb(0_0_0/35%)]"
       >
         <span
           class="flex size-12 shrink-0 items-center justify-center border-2 border-black/50 bg-white text-plinth"

@@ -14,7 +14,7 @@ const { go } = useAuthScreen()
 
 <template>
   <div>
-    <div v-if="back || step" class="mb-6 flex items-center justify-between gap-3">
+    <div v-if="back || step" class="mb-6 flex items-center justify-between gap-3 lg:mb-3">
       <button
         v-if="back"
         type="button"
@@ -28,7 +28,7 @@ const { go } = useAuthScreen()
       }}</span>
     </div>
     <BrandMark large />
-    <h1 class="t-h1 mt-6 text-2xl!">{{ title }}</h1>
+    <h1 class="t-h1 mt-6 text-2xl! lg:mt-4">{{ title }}</h1>
     <p v-if="$slots.default" class="mt-2 text-muted">
       <slot />
     </p>

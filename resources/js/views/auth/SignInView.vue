@@ -49,10 +49,10 @@ async function submit() {
 </script>
 
 <template>
-  <div class="flex flex-col gap-5">
+  <div class="flex flex-col gap-5 lg:gap-3">
     <AuthHeading title="Welcome to LancerSky">Sign in with your email and password.</AuthHeading>
 
-    <form class="flex flex-col gap-4" novalidate @submit.prevent="submit">
+    <form class="flex flex-col gap-4 lg:gap-3" novalidate @submit.prevent="submit">
       <BaseField
         v-model="email"
         label="Email address"

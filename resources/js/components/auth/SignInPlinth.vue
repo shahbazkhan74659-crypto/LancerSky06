@@ -27,12 +27,7 @@ const features = [
 </script>
 
 <template>
-  <div class="flex h-full flex-col justify-between gap-8 p-5 sm:p-10">
-    <span
-      class="pointer-events-none absolute -top-6 -right-2 font-display text-[11rem] leading-none font-bold text-white/5 select-none"
-      aria-hidden="true"
-      >LS</span
-    >
+  <div class="flex h-full flex-col justify-between gap-8 p-5 sm:p-10 lg:gap-5 lg:py-7">
     <div class="relative flex flex-wrap items-center justify-between gap-3">
       <span class="t-micro flex items-center gap-2 border-2 border-white px-3 py-1.5">
         <span class="size-3 border border-white bg-[#5bdda5]" aria-hidden="true" />
