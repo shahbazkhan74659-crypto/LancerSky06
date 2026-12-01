@@ -1,11 +1,11 @@
 # Architecture
 
-> **Status (2026-12-01): restart.** The app is being rebuilt from scratch. **Built:** the Laravel + Vite + Vue 3 + Tailwind base with a starter component, and the **authentication backend** (password sign-in, forgotten-password code, `me`, logout, login lock, `user:password`), connected to the PostgreSQL database `lancersky06` and tested on SQLite and PostgreSQL. No sign-in screens. **Everything else below is the intended design (planned), not built**, unless it says it exists. Present-tense wording describes how it should work. Reasons are in `DECISIONS.md`. Design references named `SDesign/` are in `C:\FreelanceApp\SDesign`.
+> **Status (2026-12-01): restart.** The app is being rebuilt from scratch. **Built:** the Laravel + Vite + Vue 3 + Tailwind base, the **authentication backend**, and the **five sign-in screens connected to it** at `/login`, with a placeholder Home at `/`. **Everything else below is the intended design (planned), not built**, unless it says it exists. Present-tense wording describes how it should work. Reasons are in `DECISIONS.md`. The sign-in design comes from `C:\LancerSky_Frontend`; references named `SDesign/` (older design) are in `C:\FreelanceApp\SDesign`.
 
 ## Stack
 
 - **Backend (exists):** Laravel 13.44.1 on PHP 8.5.12, the main system, in `C:\LancerSky`.
-- **Frontend (exists):** Vue 3 (`vue` ^3.5.46) with `@vitejs/plugin-vue`, Vite 8, `laravel-vite-plugin`, Tailwind CSS 4. **(planned):** `axios` and `vue-router`. No Pinia.
+- **Frontend (exists):** Vue 3 with `@vitejs/plugin-vue`, Vite 8, `laravel-vite-plugin`, Tailwind CSS 4, Vue Router, Pinia, Reka UI, axios, Material Symbols icons and the Space Grotesk and Plus Jakarta Sans fonts (bundled locally). Tests with Vitest (`npm test`, in `tests/js/`).
 - **Database:** PostgreSQL, accessed only by Laravel. The database is `lancersky06`. Supabase, if used, only as the Postgres host (Storage and other extras only when a clear need appears).
 - **Email:** Gmail SMTP in development; SendGrid in production **(planned, not set up)**, switched by environment config.
 - **Web server (planned):** Nginx only if needed. Hosting is not decided.
@@ -25,10 +25,11 @@ C:\LancerSky
 ├── database/      → migrations, factories, seeders
 ├── routes/        → web.php (the Vue shell and the JSON endpoints), console.php
 ├── resources/     → css/app.css, views/app.blade.php (Vue shell), views/mail/otp.blade.php,
-│                    js/ (app.js, App.vue; planned: router.js, lib/, layouts/, components/, pages/, composables/)
+│                    css/tokens.css, js/ (app.js, App.vue, router/, stores/, lib/, composables/, utils/, data/,
+│                    layouts/, components/, views/)
 ├── storage/       → (planned) uploaded certificates and profile images under app/private
 └── tests/         → Feature: OtpService, OtpMail, Login, PasswordReset, SetUserPassword, AppShell
-                     (exist); Profile, Experience, Avatar (planned)
+                     (exist), js/ (Vitest); Profile, Experience, Avatar (planned)
 ```
 
 - The root `CLAUDE.md` and `AGENTS.md` are Laravel-generated bootstrap files (they ask to install Laravel Boost). They are not project rules; the rules are in `Project Docs/CLAUDE.md`.
@@ -39,45 +40,44 @@ C:\LancerSky
 
 - **Vue talks only to the Laravel API.** It never reads the database directly.
 - **Laravel owns** auth, OTP, sessions, profiles, experiences, uploads, rate limits, lead CRUD, search, moderation, reports, slot booking, contact locking, admin actions and scheduled jobs.
-- **Single URL for sign-in:** both sign-in screens share `/`; the URL changes only on signed-in pages.
+- **Single URL for sign-in:** all five screens share `/login`; the URL changes only when Home (`/`) appears.
 - **Server first:** a sign-in screen changes only after the server has accepted the step.
 - The session cookie needs the frontend and API on the same parent domain. Vue is served by the same Laravel site.
 
 ## Frontend
 
-**(planned)** Only `app.js` (mounts the app) and `App.vue` (a starter component) exist.
-
 All paths are under `resources/js/`.
 
-### Start-up, routing and API calls
+### Start-up, routing and API calls (built)
 
-- `app.js` awaits `loadSession()` (`GET /api/me`) before mounting, so a signed-in visitor never sees the sign-in screen flash. `App.vue` is a `<RouterView />`. `views/app.blade.php` is the shell; a small inline script in its head sets `data-theme` before anything is drawn.
-- `router.js`: `/` (`SignInFlow`), `/home` (`HomePage`), `/profile` (`MyProfilePage`); unknown paths go to `/`. **Locked by default:** every route except sign-in needs a logged-in user, including routes added later; `/` redirects to Home when already signed in. The session is checked again (`checkSession`) when moving between signed-in pages and when the tab becomes visible again; only a 401 signs the visitor out. `HOME_PATH` is the constant for `/home`; renaming it also needs `routes/web.php`.
-- `lib/http.js`: one axios instance (`withCredentials`, `Accept: application/json`; axios sends the CSRF header from the cookie) and `errorInfo(error)`, which turns any failure into `{status (0 = no answer), message, fieldErrors, retryAfter, cooldown}`.
-- `composables/useAuth.js`: the only file that calls the auth API. Exports `user`, `loadSession`, `checkSession`, `signIn`, `sendResetCode`, `verifyResetCode`, `continueWithoutReset`, `resetPassword`, `logout` (always clears local state) and `errorText` (the screen message for an error). Calls return `{ok, ...}` and never throw; on 419 it fetches `/api/me` for a fresh CSRF cookie.
-- `composables/useExperiences.js`: reads `GET /api/experiences`, with `loading`, `ready`, `failed` and `signedOut` states.
-- `composables/useTheme.js`: the light or dark theme. Dark unless this browser has saved `light` (localStorage key `lancersky-theme`; works without storage, then until reload). The key and rule are repeated in the shell view. The device setting is not followed, and nothing is stored on the server.
-- `composables/useSignIn.js`: in-memory `email` (never in the URL or storage), a one-time `notice` and `hasSwitchedScreens`.
+- `app.js` asks `GET /api/me` before mounting, so a signed-in visitor never sees the sign-in screen flash. It asks again when the tab becomes visible; only a 401 signs the visitor out. `App.vue` holds the router view and toasts and returns to `/login` when the session ends.
+- `router/index.js`: `/login` (`AuthLayout`) and `/` (`HomeView`); other addresses go to `/`. Guests are kept on `/login`, signed-in users away from it.
+- `lib/http.js`: one axios instance (CSRF header from the cookie) and `errorInfo(error)`.
+- `stores/auth.js` (Pinia): the only file that calls the auth API. Holds `user` and the reset progress (email, expiry, resend time, verified; never a code or password) in `sessionStorage`. Calls return `{ok, ...}` and never throw; on 419 it fetches a fresh CSRF cookie. `errorText` gives the screen message.
+- `composables/useAuthScreen.js`: which of the five screens shows, the order rules (reset screens need a requested, then a verified, code), memory across a refresh, and the page title. The browser's Back button does not step between screens.
+- `composables/useTheme.js`: dark unless this browser saved `light` (key `lancersky:theme`); the rule is repeated in `views/app.blade.php`.
 
-### Sign-in screens
+### Sign-in screens (built)
 
-> A stage is shown only after the server has said yes. There is no sign-up, profile screen or stepper.
+> A screen changes only after the server has said yes. There is no sign-up.
 
-- `pages/SignInFlow.vue` shows `login` or `forgot`.
-- `pages/LoginPage.vue` ("Welcome to LancerSky"): email, password, "Sign in" and "Forgot password?". Success fades out and opens Home; errors and notices use one message line.
-- `pages/ForgotPasswordPage.vue`: one screen whose left side moves through stages, fading between them: **email** ("Send Verification OTP"), **code** (`OtpInput`, "Verify", resend countdown from the server, "Use a different email"; a cooldown answer also opens it), **success** (`SuccessCheck`, moves on after 1.7 s, 0.9 s under "reduce motion"), **choice** ("Go to Home" signs in; "Reset Password"), **password** (new and confirm, then screen 1 with a notice). An expired verification returns to the email stage. Success and choice are centred between the logo and the footer. "Back to sign in" is on every stage except success.
-- Shared pieces: `TextField` (labelled input with icon) and `FormMessage` (the message line).
-- The Terms of Service and Privacy Policy links are placeholders.
-- **Layout:** `layouts/AuthLayout.vue` is a centred shell (form 5 of 12 columns, blue panel 7). With `fitScreen` (default), at 1024px and wider, it never scrolls and scales the card down to fit the window. The Stitch spec header bar is not built.
-- **Same card on every screen (1024px and wider):** natural size 1100 x 583; the form column has a minimum height of 541px to hold it.
-- **Phones and tablets (below 1024px):** no card and no scaling; the design is `SDesign/mobile_signin/code.html`. The blue panel is a header on top, one card (`FeatureCard`, a two-line summary) takes the place of the desktop's separate cards, the form fills the rest and the terms line sits at the bottom. The forgot-password screen uses the same arrangement. Mobile-only styles are the `max-lg:` classes and the unlayered media queries at the top of `app.css`.
-  - `composables/useViewport.js`: `isMobile`, and `useKeyboard()`, which infers an open keyboard from `visualViewport`. While open, the header shrinks to the first pill and the terms are hidden; under 500px of visible height the logo, heading and subtext are hidden too.
-  - Short screens: tighter gaps below 760px high, the header paragraph is hidden below 740px, below 500px (sideways) the whole screen scrolls, and otherwise the form area scrolls if it cannot fit (for example at 360 x 640).
-  - The entrance uses `MOBILE_ENTRANCE` (40px, 28px diagonal, 120ms steps); the radar dot has outlined rings.
-- **Components:** `BrandLogo` (logo and wordmark; `compact` for the header), `OtpInput` (six digit boxes with auto-advance, Backspace, arrows and paste; `disabled`, `error`, `focus()`), `FreeBadge`, `FeatureCard`, `ThemeSwitch`, `AppIcon` (inline SVG icons by name).
-- **Effects:** left-column content fades out before a screen change (`useFadeOut`) and fades in on arrival; the old top-left badge drifts away as a fixed copy (`useGhostExit`) while the new one slides in; the blue panel's items slide in from shuffled directions (`useRandomEntrance`); screen 1's badge has a radar dot. Motion is switched off under "reduce motion".
+| Screen (`views/auth/`) | Purpose | Server call |
+|---|---|---|
+| `SignInView` | Email, password, "Remember me", "Forgot password?" | login |
+| `ForgotPasswordView` (Step 1 of 3) | Email for a code | forgot |
+| `VerifyCodeView` (Step 2) | Six-digit code, resend and expiry countdowns from the server | verify, forgot |
+| `VerifiedView` (Step 3) | "Go to Home" or "Reset password" | continue |
+| `NewPasswordView` (Step 3) | New password with a strength bar | reset |
+
+- A 429 resend cooldown opens the code screen with its countdown; an expired verification (403) returns to the email screen with a message.
+- `layouts/AuthLayout.vue`: theme switch, framed card (form 5 of 12 columns, blue panel 7 from 1024px; the panel is below the form on narrower screens). The panel is `SignInPlinth` or `ResetPlinth`.
+- Shared controls: `components/ui/` (button, field, password field, checkbox, icon, toasts) and `components/shell/` (brand mark, theme toggle).
+- Terms of Service and Privacy Policy are plain text; those pages do not exist.
+- **Home (placeholder):** `views/HomeView.vue` shows the signed-in email, the theme switch and Sign out.
 
 ### Signed-in pages
+
+**(planned; the older design, to be revisited against `C:\LancerSky_Frontend`)**
 
 - `layouts/AppLayout.vue` wraps Home and Profile (each page wraps itself; there are no nested routes yet). No sidebar and no subheader.
   - **Header:** compact logo (links to Home); nav labels with icons: Home, Browse, Projects, Services, Clients (only Home is a link; the active one is underlined; shown from the `lg` breakpoint; below it the same five appear as an icon-only blue bottom bar, fixed under the scrolling area, with a white pill behind the active page); a notification bell with a mock badge of 2; the sun/moon theme switch (`ThemeSwitch`, signed-in pages only); a thin vertical divider; the avatar button. (No slot count during the private year.)
@@ -91,12 +91,10 @@ All paths are under `resources/js/`.
 - `components/UserAvatar.vue`: the profile image from `user.profile.avatar_url`, else initials, else a person icon. Used on the Profile page and in the header. There is no upload control.
 - Forms to edit the profile, experiences and image are not designed yet.
 
-### Styles
+### Styles (built)
 
-- `resources/css/app.css` holds the neumorphic and glass classes (`@layer components`, including `profile-*` for the desktop Profile page and `profile-m-*` for the phone one), the phone sign-in media queries, the theme colours, body colours and the font, Plus Jakarta Sans (400 to 800), loaded through Laravel Vite's Bunny provider in `vite.config.js`.
-- **Themes:** the top of `app.css` defines the named colours (`@theme static`: `ink`, `muted`, `brand`, `brand-fill`, `surface`, `popup`, `line`, `gloss` and others) with the light values, and the `--neu-*` shadow colours; `html[data-theme='dark']` swaps both. **New screens use these names (`text-ink`, `bg-surface`), not typed hex values**, or they will not change with the theme. The blue buttons, blue panels, phone bar and its white active pill, and their white text keep fixed colours. The OTP email has no dark version.
-- **Global:** `html` and `body` never scroll, and no scrollbar is drawn anywhere; layouts scroll inside themselves.
-- The Stitch screenshots and `code.html` files in `SDesign/` were the visual source; the `DESIGN.md` files there describe a style that was not used.
+- `resources/css/app.css` and `tokens.css`, copied from `C:\LancerSky_Frontend`: square corners, 2px borders, hard shadows, type utilities (`t-h1`, `t-label` and so on), `.card` and `.control`.
+- Colours are named tokens (`bg-surface`, `text-muted`, `border-line`) with a dark and a light set; default Tailwind colours are removed. The blue panel keeps the same colours in both themes.
 
 ## Backend
 
@@ -109,13 +107,12 @@ All paths are under `resources/js/`.
 
 ### Access (locked by default)
 
-- Public: `/` (sign-in screens), login, the four password endpoints (continue and reset refuse without a verified code) and Laravel's health check `/up` (shows only that the app runs).
-- Every other page address, current or future, is caught by one last route in `routes/web.php` with the `auth` middleware: signed-in users get the Vue shell, guests are redirected to `/`. Unknown `api/...` addresses are not caught (404). A new page only needs a route in `router.js`. A new API route must go inside the `auth` group.
+- **Only `/login` is open to everyone.** Besides it, only the five sign-in API calls are public (continue and reset refuse without a verified code). Files in `public/` (built scripts, styles, icon) can be downloaded by anyone, so they must never hold private data.
+- `/` and every other page, current or future (including `/up`; there is no health check), need `auth`: guests are redirected to `/login`, signed-in users get the Vue shell.
+- Unknown `api/...` addresses answer 401 to guests and 404 to signed-in users. A new API route must go inside the `auth` group, above that last route.
+- A new page only needs a route in `router/index.js`.
 - `AppShellTest` fails if any route without `auth` is missing from its public list.
-- The private disk is not served by Laravel's `/storage` routes (`serve` is false); files come only from owner-only controller routes.
-- The server requires a logged-in user; Vue Router will too **(planned)**. A profile is not required.
-- Today `/` shows the starter component, as there are no sign-in screens yet.
-- Files in `public/`, including the built JavaScript and CSS, can be downloaded by anyone, so they must never hold private data.
+- The private disk is not served by Laravel's `/storage` routes (`serve` is false).
 
 ### Endpoints
 
@@ -123,7 +120,7 @@ All are in `routes/web.php` under the `api` prefix, so the session and CSRF midd
 
 | Endpoint | Auth | Behaviour |
 |---|---|---|
-| `POST /api/auth/login` | no | `email`, `password`. 200 with the user and a regenerated session; the same 422 for an unknown email, a wrong password or no password. Clears a pending verification. Limits: 5 a minute per email and IP, 20 per 15 minutes per IP. Never creates an account |
+| `POST /api/auth/login` | no | `email`, `password`, optional boolean `remember` (30-day cookie). 200 with the user and a regenerated session; the same 422 for an unknown email, a wrong password or no password. Clears a pending verification. Limits: 5 a minute per email and IP, 20 per 15 minutes per IP. Never creates an account |
 | `POST /api/auth/password/forgot` | no | `email`. **An unknown email gets 422 "No account uses this email."** Otherwise mails a code before answering (503 if it cannot, with no cooldown left behind). 429 with `retry_after` during the 60-second cooldown; limits 5 an hour per email, 20 per IP |
 | `POST /api/auth/password/verify` | no | `email`, `code`. Regenerates the session, stores a 10-minute verification in it and sets `email_verified_at`; does not sign in. Bad code: 422. Limits: 10 an hour per email, 20 per 15 minutes per IP |
 | `POST /api/auth/password/continue` | verification | Signs in and uses up the verification; 403 without one |
@@ -145,7 +142,7 @@ Another user's experience id, or an id over 18 digits, gives 404. An update with
 ### Sign-in and password logic
 
 - **No sign-up.** Accounts are made, and a first password set, with `php artisan user:password {email}` on the server (hidden prompt; asks before creating an account).
-- Passwords: 10 to 72 characters (`User::PASSWORD_RULES`), bcrypt (12 rounds) through the `hashed` cast, hidden from responses. No remember-me. The cast applies only when saving through the `User` model.
+- Passwords: 10 to 72 characters (`User::PASSWORD_RULES`), bcrypt (12 rounds) through the `hashed` cast, hidden from responses. "Remember me" lasts 30 days (`config/auth.php`); a password reset replaces the remember token, and signing out ends it; "Go to Home" is not remembered. The cast applies only when saving through the `User` model.
 - `PasswordResetVerification` keeps `{user_id, expires_at}` in the server session: made by verify, used once by continue or reset, cleared by a new code request or a sign-in. Ending sessions relies on the database session driver.
 - `OtpService`: 6-digit code from `random_int`, stored as an HMAC-SHA256 hash keyed with the app key, 10-minute expiry, 5 attempts, 60-second resend cooldown (`OtpCooldownException` carries `retryAfter`), older unused codes invalidated on a new issue, row locked while verifying (SQLite ignores the lock; the flow has run on PostgreSQL, but simultaneous verification has not been tested).
 - `OtpMail`: plain text, subject "Your {app name} password reset code", sent while the request waits; a failure is logged.
@@ -163,7 +160,7 @@ Another user's experience id, or an id over 18 digits, gives 404. An update with
 
 Migrations exist for `users` (reshaped), `otp_codes`, `sessions`, cache and jobs. They have been run on `lancersky06`. The other tables are planned.
 
-- **users:** `id`, `email` (unique), `password` (nullable), `email_verified_at`, timestamps. No `role` or name.
+- **users:** `id`, `email` (unique), `password` (nullable), `email_verified_at`, `remember_token`, timestamps. No `role` or name.
 - **otp_codes:** `id`, `email` (indexed), `code_hash`, `expires_at`, `attempts`, `consumed_at`, `ip`, timestamps
 - **sessions:** Laravel's database session table
 - **profiles (planned):** `id`, `user_id` (unique, cascade on delete), `full_name`, `city`, `skills` (json), `state`, `portfolio_url`, `bio`, `avatar_path` (not fillable), timestamps. A user without a row still has to complete the profile.

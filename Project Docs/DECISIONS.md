@@ -111,7 +111,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: Neumorphic design built with Tailwind 4 custom classes and Plus Jakarta Sans
 
-- Status: Decided
+- Status: Decided. **Superseded 2026-12-01** (see "Sign-in screens from LancerSky_Frontend, connected, at /login")
 - Date: 2026-11-24
 - Context: The sign-in screens were designed in Stitch (neumorphic: soft blue-grey canvas, raised shells, inset fields, deep-blue glass panel). The exported HTML uses the Tailwind 3 CDN, and each export ships a `DESIGN.md` that describes a flat white-card style that does not match the screenshots.
 - Decision: The screenshots and `code.html` in `SDesign/` are the visual source of truth; `DESIGN.md` is ignored for styling. The neumorphic and glass looks are plain CSS classes in `resources/css/app.css` (`@layer components`), because Tailwind utilities cannot express the dual shadows readably. The font is Plus Jakarta Sans through Laravel Vite's Bunny provider (self-hosted at build, no Google Fonts call). Shared pieces (layout, logo, stepper) are Vue components reused by screens 2 and 3. The Stitch spec header bar is not implemented.
@@ -120,7 +120,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: The sign-in screens stay on one URL; Vue Router comes with Home/Dashboard
 
-- Status: Decided
+- Status: Decided. One URL still applies, now `/login` (2026-12-01; see "Sign-in screens from LancerSky_Frontend, connected, at /login")
 - Date: 2026-11-24
 - Context: The owner wants the URL to stay the same while the visitor moves from the email screen to the code screen (and later the profile screen); the URL should change only on Home/Dashboard.
 - Decision: `App.vue` keeps a `step` value and shows one sign-in page component at a time. No Vue Router for the sign-in flow. The email typed on screen 1 is kept in an in-memory `ref` (`composables/useSignIn.js`) so screen 2 can show it; it is never put in the URL. Vue Router will be added when Home/Dashboard needs real URLs.
@@ -147,7 +147,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: Connect the sign-in screens with axios and plain composables; Vue Router only for `/` and `/home`; session restored on load
 
-- Status: Decided. Since 2026-11-27 there are two sign-in screens instead of three, there is no `saveProfile` in `useAuth.js` and no profile is required to enter. A third route, `/profile`, was added
+- Status: Decided. Since 2026-11-27 there are two sign-in screens instead of three, there is no `saveProfile` in `useAuth.js` and no profile is required to enter. A third route, `/profile`, was added. **Partly superseded 2026-12-01**: axios and restore-on-load apply; the addresses and "No Pinia" do not (see "Sign-in screens from LancerSky_Frontend, connected, at /login")
 - Date: 2026-11-25
 - Context: The static screens had to be wired to the finished backend. Home needed a place to land, and a signed-in user who refreshes must not see the first screen again.
 - Decision:
@@ -273,7 +273,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: Everything is locked behind login by default
 
-- Status: Decided. Built in the backend (2026-12-01); the Vue Router check is not
+- Status: Decided. Built in the backend (2026-12-01); the Vue Router check is not. **Tightened 2026-12-01**: the public page is `/login` and `/up` is gone (see "Sign-in screens from LancerSky_Frontend, connected, at /login")
 - Date: 2026-11-27
 - Context: Pages were guarded only in Vue Router; Laravel served `/home` and `/profile` to guests.
 - Decision (owner): no page, current or future, can be seen without login; only the sign-in screens are public. Implemented as one catch-all page route with the `auth` middleware, a test that rejects unlisted open routes, a session re-check in the browser, and `serve` turned off for the private disk.
@@ -301,7 +301,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: Password sign-in without sign-up; the emailed code only resets a password
 
-- Status: Decided. The reset behaviour described here (same answer for every email, deferred mail, one reset step) was **changed the same day**; see "A verified code unlocks two choices". Backend built (2026-12-01)
+- Status: Decided. The reset behaviour described here (same answer for every email, deferred mail, one reset step) was **changed the same day**; see "A verified code unlocks two choices". Backend built (2026-12-01). "No remember-me" is **superseded 2026-12-01**
 - Date: 2026-11-27
 - Context: The app will be private for a year, but any email could request a code and get an account.
 - Decision (owner): sign in with email and password; remove sign-up completely; use the OTP only for "Forgot Password"; delete every user except the owner's; backend only, leaving the screens as they are.
@@ -328,7 +328,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: Phones get their own sign-in layout from one set of screens
 
-- Status: Decided
+- Status: Decided. **Superseded 2026-12-01** by the responsive layout of the new design
 - Date: 2026-11-27
 - Context: On a phone the desktop card was scaled to about 40% and unreadable.
 - Decision (owner): follow the Stitch mobile design, fixing only what would break (cut text, short screens), on one screen with swipeable cards; the forgot-password screen gets the same style. Built with responsive classes in the same Vue pages instead of separate mobile pages. Desktop is unchanged.
@@ -338,7 +338,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: Light and dark themes through named colours, dark by default
 
-- Status: Decided
+- Status: Decided. Built (2026-12-01) with the new colour set and a switch on the sign-in screens too
 - Date: 2026-11-27
 - Context: The owner asked for a working theme switch right of the header bell. Colours were typed as fixed values across the screens.
 - Decision (owner): save the choice in the browser, not the account; sign-in screens follow the theme but get no switch. The first choice, following the device until the switch is pressed, was **replaced the same day: dark is the default**. Built as named colour variables with one dark block in `app.css`, with a small script in `welcome.blade.php` to avoid a white flash.
@@ -353,3 +353,12 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision (owner): copy the authentication backend as it was, with only the users table and authentication: no profile model, table or reply fields. Use a new PostgreSQL database, `lancersky06`. The owner types the secret `.env` values.
 - Reasoning: Not stated beyond the choices. The old database and its data stay untouched.
 - Consequences: `/api/me` no longer returns `needs_profile` or `profile`; the profile feature has to add them back. `otp_codes` is included because the password reset needs it. The owner's account must be created again.
+
+## Decision: Sign-in screens from LancerSky_Frontend, connected, at /login
+
+- Status: Done 2026-12-01
+- Date: 2026-12-01
+- Context: The restart had a sign-in backend and no screens. The owner has a separate frontend build in `C:\LancerSky_Frontend` with five sign-in screens on their own addresses.
+- Decision (owner): copy those screens as they look, show all five at `/login` without changing the address, connect them to the backend, and use `/` as Home (no `/home`). Only `/login` is open to everyone, so `/up` is locked as well. "Remember me" must work. Demo content is removed and the footer line reads "Private workspace · Secure session". Home is a placeholder for now.
+- Reasoning: Not stated beyond the choices.
+- Consequences: This replaces the neumorphic design and brings in Pinia and Reka UI. The sign-in API calls and the files in `public/` stay public by necessity. Remembered sign-in lasts 30 days (chosen by Claude in the approved plan). Hosting uptime checks need another method than `/up`. The browser Back button does not step between the screens.

@@ -7,11 +7,11 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 ### Where things stand (current)
 
 - **Restart:** LancerSky is being rebuilt from scratch in `C:\LancerSky`. The idea, goals and scope are unchanged (`PROJECT.md`).
-- **Built:** Laravel 13.44.1 on PHP 8.5.12, with Vite 8, Vue 3 and Tailwind CSS 4 (`/` shows a starter component), and the authentication backend. No sign-in screens.
+- **Built:** Laravel 13.44.1 on PHP 8.5.12 with Vite 8, Vue 3 and Tailwind CSS 4; authentication end to end (backend and the five screens at `/login`); a placeholder Home at `/`.
 - **Database:** PostgreSQL `lancersky06` created and migrated; one user, the owner. `lancersky06_test` has no users (its 2 test users were deleted); other test rows remain. The mail values in `.env` are filled. The old SQLite file is unused.
-- **Git:** branch `main`, remote `shahbazkhan74659-crypto/LancerSky06`. The authentication work and `Project Docs/` (no longer ignored) were committed and pushed on 2026-12-01 at the owner's request.
-- **Tests:** 69 passed (in-memory SQLite), style check passed, 31 HTTP checks passed on SQLite and on PostgreSQL (`lancersky06_test`). A real reset email was sent through Gmail and its code accepted.
-- **Next:** the first feature after sign-in has not been chosen; the sign-in screens are not built (`TASKS.md`).
+- **Git:** branch `main`, remote `shahbazkhan74659-crypto/LancerSky06`. The sign-in screens were committed and pushed on 2026-12-01 at the owner's request.
+- **Tests:** 74 PHP tests and 11 frontend tests passed, style check passed, and 40 checks in headless Chrome against the real backend (`lancersky06_test`, mail to the log) passed. The new screens have not been tried by the owner or with a real email.
+- **Next:** the owner tries the new screens; the next feature is not chosen (`TASKS.md`).
 
 ### Progress (chronological log)
 
@@ -31,15 +31,19 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 - Docs brought up to date at the owner's request.
 - At the owner's request, everything was committed and pushed, including `Project Docs/` for the first time.
 - The owner filled the mail values; a real reset email was sent, and with its code `verify`, `continue`, `me`, `logout` and refusal of a reused code passed on `lancersky06` (run by the owner). The password was not changed.
+- Sign-in screens ported from `C:\LancerSky_Frontend` and connected (approved plan): five screens at `/login`, `/` as placeholder Home, "Remember me" (new `remember_token` column, migrated on both databases), only `/login` public, `/up` locked, demo content removed. The stale `public/hot` file was deleted.
+- Browser run: 38 checks passed; the mail-failure check first failed because the test account was in its resend cooldown, then passed (2) with a fresh account. The two accounts made for this run were removed; a@ to d@example.com from an earlier interrupted run remain in `lancersky06_test`.
+- Screenshots of the five screens compared with the source app (dark and light, 1440 and 390 px): they match apart from the removed demo boxes and the footer line.
+- At the owner's request the sign-in screens and docs were committed and pushed, after 74 PHP tests, 11 frontend tests and the build passed.
 
 ### Learning
 
+- Questions given with the screens (PHP and Laravel), not yet answered: what the remember cookie holds and why a reset changes `remember_token`; why API routes in `web.php` need CSRF. Challenge: why `Auth::attempt` must not receive `remember` among the credentials.
 - Questions given (PHP and Laravel), not yet answered: why regenerate the session after `Auth::attempt`; why `hash_hmac` and `hash_equals` for the code; what `lockForUpdate()` prevents. Challenge: why `verify` is not wrapped in an outer transaction in the controller.
 
 ### Open
 
-- `public/hot` was left behind when the Vite server was stopped.
-- `vue-router` and `axios`, both in the planned design, are not installed yet.
+- The older signed-in pages design in `ARCHITECTURE.md` differs from `C:\LancerSky_Frontend`; which one to follow is not decided.
 - Designs are still in `C:\FreelanceApp` (`SDesign/`, `LancerSky_AppDesign/`); not copied.
 - Laravel Boost, which the root `AGENTS.md` and `CLAUDE.md` ask for, is not installed.
 - The root `CLAUDE.md` is Laravel's default and does not point to `Project Docs/CLAUDE.md`.
