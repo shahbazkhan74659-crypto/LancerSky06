@@ -1,0 +1,355 @@
+# Technical Decisions
+
+<!-- One entry per significant decision, newest last. Template:
+
+## Decision: <title>
+
+- Status:
+- Date:
+- Context:
+- Decision:
+- Reasoning:
+- Consequences:
+-->
+
+Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status** line says whether the decision still applies and, where it says so, what is built in the new project; apart from those and the Vue, Vite and Laravel base, nothing is implemented yet. The text records the decision as it was taken, so some context lines describe the earlier build.
+
+## Decision: Ship in versions, with v1.0 for freelancers only
+
+- Status: Decided, not implemented
+- Date: 2026-11-24
+- Context: A two-sided marketplace needs both freelancers and clients from day one, which is hard to bootstrap.
+- Decision: v1.0 has only freelancer accounts: find, save, mark and contact clients. It is free. Client accounts, chat, workspace, payments, languages and regions come in later versions.
+- Reasoning: Validates demand from one side first with a smaller build.
+- Consequences: Leads must come from somewhere other than client accounts (see the lead-sources decision). Monetization is not planned yet and must be decided before v2.0.
+
+## Decision: Lead sources are both curated and freelancer-submitted
+
+- Status: Decided, not implemented
+- Date: 2026-11-24
+- Context: With no client accounts, the app needs another source of leads.
+- Decision: The admin curates leads, and freelancers can submit leads that wait for admin approval.
+- Reasoning: Curated leads give quality at launch; submissions let the data grow. Scraping was rejected because it may break other sites' terms and raises privacy risk under India's DPDP Act.
+- Consequences: Needs moderation, duplicate detection, and a report/removal path. About 200 to 500 curated leads are needed before launch.
+
+## Decision: Laravel (PHP) is the main backend; Supabase is minimal
+
+- Status: Decided. Laravel in use; Supabase not used
+- Date: 2026-11-24
+- Context: Supabase can provide Postgres, auth and an API, which would overlap with a PHP backend.
+- Decision: Laravel owns auth, OTP, business logic and access control. Supabase is used only as hosted PostgreSQL, with other features only if clearly needed. Vue talks only to the Laravel API.
+- Reasoning: One place for logic and security; the owner wants to learn PHP and Laravel; plain Postgres keeps hosting portable.
+- Consequences: No use of Supabase Auth or Row Level Security as the security layer. The database can move to any Postgres host later without code changes.
+
+## Decision: Passwordless email OTP, SendGrid in production and SMTP in development
+
+- Status: **Passwordless sign-in superseded 2026-11-27** (see "Password sign-in without sign-up"); the mail choices still apply. SMTP is configured but its credentials are blank; SendGrid not set up
+- Date: 2026-11-24
+- Context: The owner chose SendGrid for production and SMTP for development.
+- Decision: Login is by email OTP. The mail driver is selected by environment config. No SMS or phone OTP in v1.0.
+- Reasoning: Email OTP avoids SMS cost and password handling.
+- Consequences: SendGrid's free plan has changed before, so pricing must be checked before launch and the driver kept swappable (for example to Amazon SES or Brevo).
+
+## Decision: Server-side sessions
+
+- Status: Decided. Built (2026-12-01)
+- Date: 2026-11-24
+- Context: Choice between server-side sessions and JWT.
+- Decision: Server-side sessions with an httpOnly cookie, using Laravel's built-in session login (database driver, `Auth::login`) and the normal CSRF cookie. **Sanctum is not used in v1.0** (updated 2026-11-24; the first version of this decision said Sanctum SPA auth).
+- Reasoning: Cookies are hard for frontend scripts to steal, and an admin can end any session. Vue is served from the same Laravel site, so the plain session works and Sanctum would only add a package and settings. It can be added later if the API moves to its own domain or a mobile app needs tokens.
+- Consequences: The Vue app and the Laravel API must share a parent domain, which affects the hosting choice. JSON endpoints live in `routes/web.php` under an `api` prefix so the session and CSRF middleware apply.
+
+## Decision: One user type, no role column in v1.0; admins created manually
+
+- Status: Decided; admin marker still open. `users` built without a role column (2026-12-01)
+- Date: 2026-11-24
+- Context: v1.0 has only freelancers. Client accounts arrive in v2.0.
+- Decision: `users` has no `role` column in v1.0, and signup has no "select role" step. Admins are not created through signup; the owner creates them by hand. The mechanism that tells an admin from a freelancer is decided when the admin panel is built.
+- Reasoning: A role column or screen with one possible value does nothing yet; it is added when v2.0 needs it.
+- Consequences: A `role` column will need a migration in v2.0. Until the admin marker exists, no feature may depend on "is admin".
+
+## Decision: Passwordless users table and flow
+
+- Status: **Superseded 2026-11-27** (see "Password sign-in without sign-up")
+- Date: 2026-11-24
+- Context: Login is email + OTP only.
+- Decision: The `users` table has no `name`, `password` or `remember_token` (dropped by a new migration, since the old one had already run). The OTP is verified first, then the user row and session are created in the database; new users complete a profile while logged in. A user without a `profiles` row is treated as needing the profile step. The OTP is stored as an HMAC-SHA256 hash, with a 10-minute expiry, a 5-attempt limit and a 60-second resend cooldown.
+- Reasoning: Matches the owner's flow, with the session created right after verification so profile completion is authenticated.
+- Consequences: A new user who quits halfway sees the profile screen on the next login. The attempt limit and expiry, not the hash, are what stop code guessing.
+
+## Decision: Slot system for contacting leads
+
+- Status: Decided, not implemented
+- Date: 2026-11-24
+- Context: Many freelancers contacting the same small business would annoy the business and lower everyone's chances.
+- Decision:
+  - 3 slots per lead and 5 active slots per freelancer.
+  - Slots are booked manually with a Book Slot button; saving a lead does not use a slot.
+  - Contact details are hidden and locked until the freelancer books a slot, and the API enforces this.
+  - No waitlist in v1.0: a full lead stays full.
+  - A slot is released on `Won`, `Lost` or `Not Interested`, manually, or automatically 14 days after booking. The 14 days are flat: no reset on status or notes updates (owner's decision, 2026-11-24).
+- Reasoning: Limits spam, keeps odds reasonable, and locking the details removes the case of contacting a lead that cannot be held.
+- Consequences: Freelancers cannot see contact details before committing one of their 5 slots (accepted for v1.0). Booking must be atomic in the database. A daily scheduled job is needed for expiry. Because the expiry is flat, a freelancer who is still talking to a lead after 14 days loses the slot and the lead may be taken by someone else.
+
+## Decision: Start in the DNH area with Restaurants and Hotels, and Local Services
+
+- Status: Decided, not implemented
+- Date: 2026-11-24
+- Context: A marketplace needs density in one place before growing.
+- Decision: Start with DNH (Dadra and Nagar Haveli), Naroli, Bhilad, Khanvel and surrounding areas, with the categories Restaurants and Hotels, and Local Services.
+- Reasoning: Owner's choice; a small region makes manual seeding of leads possible.
+- Consequences: More cities and categories come in later releases.
+
+## Decision: Use PG_USERNAME and PG_PASSWORD for the Postgres connection
+
+- Status: Decided. Built (2026-12-01); the database is now `lancersky06`
+- Date: 2026-11-24
+- Context: The owner's Windows user environment has `DB_USERNAME=root` and `DB_PASSWORD` set (for other projects). Real environment variables beat `.env`, so Laravel would log in as `root`. Postgres has no `root` role; the working superuser is `postgres`.
+- Decision: In `config/database.php` the `pgsql` connection reads `PG_USERNAME` and `PG_PASSWORD`. `.env` sets them to the `postgres` user; `.env.example` has `PG_PASSWORD` blank. The Windows variables are left alone. Local development uses the `postgres` superuser on database `lancersky`.
+- Reasoning: Fixes the clash without touching variables other projects use. Same approach as the owner's DaymarkLedger project.
+- Consequences: A tracked config file differs from Laravel's default. Before production, a dedicated database user with limited rights should replace the `postgres` superuser. The database may later move to Supabase-hosted Postgres by changing `.env` only.
+
+## Decision: Neumorphic design built with Tailwind 4 custom classes and Plus Jakarta Sans
+
+- Status: Decided
+- Date: 2026-11-24
+- Context: The sign-in screens were designed in Stitch (neumorphic: soft blue-grey canvas, raised shells, inset fields, deep-blue glass panel). The exported HTML uses the Tailwind 3 CDN, and each export ships a `DESIGN.md` that describes a flat white-card style that does not match the screenshots.
+- Decision: The screenshots and `code.html` in `SDesign/` are the visual source of truth; `DESIGN.md` is ignored for styling. The neumorphic and glass looks are plain CSS classes in `resources/css/app.css` (`@layer components`), because Tailwind utilities cannot express the dual shadows readably. The font is Plus Jakarta Sans through Laravel Vite's Bunny provider (self-hosted at build, no Google Fonts call). Shared pieces (layout, logo, stepper) are Vue components reused by screens 2 and 3. The Stitch spec header bar is not implemented.
+- Reasoning: Matches what the owner approved visually, avoids a CDN dependency and a Tailwind 3 setup, and keeps screens consistent.
+- Consequences: Screens 2 and 3 should reuse `AuthLayout`, `BrandLogo` and `StepIndicator`. Stitch exports must be checked for invented claims and spec annotations before they are built.
+
+## Decision: The sign-in screens stay on one URL; Vue Router comes with Home/Dashboard
+
+- Status: Decided
+- Date: 2026-11-24
+- Context: The owner wants the URL to stay the same while the visitor moves from the email screen to the code screen (and later the profile screen); the URL should change only on Home/Dashboard.
+- Decision: `App.vue` keeps a `step` value and shows one sign-in page component at a time. No Vue Router for the sign-in flow. The email typed on screen 1 is kept in an in-memory `ref` (`composables/useSignIn.js`) so screen 2 can show it; it is never put in the URL. Vue Router will be added when Home/Dashboard needs real URLs.
+- Reasoning: Matches the owner's wish, needs no new package, and keeps personal data out of the address bar.
+- Consequences: The browser's Back button does not step back through the sign-in screens (the on-screen "Back" does). A page refresh returns to screen 1 and forgets the typed email. When Router is added, decide how the sign-in screens fit in it (for example one route with the same in-page switch).
+
+## Decision: On the login screen, the page changes only after the server has sent the OTP email
+
+- Status: The endpoint is superseded (2026-11-27); the "move only after the server accepts" rule still applies
+- Date: 2026-11-24
+- Context: The login screen's transition (left content fades out, screen changes, stepper glides, badge swaps, verify screen fades in) currently starts the moment "Send me a code" is pressed, because nothing is connected to the backend yet.
+- Decision: When the login screen is connected to the backend, pressing "Send me a code" first sends `POST /api/auth/otp/request`. While it runs the button shows its loading state ("Sending...") and further clicks are ignored. **The transition effects start only after the server answers 200, which means the OTP email has been triggered.** If the server answers with an error (422 invalid email, 429 cooldown or rate limit, 503 email could not be sent), the page stays on the login screen and shows the matching message from the design; nothing fades or moves.
+- Reasoning: Never show "Check your email" before a code has actually been sent; the user must not wait on a screen for an email that was never sent. Errors belong next to the field that caused them.
+- Consequences: `LoginPage.submit()` must await the request before the existing fade-and-switch sequence. Loading, error and rate-limit states must be built on screen 1 (they are not yet). Screen 2's resend countdown is 45 seconds in the design while the backend cooldown is 60 seconds (`resend_after` in the response): decide whether to use the server's value (recommended) or change the backend. "Use a different email" is a plain screen change with no server call. The same rule for "Verify and continue" was decided on 2026-11-24: see the next decision.
+
+## Decision: On the verify screen, the fade-out starts only after the server has verified the code
+
+- Status: The endpoint is superseded (2026-11-27); the same rule still applies
+- Date: 2026-11-24
+- Context: On screen 2, "Verify and continue" currently fades the left content out and switches to the profile screen at once, accepting any six digits, because nothing is connected to the backend yet.
+- Decision: When screen 2 is connected, pressing "Verify and continue" first sends `POST /api/auth/otp/verify`. While it runs the button shows a loading state and extra clicks are ignored. **The fade-out, the badge exit, the stepper glide and the switch to the next screen start only after the server has successfully verified the code (HTTP 200).** On a wrong, expired, used or locked code (422) or a rate limit (429) the page stays on screen 2, shows the message ("The code is invalid or has expired.", and so on) and nothing fades or moves.
+- Reasoning: Same as the login screen: never move the visitor forward before the server has accepted the step. A wrong code must leave the code boxes and the error in view.
+- Consequences: `VerifyPage.verify()` must await the request before calling `leave('next')`. Loading, error, rate-limit and locked-code states must be built on screen 2. After a 200, `needs_profile` from the response decides the next screen: the profile screen for new users, the dashboard for users who already have a profile (which also means screen 3 is skipped for them).
+
+## Decision: Connect the sign-in screens with axios and plain composables; Vue Router only for `/` and `/home`; session restored on load
+
+- Status: Decided. Since 2026-11-27 there are two sign-in screens instead of three, there is no `saveProfile` in `useAuth.js` and no profile is required to enter. A third route, `/profile`, was added
+- Date: 2026-11-25
+- Context: The static screens had to be wired to the finished backend. Home needed a place to land, and a signed-in user who refreshes must not see the first screen again.
+- Decision:
+  - **axios** (it copies Laravel's `XSRF-TOKEN` cookie into the `X-XSRF-TOKEN` header by itself) through one instance in `lib/http.js`; all API calls live in `composables/useAuth.js`; shared state stays in plain module-level refs (the existing `useSignIn.js` pattern). **No Pinia** for now.
+  - **Vue Router** with two routes: `/` (the sign-in flow, still one URL for all three screens) and `/home` (a plain placeholder Home, owner's choice 2026-11-25; may later become `/dashboard`). The path is a constant in `router.js` and one route in `routes/web.php`.
+  - On load the app calls `GET /api/me` before mounting: nobody logged in shows screen 1, logged in without a profile resumes at screen 3, logged in with a profile goes to `/home`.
+  - The resend countdown starts from the server's `resend_after` (60 s), not the design's 45 s.
+  - Error messages come from the Stitch designs and the backend, shown in place of an existing line so the card height does not change. The backend gives one message for wrong, expired, used and locked codes, so the "code locked" state is not built separately.
+- Reasoning: Three screens do not need a store library; axios removes manual CSRF code; the router keeps the earlier rule that the URL changes only on Home; the server is the only source of truth about who is logged in.
+- Consequences: Revisit Pinia when the dashboard needs shared state. Renaming `/home` needs two edits (router and Laravel route). A refresh on screen 2 still returns to screen 1 (the typed email is in memory only).
+
+## Decision: App shell for signed-in pages (4 points agreed)
+
+- Status: Decided
+- Change (owner, 2026-11-27): the bottom bar shows all six nav items as icons only, like Instagram.
+- Change (owner, later the same day): the Groups item was removed from the header and the bottom bar, leaving five. The v3.0 Groups idea itself was not discussed.
+- Change (owner, 2026-11-27): the slot counter was removed from the header, with the "Slots used" card and "Submit a lead" button on Home. Slots are not needed during the private year.
+- Change (owner, later the same day): every on-screen mention of slots and lead submission was replaced with text about the private-year plan (sign-in screen, Home, footer). The product documents keep the slot system as the commercial plan.
+- Update (2026-11-27; replaces the older text below where they differ): the avatar menu has working **Profile** and **Log out** items, and the Home nav label and logo link to `/home`; the other nav labels and menu items are static. The wallet icon mentioned in point 3 is removed. The footer is larger than point 4 describes (about, Explore, Trust & safety, This year's plan).
+- Date: 2026-11-25
+- Context: The sign-in screens use `AuthLayout` (a locked full-screen card with no header or footer). `/home` is a one-off placeholder card. Signed-in pages need a shared frame.
+- Decision:
+  1. **Two layouts chosen by the router:** `AuthLayout` stays for `/`; a new `AppLayout` wraps every signed-in page (nested routes, one `<RouterView>` inside). A `requiresAuth` route flag may replace the hand-written guard check.
+  2. **Navigation on phones: a bottom tab bar.** **Desktop and tablet (owner's decision, 2026-11-25): no sidebar and no subheader.** The nav links sit in the one global header, between the logo and the slot count and avatar. (The owner first designed a collapsible subheader with a switch, then dropped it the same day.) The links are hidden on small screens until the tab bar exists.
+  3. **Header:** logo, the slot counter (for example "3 of 5 slots used") and an avatar menu. A popup with Profile, My Leads, History, Settings and Log out (History was removed 2026-11-27). An Experience item (static) was added under Profile on 2026-11-26. Update 2026-11-26 (owner): the header nav labels are now Home, Browse, Projects, Services, Groups, Leads (static, shown from the `lg` breakpoint). Projects, Services and Groups have no defined v1.0 feature in `PROJECT.md`. A static notification bell was added left of the slot count the same day; notifications are not in `PROJECT.md` either. A static wallet icon was added right of the bell the same day; `PROJECT.md` places payments in v4.0 and excludes them from v1.0.
+  4. **Footer:** small, with Terms, Privacy, "Report a lead" and the business removal request (the removal path the DPDP Act rules call for).
+- Not decided: whether only the frame uses the neumorphic style while dense lists stay flatter; an admin layout under `/admin`; the first nav items; phone-first versus desktop-first.
+- Reasoning: Slots are the core rule of the product, so the counter belongs on every page; the removal path must always be reachable; the same router can serve two layouts without a store library.
+- Consequences: Do not add nav items for pages that do not exist yet.
+
+## Decision: Signed-in pages always span the full width of the screen
+
+- Status: Decided
+- Date: 2026-11-25
+- Context: The first Home and Profile builds centred their content in a capped column (1140px and 820px, copied from the Stitch designs). The owner wants content to use the whole screen width.
+- Decision: **Global rule: every page inside `AppLayout` fills the full width of the page area.** Pages do not add a `max-width` or a centred wrapper (no `mx-auto max-w-...`); the layout's side padding is the only margin, and the layout's top padding is the one gap under the header (pages add no top padding of their own, so Home, Profile and every later page start at the same distance from the header). Inside a page, parts may still limit their own width when that reads better (for example the Profile page's value column is capped at 560px and its section titles at 280px); the rule is about the page as a whole. The sign-in screens keep their fixed 1100px card (a locked design with its own layout, `AuthLayout`).
+- Reasoning: One consistent look and one place to control spacing (the layout); stops each Stitch export from bringing its own width.
+- Consequences: When building a page from a Stitch export, drop the export's centring wrapper. Very wide monitors will show wide rows and cards; fix that with grids or capped inner parts, not by capping the page. The rule is also written as a comment above `<main>` in `AppLayout.vue`.
+
+## Decision: Experiences replace the experience level; certificates are private files
+
+- Status: Decided
+- Date: 2026-11-26
+- Context: A Beginner/Intermediate/Expert level says little about a freelancer.
+- Decision (owner): drop `profiles.experience_level`; add an `experiences` table owned by the user, with required name and description, one optional proof-of-work link and one optional certificate image (jpg, jpeg, png, max 2 MB), at most 15 per user. Certificates are owner only for now.
+- Reasoning: Concrete work shows more than a self-chosen level. One link and one certificate fit in two columns, so no links table is needed. Certificates can show personal details, so they go on the private disk and are served by an owner-checked route. Ownership is checked by looking up through the user's own relationship (another id gives 404), which was chosen over a Policy for being shorter.
+- Consequences: Old level values are gone (the migration's rollback restores only the column). Showing certificates to others needs a new access rule. Files are not removed when a user row is deleted (no delete-account feature yet). Images or video as proof of work need a new design later. The 2 MB limit matches PHP's `upload_max_filesize`, which the server must also allow.
+
+## Decision: Profile image is a private file, redrawn on upload
+
+- Status: Decided
+- Date: 2026-11-26
+- Context: The app showed only initials.
+- Decision (owner): add `profiles.avatar_path`; jpg, jpeg or png, max 2 MB; visible only to its owner for now (the owner first said everyone, then chose owner only); replaceable, with no removal; every upload is saved again by Laravel.
+- Reasoning: Redrawing removes location data and hidden content before an image might later be shown to others. A private file behind a route without a user id cannot be requested for someone else.
+- Consequences: Showing images to other users needs a new route and access rule. Uploads are limited to 4096 x 4096 pixels and the request raises PHP's memory limit to 256M. Animated PNGs become a single frame and colour profiles are dropped. Files are not removed when a user row is deleted.
+
+## Decision: Profile stats stay static; nothing is stored for them yet
+
+- Status: Decided
+- Date: 2026-11-26
+- Context: Stars, running projects, completed projects and connections are shown on the Profile page, but the features that would produce them do not exist.
+- Decision (owner): keep them static for now; no columns in `profiles` and no new table.
+- Reasoning: They are counts of records that do not exist yet; stored columns would have nothing to update them. Counting from real tables (with a cached column only if needed) stays open for later.
+- Consequences: The numbers are made up and must be replaced or hidden before real users see the page. A cached count column, if added, must not be fillable.
+
+## Decision: The desktop Profile page follows a second Stitch design
+
+- Status: Decided (desktop and phone)
+- Date: 2026-11-27
+- Context: The owner disliked the Profile page and designed a new one in Stitch.
+- Decision (owner): copy `SDesign/Profile/Redesign_Profile` on desktop only; keep the current header; show the design's "Available for new projects" and "Profile strength 95%" as static samples.
+- Reasoning: Owner's choice of look.
+- Change (owner, later the same day): the badge and buttons moved to the top right, and "Profile strength" was removed.
+- Change (owner, later the same day): the phone and tablet view now follows its own Stitch design (content area only; the app header and bottom bar stay), using the app's icons.
+- Consequences: The desktop and phone views are now separate markup in two files. The availability badge (with its "Full-time & Contract" pill) and the stats are made up and must be replaced or hidden before other people see the page.
+
+## Decision: Meaning of the new header sections
+
+- Status: Decided, not implemented (static labels and icons only)
+- Date: 2026-11-26
+- Context: The header got new nav labels, a notification bell and a wallet icon that had no defined feature.
+- Decision (owner): Projects lists a freelancer's completed and ongoing projects. Services are prepared once by a freelancer and reused when contacting clients. Groups lets several freelancers unite on one project and is a placeholder until v3.0. Notifications carry anything from the client side, the system or the system admin.
+- Reasoning: Not stated beyond the descriptions.
+- Consequences: Versions for Projects, Services and Notifications are not confirmed. Client-side notifications need client accounts (v2.0). Browse and Leads are not yet defined.
+
+## Decision: An internal wallet with commission, added to v1.0
+
+- Status: **Dropped from v1.0** (see the next decision); never designed or implemented. Kept as history.
+- Date: 2026-11-26
+- Context: Payments were planned for v4.0 and excluded from v1.0. The owner now wants freelancers to receive client money and withdraw it through the app, and wants the app to earn from it.
+- Decision (owner): add a wallet to v1.0 as the app's internal money store. The app takes about 5 to 10% depending on the amount. Clients never see the freelancer's bank details. The owner asked for bank details to be stored by hashing, "or any secure way", so that even the team cannot see them.
+- Reasoning (owner): keeps freelancers' bank details private from clients and gives the app income.
+- Technical correction: hashing cannot be used for bank details, because a hash cannot be turned back into the account number needed to pay out. Options: let a licensed payment provider hold the details and store only its reference and the last 4 digits (recommended by Claude), or encrypt them in the database (the server, and whoever holds the key, can then read them).
+- Open challenges (raised by Claude 2026-11-26, not yet answered by the owner):
+  1. **Licence:** a stored balance is likely a prepaid payment instrument, and collecting clients' money for others is payment aggregation. Both need RBI authorisation with a net worth in crores (see the sources below). The likely alternative is a licensed provider's marketplace split product (for example Razorpay Route or Cashfree Easy Split), where the app never holds the money.
+  2. **Tax:** an e-commerce operator may have to deduct TDS and collect GST TCS and file returns, and GST applies to the commission. To be confirmed by a chartered accountant.
+  3. **Payer:** v1.0 has no client accounts, so the payment method (for example a payment link) is undefined.
+  4. **Bypass:** clients are contacted outside the app, so nothing makes either side pay through it.
+  5. **Trust:** disputes, refunds, chargebacks, fraud and identity checks have no process.
+  6. **Margin and positioning:** gateway fees and taxes come out of the 5 to 10%, and `PROJECT.md` names high platform fees as a problem to solve.
+  7. **Scope:** it delays the lead features that v1.0 is meant to test, and money handling raises the security and hosting needs.
+- Sources checked 2026-11-26 (verify before relying on them): RBI Payment Aggregator direction of 15 September 2025 (non-bank net worth ₹15 crore at application, ₹25 crore by the third year), <https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12896&Mode=0>; RBI **draft** PPI directions of 2026 (₹5 crore, then ₹15 crore; no final version found), <https://ksandk.com/newsletter/rbi-draft-ppi-directions-2026/>.
+- Consequences: Do not build any money handling until points 1 to 3 are settled with legal and tax advice. Existing text saying the app is free or that payments are out of v1.0 is kept as history; `PROJECT.md` now records the change.
+
+## Decision: No wallet or money transactions in v1.0
+
+- Status: Decided (scope decision)
+- Date: 2026-11-26
+- Context: The wallet was added to v1.0 earlier the same day and Claude raised challenges about it (previous decision).
+- Decision (owner): drop the wallet and any money transaction from v1.0 completely.
+- Reasoning: The owner gave none beyond the decision; it followed the challenges above.
+- Consequences: Payments stay in v4.0 in the version table. Whether a wallet is ever built is not decided. The static wallet icon was removed from the header at the owner's request. The challenges above should be reviewed before any later money feature.
+
+## Decision: Hosting and Nginx deferred
+
+- Status: Deferred
+- Date: 2026-11-24
+- Context: Hosting options (managed static plus PHP hosting, or a VPS with Nginx) were not chosen.
+- Decision: Decide later.
+- Reasoning: Not needed to start development.
+- Consequences: Must still allow the frontend and API to share a parent domain for the session cookie.
+
+## Decision: Everything is locked behind login by default
+
+- Status: Decided. Built in the backend (2026-12-01); the Vue Router check is not
+- Date: 2026-11-27
+- Context: Pages were guarded only in Vue Router; Laravel served `/home` and `/profile` to guests.
+- Decision (owner): no page, current or future, can be seen without login; only the sign-in screens are public. Implemented as one catch-all page route with the `auth` middleware, a test that rejects unlisted open routes, a session re-check in the browser, and `serve` turned off for the private disk.
+- Reasoning: A new page or route is protected without anyone remembering to protect it. The alternative, listing each page inside an `auth` group, is easy to forget.
+- Consequences: Unknown addresses redirect guests to sign-in instead of giving a 404. Any public page added later (Terms, Privacy, the business removal request) must be declared as public in `routes/web.php`, `router.js` and the test's list; the removal path in `PROJECT.md` is for businesses, which have no accounts. Each move between pages makes one `/api/me` request. `/up` stays public for hosting checks.
+
+## Decision: Run LancerSky privately for one year before the commercial launch
+
+- Status: Decided (direction); details open
+- Date: 2026-11-27
+- Context: The next feature was to be browsing a list of leads around DNH for many freelancers.
+- Decision (owner): use the app personally for the next year, as a private application for clients, publishing work, blogs, projects, technology explanations and all freelance work. Leads become a personal list to save and manage, not a lead-finding system. The commercial launch follows.
+- Reasoning (owner): the goal is the same; the path is stretched so the platform is run personally first.
+- Consequences: The slot system and the other multi-user lead decisions above are not dropped, but are not needed for one user (deferral proposed, not yet confirmed). Daily use needs hosting, backups and real OTP much earlier than planned. Sign-in is still open to any email, which a private app should change. Public blogs or projects would conflict with the "locked behind login" decision. Client logins or chat would be a much larger scope than recording contact.
+
+## Decision: Google map for personal leads, storing only the owner's own data
+
+- Status: Map wanted by the owner; the storage rule follows Google's terms
+- Date: 2026-11-27
+- Context: The owner wants to fetch a map from Google and adapt it, highlighting shops, restaurants and hotels.
+- Decision: Use a Google map with the app's own markers. Do not save Google's business names, phones or addresses as leads. A place ID may be stored indefinitely; latitude and longitude from the Places API may be cached for at most 30 days.
+- Reasoning: Google's terms apply to private use too.
+- Consequences: Lead details are typed in by the owner from the business itself. Needs a billing account, a restricted API key and quota limits; reported India free limits should cover personal use, and the map-display price is unconfirmed. Alternative if storage matters more: OpenStreetMap with Leaflet (attribution and share-alike terms; coverage in DNH unchecked).
+- Sources (checked 2026-11-27, re-check before building): <https://cloud.google.com/maps-platform/terms/maps-service-terms>, <https://developers.google.com/maps/documentation/places/web-service/policies>, <https://developers.google.com/maps/billing-and-pricing/pricing-india>
+
+## Decision: Password sign-in without sign-up; the emailed code only resets a password
+
+- Status: Decided. The reset behaviour described here (same answer for every email, deferred mail, one reset step) was **changed the same day**; see "A verified code unlocks two choices". Backend built (2026-12-01)
+- Date: 2026-11-27
+- Context: The app will be private for a year, but any email could request a code and get an account.
+- Decision (owner): sign in with email and password; remove sign-up completely; use the OTP only for "Forgot Password"; delete every user except the owner's; backend only, leaving the screens as they are.
+- Choices made in the approved plan: own controllers reusing `OtpService` (rather than Laravel's `Password` broker, which mails links, or Breeze/Fortify, which add a package); password 10 to 72 characters; no remember-me; reset does not sign in and deletes the user's session rows (rather than the `AuthenticateSession` middleware); the reset answer and cooldown do not reveal which emails exist, and mail is deferred; `user:password` command for the first password; development bypass removed, because it would have let any code reset a password.
+- Consequences: Forgot password needs working mail (a failure is only logged). Session deletion depends on the database driver. `POST /api/profile` and `needs_profile` remain. Opening sign-up at the commercial launch would need a new decision.
+
+## Decision: New sign-in screens are built first with simulated replies
+
+- Status: Decided (screen flow)
+- Date: 2026-11-27
+- Context: The backend moved to password sign-in; the screens still used the removed code sign-in and sign-up.
+- Decision (owner): remove the third screen and the stepper completely; screen 1 takes email and password; screen 2 opens only from "Forgot password?" and runs email, code, success animation, then "Go to Home" or "Reset Password"; frontend only, every reply simulated.
+- Reasoning (owner): agree the flow before connecting it. The earlier preference that the word "password" never appears on screen no longer applies.
+- Consequences: Sign-in through the browser stays unavailable until connected. The earlier decisions about the sign-in screens and the stepper are history. Connecting needs backend changes: (1) the screen says when an email has no account, while the backend deliberately does not reveal that; (2) the code must be verified on its own, while the backend checks it only with the new password; (3) "Go to Home" without a new password makes an emailed code a second way to sign in. The router no longer requires a profile.
+
+## Decision: A verified code unlocks two choices; unknown emails are told so
+
+- Status: Decided. Backend built (2026-12-01)
+- Date: 2026-11-27
+- Context: Connecting the screens. The owner's flow checks that the email exists, verifies the code on its own, then offers "Go to Home" or "Reset Password".
+- Decision: An unknown email is told "No account uses this email." A correct code stores a 10-minute, single-use verification in the server session; "Go to Home" signs in with it and "Reset Password" sets a new password with it. The code email is sent before the answer again, with a 503 on failure.
+- Reasoning: Follows the owner's flow. Keeping the verification in the session means nothing secret reaches JavaScript.
+- Consequences: Anyone can test whether an address has an account (limited by rate limits). **The email inbox is a second way into the account**, so it needs a strong password and two-step verification. A verification works only in the browser session that entered the code. Revisit both choices before opening the app to other users.
+
+## Decision: Phones get their own sign-in layout from one set of screens
+
+- Status: Decided
+- Date: 2026-11-27
+- Context: On a phone the desktop card was scaled to about 40% and unreadable.
+- Decision (owner): follow the Stitch mobile design, fixing only what would break (cut text, short screens), on one screen with swipeable cards; the forgot-password screen gets the same style. Built with responsive classes in the same Vue pages instead of separate mobile pages. Desktop is unchanged.
+- Change (owner, later the same day): on phones the swipe cards are replaced by **one card with a single two-line description** on both screens.
+- Reasoning: The sign-in logic stays in one place, so the two layouts cannot drift apart in behaviour.
+- Consequences: Each sign-in screen carries both layouts' classes. The keyboard is inferred, because browsers do not report it. Very short screens scroll the form. The Stitch preview toolbar, pop-up, zoom block and external Tailwind and font links were left out.
+
+## Decision: Light and dark themes through named colours, dark by default
+
+- Status: Decided
+- Date: 2026-11-27
+- Context: The owner asked for a working theme switch right of the header bell. Colours were typed as fixed values across the screens.
+- Decision (owner): save the choice in the browser, not the account; sign-in screens follow the theme but get no switch. The first choice, following the device until the switch is pressed, was **replaced the same day: dark is the default**. Built as named colour variables with one dark block in `app.css`, with a small script in `welcome.blade.php` to avoid a white flash.
+- Reasoning: No database or API work is needed. One list of colours is simpler than adding `dark:` classes everywhere, and the light theme keeps its former values.
+- Consequences: Each device remembers its own choice. New screens must use the colour names. The theme rule exists in two places (the composable and the blade script). The dark colours are a first pass.
+
+## Decision: The restart ports authentication first, without the profile, into a new database
+
+- Status: Done 2026-12-01
+- Date: 2026-12-01
+- Context: The app is being rebuilt in `C:\LancerSky`; the old sign-in replies also carried the profile.
+- Decision (owner): copy the authentication backend as it was, with only the users table and authentication: no profile model, table or reply fields. Use a new PostgreSQL database, `lancersky06`. The owner types the secret `.env` values.
+- Reasoning: Not stated beyond the choices. The old database and its data stay untouched.
+- Consequences: `/api/me` no longer returns `needs_profile` or `profile`; the profile feature has to add them back. `otp_codes` is included because the password reset needs it. The owner's account must be created again.

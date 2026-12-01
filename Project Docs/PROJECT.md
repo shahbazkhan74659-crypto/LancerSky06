@@ -1,0 +1,160 @@
+# Project
+
+## App Name
+
+LancerSky
+
+## Overview
+
+A free, responsive web app for Indian freelancers to find, save, track and contact potential clients (leads). v1.0 has freelancer accounts only. Later versions add client accounts, chat, workspace, payments, languages and regions. Built with Vue.js, Laravel (PHP) and PostgreSQL.
+
+## Plan Change: Private Use First (owner, 2026-11-27)
+
+Before the commercial launch, the owner will run LancerSky as a **private app for their own freelance work for the next year** (to about November 2027). The goal stays the same; the path is longer. Where the sections below conflict with this one, this one applies during the private year; they remain the plan for the commercial launch.
+
+**What the owner wants to use it for:**
+
+- Dealing and interacting with clients, and managing all freelance work.
+- Publishing work and projects regularly.
+- Posting blogs, including explanations of new technologies.
+- **Personal leads:** save, list and manage businesses the owner finds and intends to approach. A lead-finding system is mostly not needed.
+- **Map:** a Google map adapted to the owner's needs, for example highlighting shops, restaurants and hotels.
+
+**Constraints on the map and lead data (checked 2026-11-27, see `DECISIONS.md`):** Google's businesses may be shown live on a Google map but not saved as the app's own leads. Saved lead details must be the owner's own (obtained from the business or observed first-hand); a Google place ID may be stored.
+
+**Not needed during the private year (proposed, not yet confirmed):** slots, lead submissions, moderation, reports, seeding 200 to 500 leads and the private beta.
+
+**Open questions:**
+
+1. Should published blogs and projects be visible without login? (Every page is currently locked.)
+2. Will clients ever log in during this year, or is client interaction only recorded by the owner?
+3. Which comes first, the lead list or publishing?
+4. ~~Should sign-in be limited to the owner?~~ Answered 2026-11-27: there is no sign-up; only the owner's account exists.
+
+## Problem
+
+Indian freelancers have no simple local tool for finding clients. Global platforms (Upwork, Fiverr) are priced in USD, charge high fees, and do not fit Indian payment and compliance needs (UPI, GST, TDS). Freelancers also have no easy way to track whom they contacted, and several freelancers pitching the same small business annoys the business and lowers everyone's chances.
+
+## Why India-Focused
+
+- INR pricing, UPI payments and GST/TDS-friendly invoicing (later versions).
+- Regional languages and regions (later versions).
+- Global platforms (Upwork, Fiverr) are USD-priced, high-fee, and not built around Indian payment and compliance needs.
+
+## Purpose
+
+Prove that freelancers come back to find and manage clients (v1.0), then grow version by version into a full freelancer-client platform. Also a hands-on way for the owner to learn PHP and Laravel while building a real product.
+
+## Goals
+
+- Give freelancers a free lead-discovery tool plus a lightweight CRM (save, status, notes).
+- Keep lead quality high and protect businesses from spam through a slot system.
+- Start in a small region (DNH area) with curated leads and grow from there.
+- Learn PHP and Laravel while building, step by step.
+
+## Non-Goals
+
+Not in v1.0:
+
+- Client accounts, in-app chat, workspace, projects, milestones (the Projects list under Header Sections is separate; its version is not confirmed)
+- Payments, wallet or any money transaction, escrow, GST invoices
+- Multiple languages (English only)
+- Native mobile apps (responsive web only)
+- Waitlist or queue for full leads
+- SMS or phone OTP
+
+## Target Users
+
+- **v1.0:** freelancers in India (developers, designers, writers, SEO, marketers, video editors and so on), starting in the DNH area.
+- **Later:** Indian businesses and website owners who hire freelancers.
+
+## Core Features (v1.0)
+
+- **Account:** sign-in by email and password; a 6-digit emailed code resets a forgotten password. There is no sign-up during the private year (changed 2026-11-27; whether the commercial launch reopens it is not decided). Profile: name, skills, city/state, portfolio link, short bio, and an optional profile image (jpg, jpeg or png, at most 2 MB; visible only to its owner for now; it can be replaced but not removed). (The Beginner/Intermediate/Expert level was removed on 2026-11-26 in favour of experiences.)
+- **Experiences:** a freelancer can add up to **15**, each with a name and description (required), one proof-of-work link and one certificate image (both optional; jpg, jpeg or png, at most 2 MB). In v1.0 a certificate is visible only to its owner, and proof of work is only a link. The profile page shows the latest 3, with a "See all" button (static for now); a separate Experience page and images or video as proof of work come later.
+- **Lead discovery:** browse, search and filter leads by category, city/state, type of need (for example "no website", "needs logo", "needs SEO") and date added.
+- **Lead sources:** both curated by the admin and submitted by freelancers (submitted leads wait for admin approval; duplicates are detected).
+- **My Leads (mini CRM):** save leads; status `New`, `Contacted`, `Replied`, `In Talks`, `Won`, `Lost`, `Not Interested`; private notes; dashboard filtered by status.
+- **Slots (contact limit):**
+  - Each lead has **3 slots**; a freelancer can hold **5 active slots**.
+  - Slots are **booked manually** with a "Book Slot" button. Saving a lead does not use a slot.
+  - **Contact details (phone, WhatsApp, email) are hidden and locked until the freelancer books a slot.** Lead cards show "X of 3 slots left" and the message "Book a slot before you contact."
+  - **Full means full:** no waitlist. A full lead can still be viewed and saved.
+  - A slot is released on `Won`, `Lost` or `Not Interested`, manually, or automatically **14 days after it was booked**. The 14 days are flat: status or notes updates do not extend them.
+  - What a freelancer sees on a lead: (1) "X of 3 slots left" on every lead card and detail page; (2) no slot booked and slots available: contact buttons locked, with the message "Book a slot before you contact." and a Book Slot button; (3) no slot booked and lead full: contact details hidden, the lead shows "Slots full", and it can still be saved; (4) slot booked by this freelancer: WhatsApp, call and email details and message templates unlocked, then the freelancer updates the status. Booking also adds the lead to My Leads with status `New`.
+  - Trade-off, accepted for v1.0: freelancers cannot see contact details before committing one of their 5 slots.
+- **Contacting:** after booking, the freelancer contacts the lead outside the app (WhatsApp, call, email, website) and may copy message templates.
+- **Quality and safety:** report a lead (wrong, outdated, spam, remove request); removal path for any listed business.
+- **Admin panel:** add, edit and remove leads; approve or reject submitted leads; review reports; basic stats.
+
+## Header Sections (meanings given by the owner, 2026-11-26)
+
+None of these are built. The Groups label was removed from the navigation on 2026-11-27 (owner); its row below remains as the later-version idea.
+
+| Section | Meaning | Version |
+|---|---|---|
+| Projects | A freelancer's lists of completed and ongoing projects | Not confirmed |
+| Services | Services a freelancer prepares once and reuses when contacting clients | Not confirmed |
+| Groups | Several freelancers uniting to complete one project; a placeholder for now | v3.0 |
+| Notifications (bell icon) | Any notification from the client side, the system or the system admin | Not confirmed (client-side ones need client accounts) |
+| Wallet (icon removed) | An internal money store with a commission; dropped from v1.0 on 2026-11-26 (see `DECISIONS.md`) | Not in v1.0 |
+
+The meanings of Browse and Clients have not been given yet. (The owner renamed the "Leads" label to "Clients" on 2026-11-27.)
+
+## Current Status
+
+As of 2026-12-01. The app is being **restarted from scratch** in `C:\LancerSky`; the idea, goals and scope are unchanged.
+
+- **Exists:** a new Laravel 13 project with Vite, Vue 3 and Tailwind CSS 4 showing a starter component, and the authentication backend (sign-in, password reset by emailed code, every page locked). It runs on PostgreSQL; real email is not set up yet.
+- **Not started:** the sign-in screens and every other product feature in this file.
+
+Details are in `ARCHITECTURE.md` and `TASKS.md`.
+
+## Constraints
+
+- **Stack:** Vue.js 3 frontend; Laravel (PHP) backend as the main system; PostgreSQL database; Supabase used minimally (hosted Postgres only, other features only if clearly needed); Nginx only if needed.
+- **Email:** password reset codes through SendGrid in production and SMTP in development.
+- **Sessions:** server-side sessions (httpOnly cookie), so the frontend and API should share a parent domain.
+- **Starting region:** DNH (Dadra and Nagar Haveli), Naroli, Bhilad, Khanvel and surrounding areas.
+- **Starting categories:** Restaurants and Hotels, and Local Services.
+- **Privacy:** store business contact information only; follow India's DPDP Act; provide a removal path; do not scrape sources whose terms forbid it.
+- **Cost:** v1.0 is free; keep infrastructure on free or low tiers. Check SendGrid's current pricing before launch.
+- Follows the rules in `Project Docs/CLAUDE.md`.
+
+## Scope
+
+The private-year plan above comes first (its details are still being agreed). The commercial v1.0 is as listed under Core Features. Later versions are directional only, not committed, and can change with user feedback; each adds one major capability:
+
+| Version | Theme | Summary |
+|---|---|---|
+| v1.0 | Freelancer Lead Finder | Freelancer-only accounts. Find, save, mark and contact clients. Free. |
+| v1.1 | Trust and quality | Lead verification, freelancer profile verification, better reporting |
+| v2.0 | Client accounts | Businesses create accounts and post their own requirements |
+| v3.0 | Chat | In-app messaging between clients and freelancers; freelancer Groups |
+| v4.0 | Workspace and payments | Projects, milestones, files, UPI/escrow payments, GST invoices |
+| v5.0+ | Languages and regions | Hindi and regional languages, region-wise discovery, mobile apps |
+
+## Risks and Rules
+
+- **Privacy and legal (India's DPDP Act):** business contact information only, no private individuals' personal data; a clear privacy policy and terms of service; a removal/opt-out path for any listed business; no scraping of sources whose terms forbid it.
+- **Spam and abuse:** the slot limits above; rate limiting on signups, lead submissions and reports.
+- **Cold start:** the app is only useful with leads on day one. Seed about 200 to 500 quality curated leads before launch and recruit a private beta of 20 to 30 freelancers personally.
+- **Cost:** v1.0 is free on free or low infrastructure tiers (Supabase free tier for Postgres, small VPS or shared hosting). SendGrid's free plan has changed before, so verify pricing before launch, budget a small monthly cost, and keep the mail driver swappable (for example Amazon SES or Brevo). Plan monetization (premium freelancer features, lead packs or a client-side fee) before v2.0.
+
+## Success Criteria
+
+- Number of registered freelancers.
+- Weekly active freelancers and freelancers who come back. The goal is to prove freelancers return to find and manage clients, which justifies building the client side in v2.0.
+- Number of approved leads (curated and submitted).
+- Leads saved, slots booked and contact actions per freelancer per week.
+- Self-reported `Won` leads.
+- Low lead report rate.
+- The owner understands the code and can explain how it works.
+- The docs match the real state of the project.
+
+## Open Items
+
+- Domain name (check `lancersky.in` and `lancersky.com`).
+- Hosting plan, and whether Nginx is needed (deferred by the owner).
+- Seed leads: who adds and moderates them, and how many per week (aim for 200 to 500 before launch).
+- Versions for Projects, Services and Notifications; the meaning of Browse and Clients.
