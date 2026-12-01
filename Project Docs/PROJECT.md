@@ -70,7 +70,7 @@ Not in v1.0:
 
 ## Core Features (v1.0)
 
-- **Account:** sign-in by email and password; a 6-digit emailed code resets a forgotten password. There is no sign-up during the private year (changed 2026-11-27; whether the commercial launch reopens it is not decided). Profile: name, skills, city/state, portfolio link, short bio, and an optional profile image (jpg, jpeg or png, at most 2 MB; visible only to its owner for now; it can be replaced but not removed). (The Beginner/Intermediate/Expert level was removed on 2026-11-26 in favour of experiences.)
+- **Account:** sign-in by email and password; a 6-digit emailed code resets a forgotten password; "Remember me" keeps a sign-in for 30 days (added 2026-12-01). There is no sign-up during the private year (changed 2026-11-27; whether the commercial launch reopens it is not decided). Profile: name, skills, city/state, portfolio link, short bio, and an optional profile image (jpg, jpeg or png, at most 2 MB; visible only to its owner for now; it can be replaced but not removed). (The Beginner/Intermediate/Expert level was removed on 2026-11-26 in favour of experiences.)
 - **Experiences:** a freelancer can add up to **15**, each with a name and description (required), one proof-of-work link and one certificate image (both optional; jpg, jpeg or png, at most 2 MB). In v1.0 a certificate is visible only to its owner, and proof of work is only a link. The profile page shows the latest 3, with a "See all" button (static for now); a separate Experience page and images or video as proof of work come later.
 - **Lead discovery:** browse, search and filter leads by category, city/state, type of need (for example "no website", "needs logo", "needs SEO") and date added.
 - **Lead sources:** both curated by the admin and submitted by freelancers (submitted leads wait for admin approval; duplicates are detected).
@@ -105,7 +105,7 @@ The meanings of Browse and Clients have not been given yet. (The owner renamed t
 
 As of 2026-12-01. The app is being **restarted from scratch** in `C:\LancerSky`; the idea, goals and scope are unchanged.
 
-- **Exists:** a new Laravel 13 project with Vite, Vue 3 and Tailwind CSS 4, and authentication end to end: sign-in with "Remember me" and password reset by emailed code on the screens at `/login`, every other address locked, and a placeholder Home. It runs on PostgreSQL and sends real email through Gmail SMTP.
+- **Exists:** a new Laravel 13 project with Vite, Vue 3 and Tailwind CSS 4, and authentication end to end: sign-in with "Remember me" and password reset by emailed code on the screens at `/login`, light and dark themes, every other page locked, and a placeholder Home. It runs locally on PostgreSQL and sends real email through Gmail SMTP. It is not hosted.
 - **Not started:** every other product feature in this file.
 
 Details are in `ARCHITECTURE.md` and `TASKS.md`.

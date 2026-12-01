@@ -129,7 +129,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: On the login screen, the page changes only after the server has sent the OTP email
 
-- Status: The endpoint is superseded (2026-11-27); the "move only after the server accepts" rule still applies
+- Status: The endpoint is superseded (2026-11-27); the "move only after the server accepts" rule still applies and the built screens follow it
 - Date: 2026-11-24
 - Context: The login screen's transition (left content fades out, screen changes, stepper glides, badge swaps, verify screen fades in) currently starts the moment "Send me a code" is pressed, because nothing is connected to the backend yet.
 - Decision: When the login screen is connected to the backend, pressing "Send me a code" first sends `POST /api/auth/otp/request`. While it runs the button shows its loading state ("Sending...") and further clicks are ignored. **The transition effects start only after the server answers 200, which means the OTP email has been triggered.** If the server answers with an error (422 invalid email, 429 cooldown or rate limit, 503 email could not be sent), the page stays on the login screen and shows the matching message from the design; nothing fades or moves.
@@ -138,7 +138,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: On the verify screen, the fade-out starts only after the server has verified the code
 
-- Status: The endpoint is superseded (2026-11-27); the same rule still applies
+- Status: The endpoint is superseded (2026-11-27); the same rule still applies and the built screens follow it
 - Date: 2026-11-24
 - Context: On screen 2, "Verify and continue" currently fades the left content out and switches to the profile screen at once, accepting any six digits, because nothing is connected to the backend yet.
 - Decision: When screen 2 is connected, pressing "Verify and continue" first sends `POST /api/auth/otp/verify`. While it runs the button shows a loading state and extra clicks are ignored. **The fade-out, the badge exit, the stepper glide and the switch to the next screen start only after the server has successfully verified the code (HTTP 200).** On a wrong, expired, used or locked code (422) or a rate limit (429) the page stays on screen 2, shows the message ("The code is invalid or has expired.", and so on) and nothing fades or moves.
@@ -147,7 +147,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: Connect the sign-in screens with axios and plain composables; Vue Router only for `/` and `/home`; session restored on load
 
-- Status: Decided. Since 2026-11-27 there are two sign-in screens instead of three, there is no `saveProfile` in `useAuth.js` and no profile is required to enter. A third route, `/profile`, was added. **Partly superseded 2026-12-01**: axios and restore-on-load apply; the addresses and "No Pinia" do not (see "Sign-in screens from LancerSky_Frontend, connected, at /login")
+- Status: **Partly superseded.** Built 2026-12-01: axios and asking the server who is signed in before the app mounts. Replaced: the addresses (now `/login` and `/`), "No Pinia" and the older screen set (see "Sign-in screens from LancerSky_Frontend, connected, at /login")
 - Date: 2026-11-25
 - Context: The static screens had to be wired to the finished backend. Home needed a place to land, and a signed-in user who refreshes must not see the first screen again.
 - Decision:
@@ -227,7 +227,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: Meaning of the new header sections
 
-- Status: Decided, not implemented (static labels and icons only)
+- Status: Decided, not implemented (there is no header yet)
 - Date: 2026-11-26
 - Context: The header got new nav labels, a notification bell and a wallet icon that had no defined feature.
 - Decision (owner): Projects lists a freelancer's completed and ongoing projects. Services are prepared once by a freelancer and reused when contacting clients. Groups lets several freelancers unite on one project and is a placeholder until v3.0. Notifications carry anything from the client side, the system or the system admin.
@@ -273,7 +273,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: Everything is locked behind login by default
 
-- Status: Decided. Built in the backend (2026-12-01); the Vue Router check is not. **Tightened 2026-12-01**: the public page is `/login` and `/up` is gone (see "Sign-in screens from LancerSky_Frontend, connected, at /login")
+- Status: Built, backend and Vue Router (2026-12-01). **Tightened 2026-12-01**: the only public page is `/login` and `/up` is gone (see "Sign-in screens from LancerSky_Frontend, connected, at /login")
 - Date: 2026-11-27
 - Context: Pages were guarded only in Vue Router; Laravel served `/home` and `/profile` to guests.
 - Decision (owner): no page, current or future, can be seen without login; only the sign-in screens are public. Implemented as one catch-all page route with the `auth` middleware, a test that rejects unlisted open routes, a session re-check in the browser, and `serve` turned off for the private disk.
@@ -301,7 +301,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: Password sign-in without sign-up; the emailed code only resets a password
 
-- Status: Decided. The reset behaviour described here (same answer for every email, deferred mail, one reset step) was **changed the same day**; see "A verified code unlocks two choices". Backend built (2026-12-01). "No remember-me" is **superseded 2026-12-01**
+- Status: Built, backend and screens (2026-12-01). The reset behaviour described here (same answer for every email, deferred mail, one reset step) was **changed the same day** (see "A verified code unlocks two choices"), and "no remember-me" is **superseded 2026-12-01**
 - Date: 2026-11-27
 - Context: The app will be private for a year, but any email could request a code and get an account.
 - Decision (owner): sign in with email and password; remove sign-up completely; use the OTP only for "Forgot Password"; delete every user except the owner's; backend only, leaving the screens as they are.
@@ -310,7 +310,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: New sign-in screens are built first with simulated replies
 
-- Status: Decided (screen flow)
+- Status: The screen flow is built and connected to the server (2026-12-01); nothing is simulated
 - Date: 2026-11-27
 - Context: The backend moved to password sign-in; the screens still used the removed code sign-in and sign-up.
 - Decision (owner): remove the third screen and the stepper completely; screen 1 takes email and password; screen 2 opens only from "Forgot password?" and runs email, code, success animation, then "Go to Home" or "Reset Password"; frontend only, every reply simulated.
@@ -319,7 +319,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: A verified code unlocks two choices; unknown emails are told so
 
-- Status: Decided. Backend built (2026-12-01)
+- Status: Built, backend and screens (2026-12-01)
 - Date: 2026-11-27
 - Context: Connecting the screens. The owner's flow checks that the email exists, verifies the code on its own, then offers "Go to Home" or "Reset Password".
 - Decision: An unknown email is told "No account uses this email." A correct code stores a 10-minute, single-use verification in the server session; "Go to Home" signs in with it and "Reset Password" sets a new password with it. The code email is sent before the answer again, with a 503 on failure.
@@ -338,7 +338,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: Light and dark themes through named colours, dark by default
 
-- Status: Decided. Built (2026-12-01) with the new colour set and a switch on the sign-in screens too
+- Status: Built (2026-12-01) with the new colour set, on the sign-in screens and the placeholder Home
 - Date: 2026-11-27
 - Context: The owner asked for a working theme switch right of the header bell. Colours were typed as fixed values across the screens.
 - Decision (owner): save the choice in the browser, not the account; sign-in screens follow the theme but get no switch. The first choice, following the device until the switch is pressed, was **replaced the same day: dark is the default**. Built as named colour variables with one dark block in `app.css`, with a small script in `welcome.blade.php` to avoid a white flash.
@@ -347,7 +347,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: The restart ports authentication first, without the profile, into a new database
 
-- Status: Done 2026-12-01
+- Status: Done 2026-12-01; the screens and "Remember me" followed the same day
 - Date: 2026-12-01
 - Context: The app is being rebuilt in `C:\LancerSky`; the old sign-in replies also carried the profile.
 - Decision (owner): copy the authentication backend as it was, with only the users table and authentication: no profile model, table or reply fields. Use a new PostgreSQL database, `lancersky06`. The owner types the secret `.env` values.

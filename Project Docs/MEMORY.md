@@ -8,10 +8,11 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 - **Restart:** LancerSky is being rebuilt from scratch in `C:\LancerSky`. The idea, goals and scope are unchanged (`PROJECT.md`).
 - **Built:** Laravel 13.44.1 on PHP 8.5.12 with Vite 8, Vue 3 and Tailwind CSS 4; authentication end to end (backend and the five screens at `/login`); a placeholder Home at `/`.
-- **Database:** PostgreSQL `lancersky06` created and migrated; one user, the owner. `lancersky06_test` has no users (its 2 test users were deleted); other test rows remain. The mail values in `.env` are filled. The old SQLite file is unused.
-- **Git:** branch `main`, remote `shahbazkhan74659-crypto/LancerSky06`. The sign-in screens were committed and pushed on 2026-12-01 at the owner's request.
-- **Tests:** 74 PHP tests and 11 frontend tests passed, style check passed, and 40 checks in headless Chrome against the real backend (`lancersky06_test`, mail to the log) passed. The new screens have not been tried by the owner or with a real email.
-- **Next:** the owner tries the new screens; the next feature is not chosen (`TASKS.md`).
+- **Database:** PostgreSQL `lancersky06`: 7 migrations run, one user (the owner). `lancersky06_test`: 4 leftover test users (a@ to d@example.com). The mail values in `.env` are filled. The old SQLite file is unused.
+- **Git:** branch `main`, remote `shahbazkhan74659-crypto/LancerSky06`. All work, including the latest docs update, was committed and pushed on 2026-12-01 at the owner's request.
+- **Tests:** at the last run, 74 PHP tests, 11 frontend tests, the style check and the production build passed. Earlier the same day, 40 checks in headless Chrome against the real backend (`lancersky06_test`, mail to the log) passed.
+- **Not yet confirmed:** the owner has not reported trying the new screens; no reset code has been requested on `lancersky06` since they were built.
+- **Next:** the owner tries the screens, then chooses the next feature (`TASKS.md`).
 
 ### Progress (chronological log)
 
@@ -35,6 +36,8 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 - Browser run: 38 checks passed; the mail-failure check first failed because the test account was in its resend cooldown, then passed (2) with a fresh account. The two accounts made for this run were removed; a@ to d@example.com from an earlier interrupted run remain in `lancersky06_test`.
 - Screenshots of the five screens compared with the source app (dark and light, 1440 and 390 px): they match apart from the removed demo boxes and the footer line.
 - At the owner's request the sign-in screens and docs were committed and pushed, after 74 PHP tests, 11 frontend tests and the build passed.
+- The owner asked for both dev servers; Laravel started on port 8000 and Vite on 5174 (5173 was in use by the source frontend). They run only while that Claude session lives.
+- All docs reviewed against the code, Git and the databases and brought up to date at the owner's request.
 
 ### Learning
 

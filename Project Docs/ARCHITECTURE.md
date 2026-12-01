@@ -9,28 +9,37 @@
 - **Database:** PostgreSQL, accessed only by Laravel. The database is `lancersky06`. Supabase, if used, only as the Postgres host (Storage and other extras only when a clear need appears).
 - **Email:** Gmail SMTP in development; SendGrid in production **(planned, not set up)**, switched by environment config.
 - **Web server (planned):** Nginx only if needed. Hosting is not decided.
-- **Dev servers:** `php artisan serve` (port 8000) and `npm run dev` (Vite). A leftover `public/hot` file without a running Vite server makes the page load blank. To view the app on a phone through a tunnel, serve the built assets (not Vite); Laravel does not trust proxy headers, so HTTPS has to be signalled by the server (for ngrok, use a temporary router script outside the repository).
+- **Dev servers:** `php artisan serve` (port 8000, open the app here) and `npm run dev` (Vite; port 5173, or the next free one). A leftover `public/hot` file without a running Vite server makes the page load blank. `npm run build` writes the assets used when Vite is not running. To view the app on a phone through a tunnel, serve the built assets (not Vite); Laravel does not trust proxy headers, so HTTPS has to be signalled by the server (for ngrok, use a temporary router script outside the repository).
+- **Tests:** `php artisan test` (in-memory SQLite) for the backend, `npm test` (Vitest, `vitest.config.js`) for the frontend; style with `vendor/bin/pint --test`.
 
 ## Project Structure
+
+What exists:
 
 ```text
 C:\LancerSky
 ├── Project Docs/  → this documentation system
-├── app/           → only the auth classes listed under Backend exist so far; the full design: Http/Controllers (Auth/SessionController, Auth/PasswordResetController, MeController, ProfileController,
-│                    ExperienceController, AvatarController), Http/Requests, Http/Resources
-│                    (UserResource, ExperienceResource), Mail/OtpMail, Models (User, Profile,
-│                    Experience, OtpCode), Services (OtpService, AvatarService),
-│                    Services/PasswordResetVerification, Exceptions/OtpCooldownException,
-│                    Console/Commands/SetUserPassword, Providers/AppServiceProvider (rate limiters)
-├── database/      → migrations, factories, seeders
-├── routes/        → web.php (the Vue shell and the JSON endpoints), console.php
-├── resources/     → css/app.css, views/app.blade.php (Vue shell), views/mail/otp.blade.php,
-│                    css/tokens.css, js/ (app.js, App.vue, router/, stores/, lib/, composables/, utils/, data/,
-│                    layouts/, components/, views/)
-├── storage/       → (planned) uploaded certificates and profile images under app/private
-└── tests/         → Feature: OtpService, OtpMail, Login, PasswordReset, SetUserPassword, AppShell
-                     (exist), js/ (Vitest); Profile, Experience, Avatar (planned)
+├── app/
+│   ├── Http/Controllers/  → Auth/SessionController, Auth/PasswordResetController, MeController
+│   ├── Http/Requests/     → Login, ForgotPassword, VerifyResetCode, ResetPassword, Concerns/NormalizesEmail
+│   ├── Http/Resources/    → UserResource
+│   ├── Models/            → User, OtpCode
+│   ├── Services/          → OtpService, PasswordResetVerification
+│   ├── Mail/OtpMail, Exceptions/OtpCooldownException, Console/Commands/SetUserPassword
+│   └── Providers/         → AppServiceProvider (rate limiters)
+├── bootstrap/app.php      → guest redirect, JSON errors for the API
+├── database/              → migrations, UserFactory, DatabaseSeeder
+├── routes/                → web.php (page and JSON routes), console.php
+├── resources/
+│   ├── css/               → app.css, tokens.css
+│   ├── views/             → app.blade.php (Vue shell), mail/otp.blade.php
+│   └── js/                → app.js, App.vue, router/, stores/, lib/, composables/, utils/, data/,
+│                            layouts/, components/ (auth, shell, ui), views/ (HomeView, auth/)
+├── public/                → favicon.svg and other public files (built assets are git-ignored)
+└── tests/                 → Feature/ (PHPUnit), js/ (Vitest)
 ```
+
+**(planned)** with the profile feature: `ProfileController`, `ExperienceController`, `AvatarController`, their requests, `ExperienceResource`, the `Profile` and `Experience` models, `AvatarService` and private uploads under `storage/app/private`.
 
 - The root `CLAUDE.md` and `AGENTS.md` are Laravel-generated bootstrap files (they ask to install Laravel Boost). They are not project rules; the rules are in `Project Docs/CLAUDE.md`.
 - **Editor settings:** set `css.lint.unknownAtRules` to `ignore` in `.vscode/settings.json` for Tailwind 4's `@source`.
@@ -39,7 +48,7 @@ C:\LancerSky
 ## Components and Boundaries
 
 - **Vue talks only to the Laravel API.** It never reads the database directly.
-- **Laravel owns** auth, OTP, sessions, profiles, experiences, uploads, rate limits, lead CRUD, search, moderation, reports, slot booking, contact locking, admin actions and scheduled jobs.
+- **Laravel owns** authentication, reset codes, sessions and rate limits (built); profiles, experiences, uploads, lead CRUD, search, moderation, reports, slot booking, contact locking, admin actions and scheduled jobs (planned).
 - **Single URL for sign-in:** all five screens share `/login`; the URL changes only when Home (`/`) appears.
 - **Server first:** a sign-in screen changes only after the server has accepted the step.
 - The session cookie needs the frontend and API on the same parent domain. Vue is served by the same Laravel site.
@@ -98,7 +107,7 @@ All paths are under `resources/js/`.
 
 ## Backend
 
-**Built so far:** `Auth/SessionController`, `Auth/PasswordResetController`, `MeController`, the four auth Form Requests and `NormalizesEmail`, `UserResource` (`id`, `email`, `email_verified_at`, `created_at` only; `needs_profile` and `profile` come with the profile feature), `OtpService`, `PasswordResetVerification`, `OtpCooldownException`, `OtpMail`, `SetUserPassword`, the `User` and `OtpCode` models, rate limiters, and the login lock in `routes/web.php`. The profile, experience and avatar parts below are planned.
+**Built:** the authentication classes shown under Project Structure and the login lock in `routes/web.php`. `UserResource` returns `id`, `email`, `email_verified_at` and `created_at` only (`needs_profile` and `profile` come with the profile feature). The profile, experience and avatar parts below are planned.
 
 ### Configuration
 
@@ -158,18 +167,18 @@ Another user's experience id, or an id over 18 digits, gives 404. An update with
 
 ## Data Model
 
-Migrations exist for `users` (reshaped), `otp_codes`, `sessions`, cache and jobs. They have been run on `lancersky06`. The other tables are planned.
+Built and migrated on `lancersky06`: `users`, `otp_codes`, `sessions`, and Laravel's cache and jobs tables (7 migrations). Every other table below is planned.
 
 - **users:** `id`, `email` (unique), `password` (nullable), `email_verified_at`, `remember_token`, timestamps. No `role` or name.
 - **otp_codes:** `id`, `email` (indexed), `code_hash`, `expires_at`, `attempts`, `consumed_at`, `ip`, timestamps
 - **sessions:** Laravel's database session table
 - **profiles (planned):** `id`, `user_id` (unique, cascade on delete), `full_name`, `city`, `skills` (json), `state`, `portfolio_url`, `bio`, `avatar_path` (not fillable), timestamps. A user without a row still has to complete the profile.
 - **experiences (planned):** `id`, `user_id` (indexed, cascade on delete), `name`, `description`, `proof_url`, `certificate_path`, timestamps; at most 15 per user (enforced by Laravel only)
-- **leads:** `id`, `business_name`, `category`, `city`, `state`, `needs[]`, `description`, `contact_phone`, `contact_whatsapp`, `contact_email`, `website_url`, `social_url`, `source` (`curated` | `submitted`), `submitted_by` (nullable), `status` (`pending` | `approved` | `rejected` | `removed`), timestamps
-- **saved_leads:** `id`, `freelancer_id`, `lead_id`, `pipeline_status` (`new` | `contacted` | `replied` | `in_talks` | `won` | `lost` | `not_interested`), `notes`, `last_contacted_at`, `created_at`; unique on (`freelancer_id`, `lead_id`)
-- **lead_slots:** `id`, `lead_id`, `freelancer_id`, `booked_at`, `released_at` (nullable), `release_reason` (`won` | `lost` | `not_interested` | `manual` | `expired`); active while `released_at` is null; max 3 active per lead, max 5 active per freelancer, unique active per (`lead_id`, `freelancer_id`)
-- **lead_reports:** `id`, `lead_id`, `reported_by`, `reason` (`wrong_info` | `outdated` | `spam` | `remove_request` | `other`), `details`, `resolved`, `created_at`
-- **contact_log (analytics only):** `id`, `freelancer_id`, `lead_id`, `channel` (`whatsapp` | `call` | `email`), `created_at`
+- **leads (planned):** `id`, `business_name`, `category`, `city`, `state`, `needs[]`, `description`, `contact_phone`, `contact_whatsapp`, `contact_email`, `website_url`, `social_url`, `source` (`curated` | `submitted`), `submitted_by` (nullable), `status` (`pending` | `approved` | `rejected` | `removed`), timestamps
+- **saved_leads (planned):** `id`, `freelancer_id`, `lead_id`, `pipeline_status` (`new` | `contacted` | `replied` | `in_talks` | `won` | `lost` | `not_interested`), `notes`, `last_contacted_at`, `created_at`; unique on (`freelancer_id`, `lead_id`)
+- **lead_slots (planned):** `id`, `lead_id`, `freelancer_id`, `booked_at`, `released_at` (nullable), `release_reason` (`won` | `lost` | `not_interested` | `manual` | `expired`); active while `released_at` is null; max 3 active per lead, max 5 active per freelancer, unique active per (`lead_id`, `freelancer_id`)
+- **lead_reports (planned):** `id`, `lead_id`, `reported_by`, `reason` (`wrong_info` | `outdated` | `spam` | `remove_request` | `other`), `details`, `resolved`, `created_at`
+- **contact_log (planned, analytics only):** `id`, `freelancer_id`, `lead_id`, `channel` (`whatsapp` | `call` | `email`), `created_at`
 
 Admins are created manually. How an admin is told apart from a freelancer is decided when the admin panel is built (roles come in v2.0).
 
@@ -184,13 +193,15 @@ Admins are created manually. How an admin is told apart from a freelancer is dec
 
 **Sign-in:**
 
-1. The user sends email and password; Laravel checks the hash and starts a server-side session (httpOnly cookie).
+1. On load the app asks `GET /api/me`; a guest sees `/login`.
+2. The user sends email, password and "Remember me"; Laravel checks the hash, starts a server-side session (httpOnly cookie) and, if asked, sets the 30-day remember cookie.
+3. The app moves to `/`.
 
 **Forgotten password:**
 
 1. The user asks for a code; for a known email Laravel stores its hash and mails it.
 2. The user sends the code; Laravel verifies it and remembers that in the session.
-3. The user either goes to Home (signed in) or sets a new password and signs in with it.
+3. The user either goes to Home (signed in) or sets a new password, which ends every session and remembered sign-in, and signs in with it.
 
 **Profile page (planned):**
 
