@@ -10,12 +10,19 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+#[Fillable(['email'])]
+#[Hidden(['password'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
+
+    /**
+     * What a new password must satisfy. 72 is the most bcrypt reads.
+     *
+     * @var array<int, string>
+     */
+    public const PASSWORD_RULES = ['required', 'string', 'min:10', 'max:72'];
 
     /**
      * Get the attributes that should be cast.
