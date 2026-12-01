@@ -89,7 +89,7 @@ Not in v1.0:
 
 ## Header Sections (meanings given by the owner, 2026-11-26)
 
-None of these are built. The Groups label was removed from the navigation on 2026-11-27 (owner); its row below remains as the later-version idea.
+None of these pages are built (some have inert navigation items since 2026-12-01). The Groups label was removed from the navigation on 2026-11-27 (owner); its row below remains as the later-version idea.
 
 | Section | Meaning | Version |
 |---|---|---|
@@ -99,14 +99,15 @@ None of these are built. The Groups label was removed from the navigation on 202
 | Notifications (bell icon) | Any notification from the client side, the system or the system admin | Not confirmed (client-side ones need client accounts) |
 | Wallet (icon removed) | An internal money store with a commission; dropped from v1.0 on 2026-11-26 (see `DECISIONS.md`) | Not in v1.0 |
 
-The meanings of Browse and Clients have not been given yet. (The owner renamed the "Leads" label to "Clients" on 2026-11-27.)
+The navigation built on 2026-12-01 also has Blog and Planner (from the new design; no page exists). The meanings of Browse and Clients have not been given yet. (The owner renamed the "Leads" label to "Clients" on 2026-11-27.)
 
 ## Current Status
 
 As of 2026-12-01. The app is being **restarted from scratch** in `C:\LancerSky`; the idea, goals and scope are unchanged.
 
 - **Authentication: done (2026-12-01).** Sign-in with "Remember me", password reset by emailed code, sign-out, no sign-up, and every other page locked. The five screens at `/login` are connected to the backend, have light and dark themes, and fit desktop windows without scrolling. A phone layout for them is deferred.
-- **Also exists:** the Laravel 13, Vite, Vue 3 and Tailwind CSS 4 base and a placeholder Home. It runs locally on PostgreSQL and sends real email through Gmail SMTP. It is not hosted.
+- **App shell and Home: built (2026-12-01), frontend only.** Header, footer and the Home page from `C:\LancerSky_Frontend`, showing sample data; only Home and Log out work.
+- **Also exists:** the Laravel 13, Vite, Vue 3 and Tailwind CSS 4 base. It runs locally on PostgreSQL and sends real email through Gmail SMTP. It is not hosted.
 - **Not started:** every other product feature in this file.
 
 Details are in `ARCHITECTURE.md` and `TASKS.md`.

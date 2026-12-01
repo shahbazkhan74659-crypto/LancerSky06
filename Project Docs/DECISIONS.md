@@ -371,3 +371,12 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision (owner): on all five `/login` screens keep the whole card on screen, smaller, with no scrolling; desktop only for now; the theme switch stays in the top-right corner of the screen. Later the same day: the card is centred in the window. It has one fixed size on every screen, and the faint "LS" watermark was removed from the sign-in panel for consistency.
 - Reasoning: Owner's choice. The method (compact spacing, one card size, then scaling down) was Claude's proposal in the approved plan.
 - Consequences: The layout now differs from `C:\LancerSky_Frontend`. On short windows everything in the card is drawn smaller. Mobile views are deferred and still scroll. A new screen or longer content must fit the same card.
+
+## Decision: LancerSky_Frontend is the design for signed-in pages; Home built first with sample data
+
+- Status: Done 2026-12-01 (frontend only)
+- Date: 2026-12-01
+- Context: Signed-in pages had two designs, the older one in `ARCHITECTURE.md` and `C:\LancerSky_Frontend`. Home was a placeholder and there is no leads or profile backend.
+- Decision (owner): take the shell (header, main, footer) from the Home page of `C:\LancerSky_Frontend` into `AppLayout.vue` and copy that whole Home page, adapted to this Laravel project (`resources/`, the real session and sign-out). Show sample data with the name "Shahbaz Khan" and the real signed-in email. Links to unbuilt pages look the same and do nothing.
+- Choices made in the approved plan: header and footer stay separate components; the source's leads and profile stores are not copied (they save demo records in the browser); all sample values sit in one file.
+- Consequences: This replaces the older shell and Home design, including the "App shell for signed-in pages" and full-width page rules (pages now use the 1440px `shell` container). The numbers on Home are not real and must be replaced as features are built. The navigation names Blog and Planner, which have no definition in `PROJECT.md`.

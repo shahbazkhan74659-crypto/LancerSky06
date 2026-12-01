@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status (2026-12-01): authentication is done.** The app is being rebuilt from scratch. **Built:** the Laravel + Vite + Vue 3 + Tailwind base and **authentication end to end** (backend, the five sign-in screens at `/login`, and the lock on every other page), with a placeholder Home at `/`. **Everything else below is the intended design (planned), not built**, unless it says it exists. Present-tense wording describes how it should work. Reasons are in `DECISIONS.md`. The sign-in design comes from `C:\LancerSky_Frontend`; references named `SDesign/` (older design) are in `C:\FreelanceApp\SDesign`.
+> **Status (2026-12-01): authentication is done; the app shell and Home page are built (frontend only, sample data).** The app is being rebuilt from scratch. **Built:** the Laravel + Vite + Vue 3 + Tailwind base, **authentication end to end** (backend, the five sign-in screens at `/login`, and the lock on every other page), and the shell with the Home page at `/`. **Everything else below is the intended design (planned), not built**, unless it says it exists. Present-tense wording describes how it should work. Reasons are in `DECISIONS.md`. The sign-in design comes from `C:\LancerSky_Frontend`; references named `SDesign/` (older design) are in `C:\FreelanceApp\SDesign`.
 
 ## Stack
 
@@ -34,7 +34,7 @@ C:\LancerSky
 │   ├── css/               → app.css, tokens.css
 │   ├── views/             → app.blade.php (Vue shell), mail/otp.blade.php
 │   └── js/                → app.js, App.vue, router/, stores/, lib/, composables/, utils/, data/,
-│                            layouts/, components/ (auth, shell, ui), views/ (HomeView, auth/)
+│                            layouts/ (AppLayout, AuthLayout), components/ (auth, shell, ui), views/ (HomeView, auth/)
 ├── public/                → favicon.svg and other public files (built assets are git-ignored)
 └── tests/                 → Feature/ (PHPUnit), js/ (Vitest)
 ```
@@ -60,7 +60,7 @@ All paths are under `resources/js/`.
 ### Start-up, routing and API calls (built)
 
 - `app.js` asks `GET /api/me` before mounting, so a signed-in visitor never sees the sign-in screen flash. It asks again when the tab becomes visible; only a 401 signs the visitor out. `App.vue` holds the router view and toasts and returns to `/login` when the session ends.
-- `router/index.js`: `/login` (`AuthLayout`) and `/` (`HomeView`); other addresses go to `/`. Guests are kept on `/login`, signed-in users away from it.
+- `router/index.js`: `/login` (`AuthLayout`) and `/` (`AppLayout` with `HomeView` as its child route `home`); other addresses go to `/`. A new signed-in page is a child of the `/` route, with `meta.nav` naming the navigation item to highlight. Guests are kept on `/login`, signed-in users away from it.
 - `lib/http.js`: one axios instance (CSRF header from the cookie) and `errorInfo(error)`.
 - `stores/auth.js` (Pinia): the only file that calls the auth API. Holds `user` and the reset progress (email, expiry, resend time, verified; never a code or password) in `sessionStorage`. Calls return `{ok, ...}` and never throw; on 419 it fetches a fresh CSRF cookie. `errorText` gives the screen message.
 - `composables/useAuthScreen.js`: which of the five screens shows, the order rules (reset screens need a requested, then a verified, code), memory across a refresh, and the page title. The browser's Back button does not step between screens.
@@ -80,15 +80,26 @@ All paths are under `resources/js/`.
 
 - A 429 resend cooldown opens the code screen with its countdown; an expired verification (403) returns to the email screen with a message.
 - `layouts/AuthLayout.vue`: theme switch and a framed card (form 5 of 12 columns, blue panel 7). The panel is `SignInPlinth` or `ResetPlinth`.
-- **Desktop (1024px and wider):** the page never scrolls. The card is a fixed 1120 x 680px, so it has the same size on all five screens, in the exact centre of the window, with equal side gutters so it never reaches the theme switch (top right). `composables/useFitScale.js` shrinks it, never enlarges it, when the window is smaller (about 90% in a 1366 x 650 window, 75% in 1366 x 543). Spacing is tighter here than on small screens (`lg:` classes).
+- **Desktop (1024px and wider):** the page never scrolls. `app.css` also sets `overflow: hidden` and `overscroll-behavior: none` on the page while a sign-in screen (`data-auth-screen`) is shown, so swiping cannot drag it. The card is a fixed 1120 x 680px, so it has the same size on all five screens, in the exact centre of the window, with equal side gutters so it never reaches the theme switch (top right). `composables/useFitScale.js` shrinks it, never enlarges it, when the window is smaller (about 90% in a 1366 x 650 window, 75% in 1366 x 543). Spacing is tighter here than on small screens (`lg:` classes).
 - **Below 1024px:** the panel sits under the form and the page scrolls. A phone layout is not designed yet.
 - Shared controls: `components/ui/` (button, field, password field, checkbox, icon, toasts) and `components/shell/` (brand mark, theme toggle).
 - Terms of Service and Privacy Policy are plain text; those pages do not exist.
-- **Home (placeholder):** `views/HomeView.vue` shows the signed-in email, the theme switch and Sign out.
+### App shell and Home (built 2026-12-01, frontend only)
 
-### Signed-in pages
+Ported from the Home page of `C:\LancerSky_Frontend` only.
 
-**(planned; the older design, to be revisited against `C:\LancerSky_Frontend`)**
+- `layouts/AppLayout.vue`: skip link, `AppHeader`, `<main>` with the page, `AppFooter`. While the shell is shown (`data-app-shell`), `app.css` turns off vertical overscroll, so the page stops at the footer without bouncing.
+- `components/shell/AppHeader.vue`: fixed 64px header with the brand, seven nav items (Home, Browse, Projects, Services, Clients, Blog, Planner), a notification button with a badge, the theme switch and `UserMenu`. Below 1280px the nav moves into a left drawer; below 640px the theme switch is only in the drawer.
+- `UserMenu.vue`: name and city (sample), the signed-in email (real), Profile, Experience, My leads, Settings and Log out.
+- `AppFooter.vue`: about text, Explore, Trust & Safety, This Year's Plan and a bottom bar.
+- `views/HomeView.vue`: register strip, date, welcome and quick actions; three lead totals; pipeline board; follow-ups; checklist; year plan; recently added leads.
+- **Data is sample data.** Everything made up (owner name "Shahbaz Khan", city, 12 leads, 9 businesses, badge count) is in `data/sample.js`; `composables/useHomeData.js` derives what Home shows and is the place to connect a real API. Nothing is sent to or read from the database. Some text is fixed in the components, including the year plan and its targets.
+- **Only Home and Log out work.** Pages that do not exist have no `to` in `components/shell/nav.js`, the footer or the page; `components/ui/PageLink.vue` then renders an inert button (`BaseButton` does the same). Add `to` when a page is built.
+- Tests: `tests/js/home.test.js`.
+
+### Signed-in pages (older design)
+
+**Replaced 2026-12-01** for the shell and Home by the section above (see `DECISIONS.md`). Kept as history and as notes for the unbuilt Profile feature; none of it is built in this project.
 
 - `layouts/AppLayout.vue` wraps Home and Profile (each page wraps itself; there are no nested routes yet). No sidebar and no subheader.
   - **Header:** compact logo (links to Home); nav labels with icons: Home, Browse, Projects, Services, Clients (only Home is a link; the active one is underlined; shown from the `lg` breakpoint; below it the same five appear as an icon-only blue bottom bar, fixed under the scrolling area, with a white pill behind the active page); a notification bell with a mock badge of 2; the sun/moon theme switch (`ThemeSwitch`, signed-in pages only); a thin vertical divider; the avatar button. (No slot count during the private year.)
@@ -105,6 +116,7 @@ All paths are under `resources/js/`.
 ### Styles (built)
 
 - `resources/css/app.css` and `tokens.css`, copied from `C:\LancerSky_Frontend`: square corners, 2px borders, hard shadows, type utilities (`t-h1`, `t-label` and so on), `.card` and `.control`.
+- No page shows a scrollbar (`app.css` hides it on `html`; pages still scroll). Areas that scroll inside a page, such as boards, tables and drawers, keep theirs.
 - Colours are named tokens (`bg-surface`, `text-muted`, `border-line`) with a dark and a light set; default Tailwind colours are removed. The blue panel keeps the same colours in both themes.
 
 ## Backend

@@ -8,12 +8,12 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 - **Restart:** LancerSky is being rebuilt from scratch in `C:\LancerSky`. The idea, goals and scope are unchanged (`PROJECT.md`).
 - **Authentication: done** (marked by the owner on 2026-12-01).
-- **Built:** Laravel 13.44.1 on PHP 8.5.12 with Vite 8, Vue 3 and Tailwind CSS 4; authentication end to end (backend and the five screens at `/login`); a placeholder Home at `/`.
+- **Built:** Laravel 13.44.1 on PHP 8.5.12 with Vite 8, Vue 3 and Tailwind CSS 4; authentication end to end (backend and the five screens at `/login`); the app shell and Home page at `/` (frontend only, sample data in `resources/js/data/sample.js`).
 - **Database:** PostgreSQL `lancersky06`: 7 migrations run, one user (the owner). `lancersky06_test`: 4 leftover test users (a@ to d@example.com). The mail values in `.env` are filled. The old SQLite file is unused.
-- **Git:** branch `main`, remote `shahbazkhan74659-crypto/LancerSky06`. All work, including the desktop card changes and docs, was committed and pushed on 2026-12-01 at the owner's request.
-- **Tests:** at the last run, 74 PHP tests, 14 frontend tests and the style check passed. Earlier the same day: the build, 90 desktop layout states (centred, no scrolling, 1024 x 543 and up) and the 38-check sign-in journey in headless Chrome passed.
+- **Git:** branch `main`, remote `shahbazkhan74659-crypto/LancerSky06`. All work, including the shell, the Home page and the later interface fixes, was committed and pushed on 2026-12-01 at the owner's request.
+- **Tests:** at the last run, 74 PHP tests, 18 frontend tests, the style check and the build passed. The last header and scrollbar changes were not tested (new rule in `CLAUDE.md`). Earlier the same day: the build, 90 desktop layout states (centred, no scrolling, 1024 x 543 and up) and the 38-check sign-in journey in headless Chrome passed.
 - **Seen in the database:** after the screens were built, a reset code was requested on `lancersky06` and used (06:08 UTC), and the account has a remember token.
-- **Next:** choose the next feature (`TASKS.md`).
+- **Next:** the owner checks the new Home, then chooses the next feature (`TASKS.md`).
 
 ### Progress (chronological log)
 
@@ -45,6 +45,11 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 - At the owner's request the faint "LS" watermark was removed from the sign-in blue panel, so all five screens match.
 - The owner declared authentication done; all docs updated to say so and to match the current state.
 - At the owner's request everything was committed and pushed, after 74 PHP tests, 14 frontend tests, the style check and the build passed.
+- The app shell and Home page were ported from `C:\LancerSky_Frontend` (approved plan, frontend only). Headless Chrome compared both apps in dark and light at 1440, 1366 and 390 px: the measured layout was identical; drawer, account menu and log out worked, with no console errors. The check used a temporary SQLite database outside the project; one earlier rejected sign-in attempt for a non-existent test user reached the local server's `.env` database.
+- At the owner's request: the sign-in screens no longer overflow or bounce on desktop; signed-in pages stop at the top and footer without bouncing; the seven nav links got one width; the header's right padding was removed; page scrollbars were hidden (inner scrolling areas keep theirs).
+- The owner added a rule to `CLAUDE.md`: no tests after every edit; tests only for backend changes and only when asked.
+- The owner's account password was changed at their request (not recorded here).
+- Everything was committed and pushed at the owner's request.
 
 ### Learning
 
@@ -53,7 +58,7 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ### Open
 
-- The older signed-in pages design in `ARCHITECTURE.md` differs from `C:\LancerSky_Frontend`; which one to follow is not decided.
+- `C:\LancerSky_Frontend` is the design for signed-in pages (decided 2026-12-01). The Profile feature notes still describe the older design.
 - Designs are still in `C:\FreelanceApp` (`SDesign/`, `LancerSky_AppDesign/`); not copied.
 - Laravel Boost, which the root `AGENTS.md` and `CLAUDE.md` ask for, is not installed.
 - The root `CLAUDE.md` is Laravel's default and does not point to `Project Docs/CLAUDE.md`.

@@ -2,7 +2,7 @@
 
 Rules and instructions for how Claude should work in this repository.
 
-Never Commit and Push without my consult. And never delete anything even a garbage without consulting me. Also never use MCPs (chrome automation, figma, etc) without consulting me. Never upadte the Pahses.md until explicitely said, even when I say "Upadte the docs" dont touch Phases.md.
+Never Commit and Push without my consult. And never delete anything even a garbage without consulting me. Also never use MCPs (chrome automation, figma, etc) without consulting me. Never upadte the Pahses.md until explicitely said, even when I say "Upadte the docs" dont touch Phases.md. Dont Perform Tests after every single edits! Perform tests only for Backend changes even only when i tell you to.
 
 ## Learning Rules
 

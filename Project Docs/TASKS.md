@@ -2,10 +2,12 @@
 
 ## Active
 
-**State on 2026-12-01:** **authentication is done** (marked by the owner); all work is committed and pushed. Home is a placeholder. The next feature has not been chosen.
+**State on 2026-12-01:** **authentication is done** (marked by the owner). The app shell and Home page are built with sample data (frontend only); all work is committed and pushed. The next feature has not been chosen.
 
 - [ ] Owner: answer the three open questions in `PROJECT.md` (public posts, client logins, lead list or publishing first).
-- [ ] Owner: choose the design for the signed-in pages (`LancerSky_Frontend` or the older one in `ARCHITECTURE.md`).
+- [x] Owner: choose the design for the signed-in pages (`LancerSky_Frontend`, 2026-12-01).
+- [ ] Owner: check the last header and scrollbar changes in the browser (not tested).
+- [ ] Owner: confirm the sample city "Naroli", and what Blog and Planner mean.
 - [ ] Owner's say-so needed before removing the test accounts a@, b@, c@ and d@example.com from `lancersky06_test`, or dropping that database.
 
 ## Next
@@ -23,8 +25,8 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 **Screens and backend still to build (design in `ARCHITECTURE.md` and `DECISIONS.md`):**
 
 - [ ] Decide which future pages are public (Terms, Privacy, business removal request) before building them.
-- [ ] App shell: header, avatar menu, phone bottom bar, footer.
-- [ ] Home dashboard.
+- [x] App shell and Home page, sample data (2026-12-01). The new design uses a drawer on small screens instead of a bottom bar.
+- [ ] Replace the sample data on Home with real data (needs the leads and profile backend).
 - [ ] Profile backend: profile, experiences (at most 15, private certificates) and profile image.
 - [ ] Profile page, desktop and phone.
 
@@ -74,6 +76,13 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 - Domain name: not chosen (check `lancersky.in` and `lancersky.com`).
 
 ## Completed
+
+### App shell and Home, frontend only (2026-12-01)
+
+- `AppLayout.vue` with the header (drawer, account menu, theme switch) and footer.
+- The full Home page with sample data; sign-out moved to the account menu.
+- Links to unbuilt pages do nothing.
+- Interface fixes: no overflow or bounce on desktop sign-in screens, no bounce past the footer, equal-width nav links, buttons flush right in the header, no page scrollbars.
 
 ### Authentication (done 2026-12-01)
 
