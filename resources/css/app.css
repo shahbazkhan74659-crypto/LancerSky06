@@ -109,6 +109,33 @@
     position: relative;
   }
 
+  /* No page ever shows a scrollbar, though it still scrolls. Areas that scroll
+     inside a page (boards, tables, drawers) keep theirs. */
+  html {
+    scrollbar-width: none;
+  }
+  html::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Signed-in pages scroll, but stop dead at the top and bottom: without the
+     bounce the footer cannot be dragged up off the bottom edge. */
+  html:has([data-app-shell]),
+  html:has([data-app-shell]) body {
+    overscroll-behavior-y: none;
+  }
+
+  /* The five sign-in screens fit a desktop window, so the page must not move at
+     all: no scrolling and no overscroll bounce. Narrower windows still scroll,
+     because the screens are taller than they are. */
+  @media (width >= 64rem) {
+    html:has([data-auth-screen]),
+    html:has([data-auth-screen]) body {
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+  }
+
   ::selection {
     background: var(--accent);
     color: var(--on-accent);

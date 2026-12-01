@@ -3,13 +3,19 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 import { setScreen } from '@/composables/useAuthScreen'
+import AppLayout from '@/layouts/AppLayout.vue'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 import { useAuthStore } from '@/stores/auth'
 import HomeView from '@/views/HomeView.vue'
 
 export const routes = [
   { path: '/login', name: 'login', component: AuthLayout },
-  { path: '/', name: 'home', component: HomeView },
+  {
+    // Signed-in pages are children of the shell. meta.nav is the nav item to highlight.
+    path: '/',
+    component: AppLayout,
+    children: [{ path: '', name: 'home', component: HomeView, meta: { nav: 'home' } }],
+  },
   { path: '/:pathMatch(.*)*', redirect: { name: 'home' } },
 ]
 

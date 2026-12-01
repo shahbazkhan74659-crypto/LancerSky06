@@ -17,3 +17,17 @@ export const LIMITS = {
   projectBody: 2400,
   excerpt: 160,
 }
+
+/** The seven lead stages, in pipeline order. `tone` maps to a BaseChip tone. */
+export const LEAD_STAGES = [
+  { id: 'new', label: 'New', tone: 'primary' },
+  { id: 'contacted', label: 'Contacted', tone: 'violet' },
+  { id: 'replied', label: 'Replied', tone: 'teal' },
+  { id: 'talks', label: 'In Talks', tone: 'accent' },
+  { id: 'won', label: 'Won', tone: 'success' },
+  { id: 'lost', label: 'Lost', tone: 'danger' },
+  { id: 'not-interested', label: 'Not Interested', tone: 'neutral' },
+]
+export const CLOSED_STAGES = ['lost', 'not-interested']
+
+export const TERRITORY = 'Dadra and Nagar Haveli'

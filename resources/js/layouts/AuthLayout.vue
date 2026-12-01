@@ -37,6 +37,7 @@ onMounted(() => go(screen.value))
 
 <template>
   <div
+    data-auth-screen
     class="flex min-h-dvh flex-col items-center gap-4 p-3 sm:p-6 lg:relative lg:h-dvh lg:min-h-0 lg:overflow-clip lg:p-0"
   >
     <div class="flex w-full justify-end lg:absolute lg:top-3 lg:right-3 lg:z-10 lg:w-auto">
