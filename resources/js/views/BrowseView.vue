@@ -23,7 +23,7 @@ const category = ref('')
 const city = ref('')
 const need = ref('')
 const view = ref('map')
-const selectedId = ref(directory[0].id)
+const selectedId = ref('') // nothing is selected until a row or pin is chosen
 const map = ref(null)
 const listEl = ref(null)
 
