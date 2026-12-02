@@ -29,8 +29,40 @@ export const LEAD_STAGES = [
   { id: 'not-interested', label: 'Not Interested', tone: 'neutral' },
 ]
 export const CLOSED_STAGES = ['lost', 'not-interested']
+export const stageById = (id) => LEAD_STAGES.find((stage) => stage.id === id) ?? LEAD_STAGES[0]
 
 export const TERRITORY = 'Dadra and Nagar Haveli'
+
+/** Filters on the Browse page. */
+export const CATEGORIES = [
+  'Food & Hospitality',
+  'Manufacturing',
+  'Logistics',
+  'Textiles',
+  'Tourism',
+  'Retail',
+  'Local Services',
+]
+
+export const CITIES = [
+  'Silvassa',
+  'Naroli',
+  'Khanvel',
+  'Dadra',
+  'Bhilad',
+  'Masat',
+  'Rakholi',
+  'Dudhni',
+]
+
+export const NEEDS = [
+  'No website',
+  'Needs a logo',
+  'Needs SEO',
+  'Social media',
+  'E-commerce / billing',
+  'Maps listing',
+]
 
 /** Badge colour for each status a running project can have. */
 export const PROJECT_STATUSES = {

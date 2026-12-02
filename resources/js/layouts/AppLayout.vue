@@ -19,7 +19,8 @@ const scale = useLoginScale()
     <AppHeader />
     <main id="content" tabindex="-1" class="flex-1 pt-16 outline-none">
       <!-- Same scale as the sign-in card, so both have equal-sized parts. -->
-      <div :style="scale < 1 ? { zoom: scale } : undefined">
+      <!-- --page-zoom lets a full-height page divide its viewport heights by the scale. -->
+      <div :style="scale < 1 ? { zoom: scale, '--page-zoom': scale } : undefined">
         <RouterView v-slot="{ Component, route }">
           <!-- A new key per path resets screen state when moving between records. -->
           <component :is="Component" :key="route.path" />

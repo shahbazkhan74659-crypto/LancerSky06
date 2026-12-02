@@ -6,6 +6,7 @@ import { setScreen } from '@/composables/useAuthScreen'
 import AppLayout from '@/layouts/AppLayout.vue'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 import { useAuthStore } from '@/stores/auth'
+import BrowseView from '@/views/BrowseView.vue'
 import HomeView from '@/views/HomeView.vue'
 
 export const routes = [
@@ -14,7 +15,10 @@ export const routes = [
     // Signed-in pages are children of the shell. meta.nav is the nav item to highlight.
     path: '/',
     component: AppLayout,
-    children: [{ path: '', name: 'home', component: HomeView, meta: { nav: 'home' } }],
+    children: [
+      { path: '', name: 'home', component: HomeView, meta: { nav: 'home' } },
+      { path: 'browse', name: 'browse', component: BrowseView, meta: { nav: 'browse' } },
+    ],
   },
   { path: '/:pathMatch(.*)*', redirect: { name: 'home' } },
 ]
@@ -35,6 +39,7 @@ export function createAppRouter(history = createWebHistory()) {
       setScreen('sign-in') // the next visit to /login starts at the beginning
       document.title = 'Home · LancerSky'
     }
+    if (to.name === 'browse') document.title = 'Browse · LancerSky'
   })
 
   return router

@@ -26,6 +26,8 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 
 - [ ] Decide which future pages are public (Terms, Privacy, business removal request) before building them.
 - [x] App shell and Home page, sample data (2026-12-01). The new design uses a drawer on small screens instead of a bottom bar.
+- [x] Browse page, sample data, map as a placeholder (2026-12-02, frontend only; not yet checked by the owner in the browser).
+- [ ] Browse: connect a real map and decide which one (see `DECISIONS.md`).
 - [ ] Replace the sample data on Home with real data (needs the leads and profile backend).
 - [ ] Profile backend: profile, experiences (at most 15, private certificates) and profile image.
 - [ ] Profile page, desktop and phone.
@@ -95,6 +97,8 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 
 ### Log
 
+- 2026-12-02: Browse relaid out as two columns (owner's request, layout only): filters and the list on the left, scrolling inside themselves; the map fixed on the right; the pager removed; one-screen-tall card from 1024px, footer kept below. `AppLayout` now also gives pages `--page-zoom`. Frontend only; not tested (owner is checking it in the browser).
+- 2026-12-02: Browse page (`/browse`) added from `C:\LancerSky_Frontend`: filters, paged list, selection card, Map / Dense list switch, all on sample data. The map is a placeholder at the owner's request (no map package installed); Browse in the header is now a link. Not tested (owner is checking it in the browser).
 - 2026-12-02: Home's year-plan card removed; the running-projects card (unchanged, same width) has two quarter-width cards beside it: "Today's tasks" (tick, add, remove; not saved; smaller add box) and "Activity" (anonymous Likes, Comments and Shares counts and lines like "3 new likes on <name>"). Sample data, frontend only. Later: save the daily note per day (backend); real activity needs public blogs and projects (open question 1 in `PROJECT.md`).
 - 2026-12-02: Scrolling boxes use `.scroll-area` (thin, light scrollbar with no arrows; scroll chaining to the page is on). A hill-shaped edge cue and blocked chaining were tried and removed at the owner's request.
 - 2026-12-02: Home's "Get started checklist" card replaced by "My running projects" (client and own projects, name / type / status badge, four rows visible, the rest scroll inside the card); sample data, frontend only.

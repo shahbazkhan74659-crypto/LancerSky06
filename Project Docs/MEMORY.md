@@ -4,6 +4,16 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-02
 
+**Browse page (later the same day).** Frontend only, not tested, not committed. The owner asked to copy `/browse` from `C:\LancerSky_Frontend` and chose a **placeholder for the map, no map package**.
+
+- Plan approved; the dev servers of this project (Vite 5174, PHP 8000) were stopped for the edits; the source frontend's server on 5173 was left running.
+- New: `views/BrowseView.vue`, `components/browse/MapPlaceholder.vue`, `components/ui/SegmentedControl.vue`, `components/leads/StatusChip.vue`. Edited: `data/constants.js` (categories, towns, needs, `stageById`), `data/sample.js` (coordinates on the directory, Vanguard text), `router/index.js` (route `browse`, tab title), `components/shell/nav.js` (Browse is a link), `tests/js/home.test.js` (updated, not run).
+- Add / Open / case-file buttons are inert (no lead pages). No backend change.
+- Docs updated: `ARCHITECTURE.md`, `DECISIONS.md` (map placeholder), `TASKS.md`, `PROJECT.md`, this file. `PHASES.md` untouched.
+- Open: which map to connect later (Leaflet and OpenStreetMap, or Google); the owner has not said what Browse means for the product.
+
+**Browse layout redesign.** The owner tried a Stitch design, disliked it and asked for a plan instead. Approved plan: two columns (left filters and a list that scrolls inside itself, right a map that does not scroll), card one screen tall from 1024px, footer kept below, usual side margins, pager removed. Edited `views/BrowseView.vue` and `layouts/AppLayout.vue` (adds `--page-zoom`); docs updated (`ARCHITECTURE.md`, `TASKS.md`, this file). Not tested, not committed. The dev servers (8000, 5174) were started again at the owner's request and are running.
+
 Home page work, all frontend only with sample data (`resources/js/data/sample.js`), none of it tested. Everything after the scaling commit is not committed yet (the owner is checking it in the browser).
 
 - Dev servers started again (Laravel 8000, Vite 5174).

@@ -62,15 +62,15 @@ describe('home page', () => {
   it('does not navigate from links to pages that are not built', async () => {
     const router = await openHome()
 
-    for (const label of ['Browse', 'Terms of Service', 'Add lead']) {
+    for (const label of ['Terms of Service', 'Add lead']) {
       await button(label).trigger('click')
     }
     await flushPromises()
 
     expect(router.currentRoute.value.path).toBe('/')
-    // Every real link on the page leads Home or skips to the content.
+    // Every real link on the page leads to a built page (Home, Browse) or skips to the content.
     const targets = wrapper.findAll('a').map((link) => link.attributes('href'))
-    expect([...new Set(targets)].sort()).toEqual(['#content', '/'])
+    expect([...new Set(targets)].sort()).toEqual(['#content', '/', '/browse'])
   })
 
   it('shows the signed-in email in the account menu and logs out', async () => {

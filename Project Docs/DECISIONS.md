@@ -381,6 +381,15 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Choices made in the approved plan: header and footer stay separate components; the source's leads and profile stores are not copied (they save demo records in the browser); all sample values sit in one file.
 - Consequences: This replaces the older shell and Home design, including the "App shell for signed-in pages" and full-width page rules (pages now use the 1440px `shell` container). The numbers on Home are not real and must be replaced as features are built. The navigation names Blog and Planner, which have no definition in `PROJECT.md`.
 
+## Decision: Browse is built first with the map as a placeholder
+
+- Status: Done 2026-12-02 (frontend only); the map itself is open
+- Date: 2026-12-02
+- Context: `C:\LancerSky_Frontend` has a Browse page with a Leaflet map on OpenStreetMap tiles. Leaflet is not installed here, and `PROJECT.md` records the owner's wish for a Google map (with the storage limits in "Google map for personal leads").
+- Decision (owner): copy the whole page, but leave a placeholder where the map goes and add no map package in this pass. The page uses the existing sample directory and sample leads; buttons that lead to unbuilt lead pages do nothing.
+- Reasoning: Not stated beyond the choice. The placeholder takes the same props and methods as the planned map component, so the map can be swapped in without changing the page.
+- Consequences: Which map to use (Leaflet with OpenStreetMap, as in the source, or Google) is still to be decided. Leaflet inside the zoom wrapper that scales signed-in pages must be checked for click and pin alignment when added. Pins and coordinates shown are sample data.
+
 ## Decision: Signed-in pages use the same scale as the sign-in card
 
 - Status: Done 2026-12-02 (frontend only)
