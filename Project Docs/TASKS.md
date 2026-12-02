@@ -16,7 +16,7 @@
 **Private year (see `PROJECT.md`). Order proposed by Claude, not yet confirmed** (step 1, owner-only sign-in, is done):
 
 - [ ] 2. Personal leads: add, edit, list, filter, status, notes, follow-up date.
-- [ ] 3. Google map with the owner's own markers.
+- [ ] 3. Google map with the owner's own markers. **On hold until the owner has a payment card** (owner, 2026-12-02): until then map work happens in the Google Maps app and Browse stays static.
 - [ ] 4. Hosting and backups, for daily use.
 - [ ] 5. Clients, projects and work tracking.
 - [ ] 6. Blog and portfolio publishing.
@@ -28,7 +28,8 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 - [ ] Decide which future pages are public (Terms, Privacy, business removal request) before building them.
 - [x] App shell and Home page, sample data (2026-12-01). The new design uses a drawer on small screens instead of a bottom bar.
 - [x] Browse page, sample data, map as a placeholder (2026-12-02, frontend only; not yet checked by the owner in the browser).
-- [ ] Browse: connect a real map and decide which one (see `DECISIONS.md`).
+- [ ] Browse: connect the Google map and build its backend. **Waiting for the owner's payment card** (Google chosen 2026-12-02; see `DECISIONS.md`).
+- [ ] Owner: get a payment card for a Google Maps billing account; meanwhile use the Google Maps app for all map work.
 - [ ] Replace the sample data on Home with real data (needs the leads and profile backend).
 - [ ] Profile backend: profile, experiences (at most 15, private certificates) and profile image.
 - [ ] Profile page, desktop and phone.
@@ -75,6 +76,7 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 
 ## Blocked
 
+- Browse backend and the Google map inside LancerSky: blocked until the owner has a payment card for a Google billing account (owner, 2026-12-02). Browse stays static (sample data, map placeholder). Other features go ahead without needing a map in the app.
 - Hosting and Nginx: deferred by the owner. Needed before deployment, not before development.
 - Domain name: not chosen (check `lancersky.in` and `lancersky.com`).
 
@@ -98,6 +100,7 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 
 ### Log
 
+- 2026-12-02: Map provider decided: Google Maps, but the owner has no card yet, so until then the map is used in the Google Maps app and Browse stays static (no backend). Other features continue with small differences. Docs only; no code changed.
 - 2026-12-02: Browse committed and pushed (`79ef01f`) with its follow-up changes: coverage chip removed, both headers 4rem tall, Sector and Town beside the legend on the right, "Observed need" a dropdown beside a narrower search, count and Sort bar removed, smaller selected card, closing the card clears the list highlight, footnote under the map removed. The map placeholder text stays until a map exists.
 - 2026-12-02: Browse relaid out as two columns (owner's request, layout only): filters and the list on the left, scrolling inside themselves; the map fixed on the right; the pager removed; one-screen-tall card from 1024px, footer kept below. `AppLayout` now also gives pages `--page-zoom`. Frontend only; not tested (owner is checking it in the browser).
 - 2026-12-02: Browse page (`/browse`) added from `C:\LancerSky_Frontend`: filters, paged list, selection card, Map / Dense list switch, all on sample data. The map is a placeholder at the owner's request (no map package installed); Browse in the header is now a link. Not tested (owner is checking it in the browser).

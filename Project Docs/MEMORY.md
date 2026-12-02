@@ -4,6 +4,13 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-02
 
+### Map provider decision (after Browse; docs only, no code changed, not committed)
+
+- The owner wanted a free map provider with meaningful information for the Browse backend. Claude compared Google Maps, OpenStreetMap, Ola Maps and Mappls. A read-only check of OpenStreetMap around DNH found thin data (25 food places, 19 lodgings, 25 shops in a box of about 44 x 42 km). Google's India pricing gives 70,000 free map loads a month but needs a billing account and card. The owner explained one column of Google's price table that they did not understand (SKU, free cap, price per 1,000 above it).
+- **Owner's decision:** Google Maps is the provider; the owner has **no card yet**, so until there is one all map work is done in the Google Maps app, not in LancerSky, and the **Browse page stays static** (sample data, map placeholder, no backend). Every other feature (saving leads, managing clients, and so on) goes ahead with small differences so it needs no in-app map. The differences themselves are proposed, not confirmed (`DECISIONS.md`).
+- Docs updated: `PROJECT.md` (new section and open item), `DECISIONS.md` (new decision, status of the Google map decision), `TASKS.md` (blocked item, log), `ARCHITECTURE.md` (Browse note), this file. `PHASES.md` untouched.
+- Learning tasks given: read Google's Places API policies, compare Naroli in OpenStreetMap and Google Maps, and answer why a place ID may be stored but Google's business name and phone may not. Not yet answered.
+
 ### Browse page (after the Home work below; committed and pushed as `79ef01f`)
 
 Frontend only, none of it tested (rule in `CLAUDE.md`), no backend change. The owner asked to copy `/browse` from `C:\LancerSky_Frontend` and chose a **placeholder for the map, no map package** (so Leaflet is not installed).

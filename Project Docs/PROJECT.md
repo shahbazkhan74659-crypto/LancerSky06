@@ -20,6 +20,8 @@ Before the commercial launch, the owner will run LancerSky as a **private app fo
 - **Personal leads:** save, list and manage businesses the owner finds and intends to approach. A lead-finding system is mostly not needed.
 - **Map:** a Google map adapted to the owner's needs, for example highlighting shops, restaurants and hotels.
 
+**Map until the owner has a payment card (owner, 2026-12-02, see `DECISIONS.md`):** the owner has no card yet, and Google's map in an app needs a billing account. Until a card exists, **all map work is done in the Google Maps app itself, not inside LancerSky**, and the Browse page stays static (sample data and a map placeholder, no backend). Every other feature (saving leads, managing clients and the rest) goes ahead, with small differences so that nothing depends on a map inside the app. Once there is a card, a Google map inside LancerSky is the plan (see "Map" above and the decision "Google map for personal leads"); the sample-data Browse page will then get its backend.
+
 **Constraints on the map and lead data (checked 2026-11-27, see `DECISIONS.md`):** Google's businesses may be shown live on a Google map but not saved as the app's own leads. Saved lead details must be the owner's own (obtained from the business or observed first-hand); a Google place ID may be stored.
 
 **Not needed during the private year (proposed, not yet confirmed):** slots, lead submissions, moderation, reports, seeding 200 to 500 leads and the private beta.
@@ -99,7 +101,7 @@ None of these pages are built (some have inert navigation items since 2026-12-01
 | Notifications (bell icon) | Any notification from the client side, the system or the system admin | Not confirmed (client-side ones need client accounts) |
 | Wallet (icon removed) | An internal money store with a commission; dropped from v1.0 on 2026-11-26 (see `DECISIONS.md`) | Not in v1.0 |
 
-The navigation built on 2026-12-01 also has Blog and Planner (from the new design; no page exists). A Browse page was built on 2026-12-02 (frontend only, sample data, map placeholder): a searchable, filterable directory of local businesses with a map area. It is copied from the earlier design; the owner has not yet said what Browse means for the product. The meaning of Clients has not been given yet. (The owner renamed the "Leads" label to "Clients" on 2026-11-27.)
+The navigation built on 2026-12-01 also has Blog and Planner (from the new design; no page exists). A Browse page was built on 2026-12-02 (frontend only, sample data, map placeholder): a searchable, filterable directory of local businesses with a map area. It is copied from the earlier design; the owner has not yet said what Browse means for the product. **It stays static (no backend) until the owner has a payment card for Google Maps** (see "Map until the owner has a payment card"). The meaning of Clients has not been given yet. (The owner renamed the "Leads" label to "Clients" on 2026-11-27.)
 
 ## Current Status
 
@@ -157,6 +159,7 @@ The private-year plan above comes first (its details are still being agreed). Th
 ## Open Items
 
 - Domain name (check `lancersky.in` and `lancersky.com`).
+- A payment card for a Google Maps billing account (the owner has none yet); until then the map is used in the Google Maps app and Browse stays static.
 - Hosting plan, and whether Nginx is needed (deferred by the owner).
 - Seed leads: who adds and moderates them, and how many per week (aim for 200 to 500 before launch).
 - Versions for Projects, Services and Notifications; the meaning of Browse and Clients.

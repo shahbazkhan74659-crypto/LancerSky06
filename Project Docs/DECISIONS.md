@@ -291,7 +291,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: Google map for personal leads, storing only the owner's own data
 
-- Status: Map wanted by the owner; the storage rule follows Google's terms
+- Status: Map wanted by the owner; the storage rule follows Google's terms. **Postponed until the owner has a payment card** (see "Until there is a card, the map is used in the Google Maps app")
 - Date: 2026-11-27
 - Context: The owner wants to fetch a map from Google and adapt it, highlighting shops, restaurants and hotels.
 - Decision: Use a Google map with the app's own markers. Do not save Google's business names, phones or addresses as leads. A place ID may be stored indefinitely; latitude and longitude from the Places API may be cached for at most 30 days.
@@ -390,6 +390,20 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Reasoning: Not stated beyond the choice. The placeholder takes the same props and methods as the planned map component, so the map can be swapped in without changing the page.
 - Update (owner, 2026-12-02): the page was then relaid out as two columns (filters and a self-scrolling list on the left, a non-scrolling map on the right, one screen tall, footer kept below, usual side margins). The pager, count bar and Sort were removed, "Observed need" became a dropdown, and Sector and Town moved to the map side. The placeholder's own text stays until a map exists. A design made in Stitch was tried first and rejected.
 - Consequences: Which map to use (Leaflet with OpenStreetMap, as in the source, or Google) is still to be decided. Leaflet inside the zoom wrapper that scales signed-in pages must be checked for click and pin alignment when added. Pins and coordinates shown are sample data.
+
+## Decision: Until there is a card, the map is used in the Google Maps app and Browse stays static
+
+- Status: Decided (owner); in force until the owner has a payment card
+- Date: 2026-12-02
+- Context: The owner asked which map provider to use (free, with meaningful information). Claude compared Google Maps, OpenStreetMap with Leaflet or MapLibre, Ola Maps and Mappls. Google's map in an app has a free allowance in India (70,000 map loads a month for Dynamic Maps; figures from Google's India pricing page, to be re-checked) but needs a billing account with a card. OpenStreetMap is free without a card but had thin data around Dadra and Nagar Haveli (a read-only check of a box of about 44 x 42 km found 25 restaurants, cafés, fast food and bars, 19 hotels and guest houses and 25 shops). The owner has no card yet.
+- Decision (owner): Google Maps is the map provider. Until the owner gets a card, **all map work is done in the Google Maps app, not in LancerSky**, and the **Browse page stays static**: the existing sample data and map placeholder, with no Browse backend and no map package. All other features (saving leads, managing clients and the rest) are built as planned, with small differences so that none of them needs a map inside the app.
+- Reasoning (owner): no card means no Google billing account, so no map in the app yet. Claude's recommendation that led here: Google for display, because its own map already shows shops, restaurants and hotels, and the owner's own PostgreSQL table for business details, because Google's business data must not be saved.
+- Consequences:
+  - The Browse backend (a `businesses` table, its endpoints and replacing the sample directory) waits for the card. The map placeholder stays; its text stays until a real map exists.
+  - Proposed, **not yet confirmed**, differences for the other features: a lead or client gets its place from details the owner types (address, town) and, if wanted, a link or Google place ID pasted from the Google Maps app, instead of a pin placed in LancerSky; nothing depends on coordinates. Each such feature should state its difference when it is planned.
+  - When there is a card: create a Google billing account, a restricted API key, a daily quota cap and a budget alert, then connect the map (Maps JavaScript API) in place of `MapPlaceholder.vue` and build the Browse backend. Check the live pricing first, and check that clicks and pins line up inside the page's CSS zoom wrapper (see `ARCHITECTURE.md`).
+  - If the card never comes, OpenStreetMap is the fallback (free, no card, data can be stored, but sparse around DNH); that needs a new decision.
+- Sources (checked 2026-12-02, re-check before relying on them): <https://developers.google.com/maps/billing-and-pricing/pricing-india>, <https://operations.osmfoundation.org/policies/tiles/>, <https://openfreemap.org>, <https://maps.olakrutrim.com/pricing>
 
 ## Decision: Signed-in pages use the same scale as the sign-in card
 
