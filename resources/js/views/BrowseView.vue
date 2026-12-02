@@ -9,14 +9,19 @@ import BaseField from '@/components/ui/BaseField.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
 import PageLink from '@/components/ui/PageLink.vue'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
-import { CATEGORIES, CITIES, NEEDS } from '@/data/constants'
-import { sampleDirectory, sampleLeads } from '@/data/sample'
 import { pad2 } from '@/utils/format'
 
-// Sample data for now (see data/sample.js). The map is a placeholder until one is connected.
-const directory = sampleDirectory
-const savedLeads = sampleLeads()
+// Browse has no backend yet (it waits for a Google Maps billing account), so there is no data:
+// the page shows honest empty states. When the businesses endpoint exists, fill these lists
+// from it (the three dropdown lists should come from the real data too). The map is a
+// placeholder until one is connected.
+const directory = []
+const savedLeads = []
+const NEEDS = []
+const CATEGORIES = []
+const CITIES = []
 const findSaved = (id) => savedLeads.find((lead) => lead.directoryId === id)
+const hasData = directory.length > 0
 
 const search = ref('')
 const category = ref('')
@@ -107,7 +112,8 @@ const DOT = [
             class="col-span-2"
             label="Observed need"
             as="select"
-            :options="[{ value: '', label: 'All needs' }, ...NEEDS]"
+            :disabled="!NEEDS.length"
+            :options="[{ value: '', label: NEEDS.length ? 'All needs' : 'No needs yet' }, ...NEEDS]"
           />
         </div>
 
@@ -153,6 +159,16 @@ const DOT = [
             </button>
           </li>
         </ul>
+        <div
+          v-else-if="!hasData"
+          class="flex min-h-0 flex-1 flex-col items-center gap-3 p-8 text-center"
+        >
+          <BaseIcon name="storefront" :size="36" class="text-link" />
+          <h2 class="t-h3 uppercase">No businesses yet</h2>
+          <p class="text-sm text-muted">
+            There is no data to show. Browse is not connected to any business list yet.
+          </p>
+        </div>
         <div v-else class="flex min-h-0 flex-1 flex-col items-center gap-3 p-8 text-center">
           <BaseIcon name="filter_alt_off" :size="36" class="text-link" />
           <h2 class="t-h3 uppercase">No results match</h2>
@@ -219,15 +235,23 @@ const DOT = [
           <div class="t-micro flex flex-wrap items-center gap-x-4 gap-y-2 text-muted">
             <label class="flex items-center gap-2">
               Sector
-              <select v-model="category" class="control t-micro min-h-8! w-auto! py-1!">
-                <option value="">All sectors</option>
+              <select
+                v-model="category"
+                :disabled="!CATEGORIES.length"
+                class="control t-micro min-h-8! w-auto! py-1!"
+              >
+                <option value="">{{ CATEGORIES.length ? 'All sectors' : 'No sectors yet' }}</option>
                 <option v-for="item in CATEGORIES" :key="item" :value="item">{{ item }}</option>
               </select>
             </label>
             <label class="flex items-center gap-2">
               Town
-              <select v-model="city" class="control t-micro min-h-8! w-auto! py-1!">
-                <option value="">All towns</option>
+              <select
+                v-model="city"
+                :disabled="!CITIES.length"
+                class="control t-micro min-h-8! w-auto! py-1!"
+              >
+                <option value="">{{ CITIES.length ? 'All towns' : 'No towns yet' }}</option>
                 <option v-for="item in CITIES" :key="item" :value="item">{{ item }}</option>
               </select>
             </label>
@@ -262,6 +286,15 @@ const DOT = [
                 </tr>
               </thead>
               <tbody>
+                <tr v-if="!results.length">
+                  <td colspan="5" class="p-6 text-center text-muted">
+                    {{
+                      hasData
+                        ? 'No listed business matches these filters.'
+                        : 'No businesses yet. There is no data to show.'
+                    }}
+                  </td>
+                </tr>
                 <tr v-for="entry in results" :key="entry.id" class="border-b-2 border-line">
                   <td class="t-micro p-3 text-link">{{ pad2(entry.number) }}</td>
                   <td class="p-3">

@@ -4,6 +4,10 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-02
 
+### Browse made honest (after the map decision; not tested, not committed)
+
+- At the owner's request all sample data was removed from Browse: `BrowseView.vue` uses empty `directory` and `savedLeads` lists and shows "No businesses yet / There is no data to show" in the list column, the Dense list table and `MapPlaceholder.vue`; "No results match" with Reset appears only when data exists and filters hide it. Home still uses `sampleDirectory`. Docs updated: `ARCHITECTURE.md`, `TASKS.md`, `PROJECT.md`, this file.
+
 ### Map provider decision (after Browse; docs only, no code changed, not committed)
 
 - The owner wanted a free map provider with meaningful information for the Browse backend. Claude compared Google Maps, OpenStreetMap, Ola Maps and Mappls. A read-only check of OpenStreetMap around DNH found thin data (25 food places, 19 lodgings, 25 shops in a box of about 44 x 42 km). Google's India pricing gives 70,000 free map loads a month but needs a billing account and card. The owner explained one column of Google's price table that they did not understand (SKU, free cap, price per 1,000 above it).

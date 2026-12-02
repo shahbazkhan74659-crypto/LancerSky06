@@ -23,7 +23,12 @@ defineExpose({ zoomIn: () => {}, zoomOut: () => {}, reset: () => {} })
     <BaseIcon name="map" :size="40" class="text-link" />
     <p class="t-h3 uppercase">Map comes later</p>
     <p class="max-w-xs text-sm text-muted">
-      The map is not connected yet. Use the list to browse the {{ points.length }} businesses.
+      The map is not connected yet.
+      {{
+        points.length
+          ? `Use the list to browse the ${points.length} businesses.`
+          : 'There are no businesses to show.'
+      }}
     </p>
   </div>
 </template>

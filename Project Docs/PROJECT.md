@@ -101,7 +101,7 @@ None of these pages are built (some have inert navigation items since 2026-12-01
 | Notifications (bell icon) | Any notification from the client side, the system or the system admin | Not confirmed (client-side ones need client accounts) |
 | Wallet (icon removed) | An internal money store with a commission; dropped from v1.0 on 2026-11-26 (see `DECISIONS.md`) | Not in v1.0 |
 
-The navigation built on 2026-12-01 also has Blog and Planner (from the new design; no page exists). A Browse page was built on 2026-12-02 (frontend only, sample data, map placeholder): a searchable, filterable directory of local businesses with a map area. It is copied from the earlier design; the owner has not yet said what Browse means for the product. **It stays static (no backend) until the owner has a payment card for Google Maps** (see "Map until the owner has a payment card"). The meaning of Clients has not been given yet. (The owner renamed the "Leads" label to "Clients" on 2026-11-27.)
+The navigation built on 2026-12-01 also has Blog and Planner (from the new design; no page exists). A Browse page was built on 2026-12-02 (frontend only, map placeholder; its sample data was removed the same day, so it shows "no data" messages): a searchable, filterable directory of local businesses with a map area. It is copied from the earlier design; the owner has not yet said what Browse means for the product. **It stays static (no backend) until the owner has a payment card for Google Maps** (see "Map until the owner has a payment card"). The meaning of Clients has not been given yet. (The owner renamed the "Leads" label to "Clients" on 2026-11-27.)
 
 ## Current Status
 
