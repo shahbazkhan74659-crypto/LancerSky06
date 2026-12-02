@@ -1,7 +1,8 @@
 <script setup>
 // The owner's profile. SAMPLE DATA for now (see data/sample.js): the name, skills, bio,
 // experiences and stats are made up. Only the email and the joined date are real, from the
-// signed-in account. Pages that do not exist yet are inert buttons (no `to`). Replace the
+// signed-in account. Pages that do not exist yet are inert buttons (no `to`); Edit profile
+// opens /profile/edit, whose Save does nothing yet. Replace the
 // sample with the profile API when the backend exists.
 import { computed } from 'vue'
 
@@ -109,8 +110,8 @@ function share() {
       >
         <div class="relative">
           <UserAvatar :size="168" />
-          <!-- No edit page yet, so this does nothing. -->
           <PageLink
+            :to="{ name: 'profile-edit', hash: '#photo' }"
             class="absolute -top-3 -right-3 flex size-9 items-center justify-center border-2 border-line bg-accent text-on-accent shadow-hard"
             aria-label="Edit photo"
             title="Edit photo"
@@ -131,7 +132,9 @@ function share() {
               title="Copy profile summary"
               @click="share"
             />
-            <BaseButton variant="primary" icon="edit_square">Edit profile</BaseButton>
+            <BaseButton variant="primary" icon="edit_square" :to="{ name: 'profile-edit' }"
+              >Edit profile</BaseButton
+            >
             <BaseButton class="col-start-2" icon="history_edu">Edit experience</BaseButton>
           </div>
         </div>
@@ -213,7 +216,7 @@ function share() {
             class="t-micro mt-3 flex flex-wrap justify-between gap-2 border-t-2 border-line pt-3 text-muted"
           >
             <span>Profile completeness: {{ profileCompleteness(profile) }}%</span>
-            <PageLink class="text-link underline">Update</PageLink>
+            <PageLink :to="{ name: 'profile-edit' }" class="text-link underline">Update</PageLink>
           </p>
         </div>
       </div>

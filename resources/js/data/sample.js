@@ -24,7 +24,7 @@ export const sampleProfile = {
   completedProjects: 7,
 }
 
-/** The latest experiences shown on the Profile page (sample). No certificates. */
+/** The experiences created so far (sample); Profile shows the first 3. No certificates. */
 export const sampleExperiences = [
   {
     id: 'exp-ledger',
@@ -59,6 +59,42 @@ export const sampleExperiences = [
     location: 'Khanvel',
     description:
       'Redesigned the booking portal with commission-free reservations, weekend pricing, instant UPI payments and a front-desk dashboard.',
+    proofUrl: 'https://example.com/project-proof',
+    certificate: null,
+  },
+  {
+    id: 'exp-dispatch',
+    title: 'Agro Supply Chain Dispatch Tracker',
+    org: 'GreenEarth Agro Logistics',
+    period: '2022 – 2023',
+    tag: 'Dispatch system',
+    location: 'Bhilad',
+    description:
+      'Internal fleet log and SMS dispatch updates for agricultural haulage, recording vehicle weights and transit timesheets.',
+    proofUrl: 'https://example.com/project-proof',
+    certificate: null,
+  },
+  {
+    id: 'exp-menu',
+    title: 'Multi-Language Restaurant Menu System',
+    org: 'Shree Sainath Hospitality',
+    period: '2022',
+    tag: 'POS app',
+    location: 'Naroli',
+    description:
+      'QR menu and ordering with Gujarati and Hindi, kitchen order slips and a daily cash summary export.',
+    proofUrl: 'https://example.com/project-proof',
+    certificate: null,
+  },
+  {
+    id: 'exp-brand',
+    title: 'Brand Identity & Digital Toolkit',
+    org: 'Naroli Artisans Guild',
+    period: '2021 – 2022',
+    tag: 'Brand & system',
+    location: 'Naroli',
+    description:
+      'Brand guidelines, design system and catalogue site presenting Warli artisan products to buyers in Mumbai, Surat and export fairs.',
     proofUrl: 'https://example.com/project-proof',
     certificate: null,
   },

@@ -4,6 +4,15 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-02
 
+### Edit profile page (after the Profile page was committed as `a0d0fb6`; frontend only, not tested, not committed)
+
+- The owner asked to copy `/profile/edit` the same way. Plan approved; the owner chose **"Save does nothing"** (over a not-saved message or keeping edits in memory). Built `views/ProfileEditView.vue`, `TagInput.vue`, `FileDrop.vue`, `utils/files.js`, route `profile-edit`; Profile's Edit profile, photo pencil and Update link to it. Left out on purpose: the source's leave-page guard and confirm dialog, and its validators. Docs updated; `PHASES.md` untouched.
+- Then, at the owner's request, the "Live preview" card was removed and the right column (photo, then Location hub; the owner picked this layout) made sticky. Unused imports and state removed.
+- The "Location hub" block was removed as well at the owner's request; the right column is only the photo card.
+- The Profile photo card was merged into the identity card (photo left, fields right); the page is now three full-width cards with no side column.
+- Section 04 "Experience on Profile" added: a checkbox list (max 3) choosing which created experiences Profile shows; creating, editing and deleting belong to a separate Experience page (not built). Sample pool grown to 6; nothing saved; Profile unchanged.
+- Open: the owner has not yet compared it with the source in the browser.
+
 ### Profile page (after Browse was made honest; frontend only, not tested, not committed)
 
 - The owner asked to copy `/profile` of `C:\LancerSky_Frontend` into `resources/js/views`, visually the same, frontend only. Plan mode: the owner chose **labelled sample data** (not an honest empty page). Built `views/ProfileView.vue`, `PageStrip.vue`, `SectionHead.vue`, `useClipboard.js`, `utils/profile.js`; extended `sampleProfile` and added `sampleExperiences`; `AVAILABILITY`, `displayUrl`; route `profile`; the account menu and drawer Profile item link to it. Email and Joined are real; everything unbuilt is inert; wording that claimed browser saving was replaced by "Sample". Docs updated (`ARCHITECTURE.md`, `TASKS.md`, `PROJECT.md`, this file); `PHASES.md` untouched.

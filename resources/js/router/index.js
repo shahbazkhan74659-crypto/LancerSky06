@@ -8,6 +8,7 @@ import AuthLayout from '@/layouts/AuthLayout.vue'
 import { useAuthStore } from '@/stores/auth'
 import BrowseView from '@/views/BrowseView.vue'
 import HomeView from '@/views/HomeView.vue'
+import ProfileEditView from '@/views/ProfileEditView.vue'
 import ProfileView from '@/views/ProfileView.vue'
 
 export const routes = [
@@ -21,6 +22,12 @@ export const routes = [
       { path: 'browse', name: 'browse', component: BrowseView, meta: { nav: 'browse' } },
       // Profile is in the account menu, not the navigation, so no nav item is highlighted.
       { path: 'profile', name: 'profile', component: ProfileView, meta: { nav: 'profile' } },
+      {
+        path: 'profile/edit',
+        name: 'profile-edit',
+        component: ProfileEditView,
+        meta: { nav: 'profile' },
+      },
     ],
   },
   { path: '/:pathMatch(.*)*', redirect: { name: 'home' } },
@@ -44,6 +51,7 @@ export function createAppRouter(history = createWebHistory()) {
     }
     if (to.name === 'browse') document.title = 'Browse · LancerSky'
     if (to.name === 'profile') document.title = 'Profile · LancerSky'
+    if (to.name === 'profile-edit') document.title = 'Edit profile · LancerSky'
   })
 
   return router
