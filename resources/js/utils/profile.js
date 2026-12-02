@@ -1,6 +1,5 @@
 const CHECKS = [
   'name',
-  'headline',
   'city',
   'state',
   'portfolio',

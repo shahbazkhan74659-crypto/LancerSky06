@@ -2,7 +2,7 @@
 
 ## Active
 
-**State on 2026-12-02:** **authentication is done** (marked by the owner). The app shell, the Home page and the Browse page are built with sample data (frontend only; Browse's map is a placeholder). Everything is committed and pushed (latest `79ef01f`). The next feature has not been chosen.
+**State on 2026-12-02:** **authentication is done** (marked by the owner). The app shell, the Home page, the Browse page, the Profile page and the Edit profile page are built with sample data (frontend only; Browse's map is a placeholder). **The owner marked both Profile screens ready on 2026-12-02.** Committed and pushed up to `0f41d47`; the later Edit profile changes (see the Log) are not committed. The next feature has not been chosen.
 
 - [ ] Owner: answer the three open questions in `PROJECT.md` (public posts, client logins, lead list or publishing first).
 - [x] Owner: choose the design for the signed-in pages (`LancerSky_Frontend`, 2026-12-01).
@@ -33,7 +33,7 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 - [ ] Replace the sample data on Home with real data (needs the leads and profile backend).
 - [ ] Profile backend: profile, experiences (at most 15, private certificates) and profile image.
 - [ ] Experience page (list, create, edit, delete) and saving which 3 experiences Profile shows (chosen in section 04 of Edit profile; a flag or position on `experiences` is the proposed storage, limit enforced in Laravel).
-- [x] Profile page (`/profile`), sample data, frontend only (2026-12-02; copied from `C:\LancerSky_Frontend`, not yet checked by the owner in the browser). Edit experience, See all, Data & backup and Privacy policy are inert until their pages exist; Share copies a summary. `/profile/edit` is built (frontend only, Save does nothing).
+- [x] Profile page (`/profile`) and Edit profile page (`/profile/edit`), sample data, frontend only (2026-12-02; copied from `C:\LancerSky_Frontend`, then adjusted at the owner's request; **both marked ready by the owner**). Edit experience, See all, Data & backup and Privacy policy are inert until their pages exist; Share copies a summary; Save on Edit profile does nothing.
 
 **Left for later around authentication** (not blocking):
 
@@ -45,6 +45,7 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 
 - [ ] Replace or hide the made-up "Available for new projects" / "Full-time & Contract" badge and the Profile stats before real use.
 - [ ] Forms and actions behind "Edit profile", "Edit experience", the photo pencil and Share.
+- [ ] Save the primary skills (up to 3, shown below the name), the 3 chosen experiences and the Portfolio link with the profile; Profile must then read the saved values instead of the sample data.
 - [ ] The separate Experience page that "See all" opens.
 - [ ] Profile image upload and replace controls.
 - [ ] Images or video as proof of work.
@@ -101,6 +102,9 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 
 ### Log
 
+- 2026-12-02: Profile screens ready (owner). Last changes, frontend only, not tested, not committed: Edit profile's "Second link (optional)" field removed; sections 02 and 03 swapped (02 Bio, 03 Skills with Primary skills); Primary skills wording shortened and its "up to 3" note removed; "My leads" removed from the avatar menu and drawer (`components/shell/nav.js`). Docs brought up to date (`ARCHITECTURE.md`, `PROJECT.md`, `MEMORY.md`, this file); `PHASES.md` untouched.
+- 2026-12-02: Edit profile: section 02 now has "Primary skills" (owner's request): up to 3 of the added skills, chosen by clicking them, to show below the name on Profile. The first three skills added become primary on their own; a removed skill stops being primary; only added skills can be chosen. `LIMITS.primarySkills` and `sampleProfile.primarySkills` added; Profile reads `primarySkills`. Frontend only: nothing is saved. Later (backend): store the primary skills per user (a `primary` flag or position on the skills, at most 3, enforced in Laravel). Not tested; not committed.
+- 2026-12-02: Edit profile: the Headline field removed (also from the completeness check, the Share summary and the sample data), the Portfolio link moved into section 01 below Availability, and section 03 renamed "Bio" (the Portfolio link is no longer in it; the Second link stays). The "No unsaved changes" text removed: the bottom bar shows "Unsaved changes" only after something changes. Frontend only; not tested; not committed.
 - 2026-12-02: Edit profile: fourth card "04 Experience on Profile" added (owner's request): choose up to 3 of the created experiences to show on Profile; it does not create, edit or delete them (they will have their own page). Frontend only: nothing is saved and Profile still shows the first 3; `sampleExperiences` grew from 3 to 6 entries; `LIMITS.experiencesOnProfile` added. Not tested; not committed.
 - 2026-12-02: Edit profile: the Profile photo card merged into the identity card (owner's request), now "01 Identity, location & photo" (photo on the left from 1024px, fields on the right; stacked below). With no side column left, the three cards are full width. The `#photo` link from Profile still scrolls to the photo. Frontend only; not tested; not committed.
 - 2026-12-02: Edit profile: the "Location hub" block removed too (owner's request); the right column now holds only the Profile photo card. Frontend only; not tested; not committed.

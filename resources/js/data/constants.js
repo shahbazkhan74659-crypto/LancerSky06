@@ -5,6 +5,7 @@ export const LIMITS = {
   otpMinutes: 10,
   resendSeconds: 60,
   skillsMax: 15,
+  primarySkills: 3,
   experiencesMax: 15,
   experiencesOnProfile: 3,
   bio: 1000,

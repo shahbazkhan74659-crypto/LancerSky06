@@ -84,7 +84,7 @@ const TILES = [
 function share() {
   const p = profile.value
   copy(
-    [p.name, `${p.headline} · ${p.city}, ${p.state}`, p.skills.join(', '), p.portfolio, p.email]
+    [p.name, `${p.city}, ${p.state}`, p.skills.join(', '), p.portfolio, p.email]
       .filter(Boolean)
       .join('\n'),
     'Profile summary copied',
@@ -149,7 +149,7 @@ function share() {
             </p>
           </div>
           <p class="t-h3 mt-3 flex flex-wrap gap-x-3 text-link">
-            <template v-for="(skill, index) in profile.skills.slice(0, 3)" :key="skill"
+            <template v-for="(skill, index) in profile.primarySkills" :key="skill"
               ><span v-if="index" class="text-accent-ink" aria-hidden="true">•</span
               ><span>{{ skill }}</span></template
             >

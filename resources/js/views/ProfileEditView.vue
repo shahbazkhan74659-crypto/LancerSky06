@@ -8,7 +8,7 @@ import {
   RadioGroupItem,
   RadioGroupRoot,
 } from 'reka-ui'
-import { computed, onMounted, reactive } from 'vue'
+import { computed, onMounted, reactive, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -32,14 +32,13 @@ const toast = useToast()
 
 const FIELDS = [
   'name',
-  'headline',
   'city',
   'state',
   'availability',
   'workType',
   'skills',
+  'primarySkills',
   'portfolio',
-  'secondaryLink',
   'bio',
   'photo',
   'territory',
@@ -68,6 +67,34 @@ const TILES = [
   { icon: 'database', class: 'bg-accent text-on-accent' },
   { icon: 'troubleshoot', class: 'bg-highest text-ink' },
 ]
+
+// Primary skills: up to 3 of the added skills, shown below the name on Profile. The first
+// three skills the owner adds become primary on their own; after that only the owner changes
+// them. A removed skill stops being primary. Kept in the same order as the skills list.
+const PRIMARY_MAX = LIMITS.primarySkills
+const isPrimary = (skill) => form.primarySkills.includes(skill)
+const primaryFull = computed(() => form.primarySkills.length >= PRIMARY_MAX)
+const inSkillOrder = (picked) => form.skills.filter((skill) => picked.includes(skill))
+function togglePrimary(skill) {
+  if (isPrimary(skill)) {
+    form.primarySkills = form.primarySkills.filter((value) => value !== skill)
+  } else if (!primaryFull.value) {
+    form.primarySkills = inSkillOrder([...form.primarySkills, skill])
+  }
+}
+watch(
+  () => form.skills,
+  (now, before) => {
+    const picked = form.primarySkills.filter((skill) => now.includes(skill))
+    if (now.length <= PRIMARY_MAX) {
+      for (const skill of now.filter((value) => !before.includes(value))) {
+        if (picked.length < PRIMARY_MAX) picked.push(skill)
+      }
+    }
+    const next = now.filter((skill) => picked.includes(skill))
+    if (next.join('\n') !== form.primarySkills.join('\n')) form.primarySkills = next
+  },
+)
 
 const isShown = (id) => form.shownExperiences.includes(id)
 const limitReached = computed(() => form.shownExperiences.length >= MAX_SHOWN)
@@ -167,13 +194,6 @@ onMounted(() => {
                 autocomplete="name"
                 required
               />
-              <BaseField
-                v-model="form.headline"
-                class="sm:col-span-2"
-                label="Headline"
-                maxlength="60"
-                placeholder="Web designer and developer"
-              />
               <BaseField v-model="form.city" label="Town" as="select" :options="CITIES" required />
               <BaseField
                 v-model="form.state"
@@ -207,6 +227,15 @@ onMounted(() => {
                 </RadioGroupRoot>
               </fieldset>
               <BaseField
+                v-model="form.portfolio"
+                class="sm:col-span-2"
+                label="Portfolio link"
+                type="url"
+                icon="link"
+                required
+                hint="Your portfolio, GitHub profile or credentials page."
+              />
+              <BaseField
                 v-model="form.workType"
                 class="sm:col-span-2"
                 label="Work type"
@@ -217,41 +246,9 @@ onMounted(() => {
           </div>
         </section>
 
-        <section class="card" aria-label="Skills">
-          <SectionHead index="02" title="Skills"
-            ><span class="t-micro text-link"
-              >{{ form.skills.length }} / {{ LIMITS.skillsMax }} added</span
-            ></SectionHead
-          >
-          <div class="p-5">
-            <TagInput
-              v-model="form.skills"
-              label="Your skills (1 to 15)"
-              noun="skills"
-              :max="LIMITS.skillsMax"
-              placeholder="e.g. Tailwind CSS, GST invoicing"
-            />
-          </div>
-        </section>
-
-        <section class="card" aria-label="Portfolio and bio">
-          <SectionHead index="03" title="Portfolio & bio" />
+        <section class="card" aria-label="Bio">
+          <SectionHead index="02" title="Bio" />
           <div class="flex flex-col gap-4 p-5">
-            <BaseField
-              v-model="form.portfolio"
-              label="Portfolio link"
-              type="url"
-              icon="link"
-              required
-              hint="Your portfolio, GitHub profile or credentials page."
-            />
-            <BaseField
-              v-model="form.secondaryLink"
-              label="Second link (optional)"
-              type="url"
-              icon="verified_user"
-              placeholder="https://"
-            />
             <BaseField
               v-model="form.bio"
               label="Bio"
@@ -266,6 +263,66 @@ onMounted(() => {
               <BaseField v-model="form.stack" label="Primary stack" maxlength="40" />
               <BaseField v-model="form.billing" label="Billing" maxlength="40" />
               <BaseField v-model="form.response" label="Response time" maxlength="40" />
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-label="Skills">
+          <SectionHead index="03" title="Skills"
+            ><span class="t-micro text-link"
+              >{{ form.skills.length }} / {{ LIMITS.skillsMax }} added</span
+            ></SectionHead
+          >
+          <div class="flex flex-col gap-5 p-5">
+            <TagInput
+              v-model="form.skills"
+              label="Your skills (1 to 15)"
+              noun="skills"
+              :max="LIMITS.skillsMax"
+              placeholder="e.g. Tailwind CSS, GST invoicing"
+            />
+            <!-- Primary skills: up to 3 of the skills above, shown below the name on Profile. -->
+            <div class="flex flex-col gap-2 border-t-2 border-line pt-5">
+              <div class="flex items-end justify-between gap-3">
+                <h3 class="t-label flex items-center gap-2">
+                  <BaseIcon name="star" class="text-accent-ink" /> Primary skills
+                </h3>
+                <span class="t-micro text-subtle"
+                  >{{ form.primarySkills.length }} / {{ PRIMARY_MAX }} primary</span
+                >
+              </div>
+              <p class="text-[13px] text-muted">
+                Select up to {{ PRIMARY_MAX }} Primary skills to show on your Profile.
+              </p>
+              <ul v-if="form.skills.length" class="flex flex-wrap gap-2">
+                <li v-for="skill in form.skills" :key="skill">
+                  <button
+                    type="button"
+                    class="t-micro flex items-center gap-1.5 border-2 px-2.5 py-1.5"
+                    :class="[
+                      isPrimary(skill)
+                        ? 'border-accent bg-raised shadow-hard'
+                        : 'border-line bg-well',
+                      !isPrimary(skill) && primaryFull
+                        ? 'cursor-not-allowed opacity-55'
+                        : 'cursor-pointer',
+                    ]"
+                    :aria-pressed="isPrimary(skill)"
+                    :disabled="!isPrimary(skill) && primaryFull"
+                    @click="togglePrimary(skill)"
+                  >
+                    <BaseIcon
+                      name="star"
+                      :size="16"
+                      :class="isPrimary(skill) ? 'text-accent-ink' : 'text-subtle'"
+                    />
+                    {{ skill }}
+                  </button>
+                </li>
+              </ul>
+              <p v-else class="text-[13px] text-subtle">
+                Add skills above, then choose which ones are primary.
+              </p>
             </div>
           </div>
         </section>
@@ -342,10 +399,11 @@ onMounted(() => {
 
     <div class="sticky bottom-0 z-20 border-t-2 border-line bg-surface">
       <div class="shell flex flex-wrap items-center justify-between gap-3 py-3">
-        <p class="t-label flex items-center gap-2" role="status">
-          <span class="size-3" :class="dirty ? 'bg-accent' : 'bg-success'" aria-hidden="true" />
-          {{ dirty ? 'Unsaved changes' : 'No unsaved changes' }}
+        <p v-if="dirty" class="t-label flex items-center gap-2" role="status">
+          <span class="size-3 bg-accent" aria-hidden="true" />
+          Unsaved changes
         </p>
+        <span v-else aria-hidden="true" />
         <div class="flex gap-3">
           <BaseButton :to="{ name: 'profile' }">Cancel</BaseButton>
           <BaseButton type="submit" variant="primary" size="lg" icon="save"

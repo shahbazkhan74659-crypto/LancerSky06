@@ -11,7 +11,8 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 - The "Location hub" block was removed as well at the owner's request; the right column is only the photo card.
 - The Profile photo card was merged into the identity card (photo left, fields right); the page is now three full-width cards with no side column.
 - Section 04 "Experience on Profile" added: a checkbox list (max 3) choosing which created experiences Profile shows; creating, editing and deleting belong to a separate Experience page (not built). Sample pool grown to 6; nothing saved; Profile unchanged.
-- Open: the owner has not yet compared it with the source in the browser.
+- After the owner compared both screens with the source (no design or layout issues), Edit profile was adjusted: the "No unsaved changes" text removed (the bar shows "Unsaved changes" only after a change); Headline and Second link removed; Portfolio link moved under Availability in section 01; section 03 became "Bio" and then swapped with Skills (02 Bio, 03 Skills); Primary skills (up to 3 of the added skills, the first three skills default to primary, Profile reads `primarySkills`) added to Skills; "My leads" removed from the avatar menu.
+- **The owner marked both Profile screens ready.** Committed up to `0f41d47`; the adjustments above are not committed. Backend later: save the profile, the primary skills, the 3 chosen experiences, the photo.
 
 ### Profile page (after Browse was made honest; frontend only, not tested, not committed)
 

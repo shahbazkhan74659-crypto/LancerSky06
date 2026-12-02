@@ -9,9 +9,10 @@ export const sampleProfile = {
   city: 'Naroli',
   state: 'Dadra and Nagar Haveli',
   skills: ['Web design', 'Laravel', 'SEO', 'UI/UX design', 'Technical writing', 'Local SEO', 'REST APIs'],
+  // Up to 3 of the skills above, shown below the name on Profile (the first three by default).
+  primarySkills: ['Web design', 'Laravel', 'SEO'],
   photo: null,
   // Used by the Profile page only. The email and the joined date there are real.
-  headline: 'Web designer and developer',
   availability: 'available',
   workType: 'Project & contract',
   portfolio: 'https://example.com/portfolio',
