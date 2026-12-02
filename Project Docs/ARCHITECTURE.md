@@ -186,12 +186,12 @@ Another user's experience id, or an id over 18 digits, gives 404. An update with
 
 ## Data Model
 
-Built and migrated on `lancersky06`: `users`, `otp_codes`, `sessions`, and Laravel's cache and jobs tables (7 migrations). Every other table below is planned.
+Built and migrated on `lancersky06`: `users`, `otp_codes`, `profiles` (added 2026-12-02, table only), `sessions`, and Laravel's cache and jobs tables (8 migrations). Every other table below is planned.
 
 - **users:** `id`, `email` (unique), `password` (nullable), `email_verified_at`, `remember_token`, timestamps. No `role` or name.
 - **otp_codes:** `id`, `email` (indexed), `code_hash`, `expires_at`, `attempts`, `consumed_at`, `ip`, timestamps
 - **sessions:** Laravel's database session table
-- **profiles (planned):** `id`, `user_id` (unique, cascade on delete), `full_name`, `city`, `skills` (json), `state`, `portfolio_url`, `bio`, `avatar_path` (not fillable), timestamps. A user without a row still has to complete the profile.
+- **profiles (built 2026-12-02, table only: no model, relation, route or API yet):** 18 columns. `id`, `user_id` (unique, foreign key to `users.id`, cascade on delete: one profile per user), `name` (60), `city` (60), `state` (60), `availability` (20, default `available`; `available` | `busy` | `unavailable`), `work_type` (40, nullable), `portfolio_url` (2048, nullable), `bio` (text, nullable), `photo_path` (nullable; a file path, not the image), `territory_focus`, `primary_stack`, `billing`, `response_time` (each 40, nullable), `skills` (jsonb, default `[]`), `primary_skills` (jsonb, default `[]`), timestamps. Skills stay in two JSON columns for now; the limits (at most 15 skills, at most 3 primary, primary a subset of skills) must be enforced in Laravel when the API is built. Migration `2026_12_02_000001_create_profiles_table.php`. A user without a row still has to complete the profile.
 - **experiences (planned):** `id`, `user_id` (indexed, cascade on delete), `name`, `description`, `proof_url`, `certificate_path`, timestamps; at most 15 per user (enforced by Laravel only)
 - **leads (planned):** `id`, `business_name`, `category`, `city`, `state`, `needs[]`, `description`, `contact_phone`, `contact_whatsapp`, `contact_email`, `website_url`, `social_url`, `source` (`curated` | `submitted`), `submitted_by` (nullable), `status` (`pending` | `approved` | `rejected` | `removed`), timestamps
 - **saved_leads (planned):** `id`, `freelancer_id`, `lead_id`, `pipeline_status` (`new` | `contacted` | `replied` | `in_talks` | `won` | `lost` | `not_interested`), `notes`, `last_contacted_at`, `created_at`; unique on (`freelancer_id`, `lead_id`)

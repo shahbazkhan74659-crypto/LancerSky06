@@ -4,6 +4,12 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-02
 
+### `profiles` table (backend, table only; not committed)
+
+- Edit profile and Profile adjustments were committed as `29f2ccf`. The owner then chose to create the `profiles` table: **one profile per user** (unique `user_id`, cascade on delete) and **skills in two JSON columns** (`skills`, `primary_skills`; a `skills` table is a later question). Plan approved; migration `2026_12_02_000001_create_profiles_table.php` written and run on `lancersky06`; 18 columns confirmed with `php artisan db:table profiles`. No model, relation, route, API or tests. `ARCHITECTURE.md` (Data Model), `DECISIONS.md` and `TASKS.md` updated; `PHASES.md` untouched.
+- The database now has 9 tables plus Laravel's `migrations` table (10 in all); only `users`, `otp_codes` and `profiles` hold LancerSky's own data.
+- Next (not started): `Profile` model, `hasOne`/`belongsTo`, profile API with the limits, avatar upload.
+
 ### Edit profile page (after the Profile page was committed as `a0d0fb6`; frontend only, not tested, not committed)
 
 - The owner asked to copy `/profile/edit` the same way. Plan approved; the owner chose **"Save does nothing"** (over a not-saved message or keeping edits in memory). Built `views/ProfileEditView.vue`, `TagInput.vue`, `FileDrop.vue`, `utils/files.js`, route `profile-edit`; Profile's Edit profile, photo pencil and Update link to it. Left out on purpose: the source's leave-page guard and confirm dialog, and its validators. Docs updated; `PHASES.md` untouched.

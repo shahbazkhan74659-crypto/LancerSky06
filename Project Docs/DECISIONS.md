@@ -412,3 +412,12 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Context: The sign-in card is scaled down to fit the window, so on small windows its parts looked smaller than Home's, which was not scaled.
 - Decision (owner): Home's content is scaled by the same factor as the sign-in card, and all future pages must follow this scaling. Header and footer are not scaled. Method (CSS `zoom` on a wrapper in `AppLayout.vue`, one shared `loginScale()`) was Claude's proposal in the approved plan.
 - Consequences: Every page placed in the shell is scaled automatically; new pages must not add their own scaling. The factor is 1 below 1024px and in large windows. Firefox older than 126 ignores `zoom`, so pages stay unscaled there.
+
+## Decision: One profile per user, with skills in two JSON columns for now
+
+- Status: Table built 2026-12-02 (migration only; no model, relation or API yet)
+- Date: 2026-12-02
+- Context: The Profile and Edit profile screens are finished with sample data and need a place to keep the profile. The restart left the profile out of the database (see "The restart ports authentication first").
+- Decision (owner): a `profiles` table with a unique `user_id` linked to `users` (cascade on delete), holding the name, town, state, availability, work type, portfolio link, bio, photo path, territory focus, primary stack, billing and response time. Skills are kept in two JSON columns (`skills`, `primary_skills`) for now; a separate `skills` table is to be considered later.
+- Reasoning: Not stated beyond the choices; Claude proposed JSON as the simplest option for one owner and a private year, and a `skills` table as the cleaner one if clients later search by skill.
+- Consequences: One row per user. The limits (15 skills, 3 primary, primary a subset of skills) are not in the database and must be enforced in Laravel. Searching by skill is harder with JSON. The email and joined date stay on `users`; experiences and the 3 shown on Profile belong to a later `experiences` table.
