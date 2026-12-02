@@ -388,6 +388,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Context: `C:\LancerSky_Frontend` has a Browse page with a Leaflet map on OpenStreetMap tiles. Leaflet is not installed here, and `PROJECT.md` records the owner's wish for a Google map (with the storage limits in "Google map for personal leads").
 - Decision (owner): copy the whole page, but leave a placeholder where the map goes and add no map package in this pass. The page uses the existing sample directory and sample leads; buttons that lead to unbuilt lead pages do nothing.
 - Reasoning: Not stated beyond the choice. The placeholder takes the same props and methods as the planned map component, so the map can be swapped in without changing the page.
+- Update (owner, 2026-12-02): the page was then relaid out as two columns (filters and a self-scrolling list on the left, a non-scrolling map on the right, one screen tall, footer kept below, usual side margins). The pager, count bar and Sort were removed, "Observed need" became a dropdown, and Sector and Town moved to the map side. The placeholder's own text stays until a map exists. A design made in Stitch was tried first and rejected.
 - Consequences: Which map to use (Leaflet with OpenStreetMap, as in the source, or Google) is still to be decided. Leaflet inside the zoom wrapper that scales signed-in pages must be checked for click and pin alignment when added. Pins and coordinates shown are sample data.
 
 ## Decision: Signed-in pages use the same scale as the sign-in card

@@ -2,11 +2,12 @@
 
 ## Active
 
-**State on 2026-12-02:** **authentication is done** (marked by the owner). The app shell and Home page are built with sample data (frontend only). The Home changes after the scaling commit (projects, tasks, activity, clients, scrollbar) are not committed yet. The next feature has not been chosen.
+**State on 2026-12-02:** **authentication is done** (marked by the owner). The app shell, the Home page and the Browse page are built with sample data (frontend only; Browse's map is a placeholder). Everything is committed and pushed (latest `79ef01f`). The next feature has not been chosen.
 
 - [ ] Owner: answer the three open questions in `PROJECT.md` (public posts, client logins, lead list or publishing first).
 - [x] Owner: choose the design for the signed-in pages (`LancerSky_Frontend`, 2026-12-01).
 - [ ] Owner: check the last header and scrollbar changes in the browser (not tested).
+- [ ] Owner: check Browse in the browser, especially its height at about 1366 x 768 and when the window is narrowed (not tested).
 - [ ] Owner: confirm the sample city "Naroli", and what Blog and Planner mean.
 - [ ] Owner's say-so needed before removing the test accounts a@, b@, c@ and d@example.com from `lancersky06_test`, or dropping that database.
 
@@ -97,6 +98,7 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 
 ### Log
 
+- 2026-12-02: Browse committed and pushed (`79ef01f`) with its follow-up changes: coverage chip removed, both headers 4rem tall, Sector and Town beside the legend on the right, "Observed need" a dropdown beside a narrower search, count and Sort bar removed, smaller selected card, closing the card clears the list highlight, footnote under the map removed. The map placeholder text stays until a map exists.
 - 2026-12-02: Browse relaid out as two columns (owner's request, layout only): filters and the list on the left, scrolling inside themselves; the map fixed on the right; the pager removed; one-screen-tall card from 1024px, footer kept below. `AppLayout` now also gives pages `--page-zoom`. Frontend only; not tested (owner is checking it in the browser).
 - 2026-12-02: Browse page (`/browse`) added from `C:\LancerSky_Frontend`: filters, paged list, selection card, Map / Dense list switch, all on sample data. The map is a placeholder at the owner's request (no map package installed); Browse in the header is now a link. Not tested (owner is checking it in the browser).
 - 2026-12-02: Home's year-plan card removed; the running-projects card (unchanged, same width) has two quarter-width cards beside it: "Today's tasks" (tick, add, remove; not saved; smaller add box) and "Activity" (anonymous Likes, Comments and Shares counts and lines like "3 new likes on <name>"). Sample data, frontend only. Later: save the daily note per day (backend); real activity needs public blogs and projects (open question 1 in `PROJECT.md`).

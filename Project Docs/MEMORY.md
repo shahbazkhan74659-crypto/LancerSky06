@@ -4,17 +4,21 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-02
 
-**Browse page (later the same day).** Frontend only, not tested, not committed. The owner asked to copy `/browse` from `C:\LancerSky_Frontend` and chose a **placeholder for the map, no map package**.
+### Browse page (after the Home work below; committed and pushed as `79ef01f`)
 
-- Plan approved; the dev servers of this project (Vite 5174, PHP 8000) were stopped for the edits; the source frontend's server on 5173 was left running.
-- New: `views/BrowseView.vue`, `components/browse/MapPlaceholder.vue`, `components/ui/SegmentedControl.vue`, `components/leads/StatusChip.vue`. Edited: `data/constants.js` (categories, towns, needs, `stageById`), `data/sample.js` (coordinates on the directory, Vanguard text), `router/index.js` (route `browse`, tab title), `components/shell/nav.js` (Browse is a link), `tests/js/home.test.js` (updated, not run).
-- Add / Open / case-file buttons are inert (no lead pages). No backend change.
-- Docs updated: `ARCHITECTURE.md`, `DECISIONS.md` (map placeholder), `TASKS.md`, `PROJECT.md`, this file. `PHASES.md` untouched.
-- Open: which map to connect later (Leaflet and OpenStreetMap, or Google); the owner has not said what Browse means for the product.
+Frontend only, none of it tested (rule in `CLAUDE.md`), no backend change. The owner asked to copy `/browse` from `C:\LancerSky_Frontend` and chose a **placeholder for the map, no map package** (so Leaflet is not installed).
 
-**Browse layout redesign.** The owner tried a Stitch design, disliked it and asked for a plan instead. Approved plan: two columns (left filters and a list that scrolls inside itself, right a map that does not scroll), card one screen tall from 1024px, footer kept below, usual side margins, pager removed. Edited `views/BrowseView.vue` and `layouts/AppLayout.vue` (adds `--page-zoom`); docs updated (`ARCHITECTURE.md`, `TASKS.md`, this file). Not tested, not committed. The dev servers (8000, 5174) were started again at the owner's request and are running.
+- Plan approved. This project's dev servers (Vite 5174, PHP 8000) were stopped for the edits and started again at the owner's request; the source frontend's server on 5173 was left running. The first start of the PHP server failed silently and worked with the full PHP path.
+- **Copied page:** `views/BrowseView.vue`, `components/browse/MapPlaceholder.vue`, `components/ui/SegmentedControl.vue`, `components/leads/StatusChip.vue`; `data/constants.js` (categories, towns, needs, `stageById`); `data/sample.js` (coordinates on the directory, Vanguard text); `router/index.js` (route `browse`, tab title); `components/shell/nav.js` (Browse is a link); `tests/js/home.test.js` (updated for the Browse link, not run). Add / Open / case-file buttons are inert because no lead pages exist.
+- **Stitch:** the owner asked for a Stitch prompt for a two-column redesign, then disliked Stitch's result and asked for a plan instead. (A reference screenshot was not taken: it needs the browser tool, which needs the owner's say-so.)
+- **Two-column layout (approved plan):** left, filters and a list that scrolls inside itself; right, a map that does not scroll. One card exactly one screen tall from 1024px, footer kept below, usual side margins, below 1024px the columns stack with the map first. `AppLayout.vue` now also gives pages `--page-zoom`, because viewport units inside the zoom are zoomed too (rule in `ARCHITECTURE.md`).
+- **Follow-up changes at the owner's request, in order:** the "Coverage: 8 towns listed" chip removed and both column headers made 4rem tall so they line up; Sector and Town dropdowns moved to the right column (beside the legend); "Observed need" turned from chips into a dropdown on the same row as a narrower search; the count, territory and Sort bar removed, and with it the pager and the sorting code; the selected-business card made smaller; closing that card now also clears the row highlight in the list (one `selectedId` state instead of two); the footnote line under the map removed. The placeholder's own text ("Map comes later", "The map is not connected yet") stays until a real map exists (owner).
+- Docs updated: `ARCHITECTURE.md`, `DECISIONS.md` (map placeholder and layout), `TASKS.md`, `PROJECT.md`, this file. `PHASES.md` untouched.
+- Open: which map to connect later (Leaflet and OpenStreetMap, or Google); what Browse means for the product (the owner has not said); how the layout looks at about 1366 x 768 (the `--page-zoom` height maths has not been seen in a browser by Claude).
 
-Home page work, all frontend only with sample data (`resources/js/data/sample.js`), none of it tested. Everything after the scaling commit is not committed yet (the owner is checking it in the browser).
+### Home page work (earlier the same day)
+
+All frontend only with sample data (`resources/js/data/sample.js`), none of it tested. Committed and pushed as `d80446f`.
 
 - Dev servers started again (Laravel 8000, Vite 5174).
 - **Scaling:** Home's content now uses the same scale factor as the sign-in card (`loginScale()` in `useFitScale.js`, `useLoginScale.js`, a zoom wrapper in `AppLayout.vue`); header and footer are not scaled. The owner confirmed the sizes match, and this part was committed and pushed with the rule that all future pages follow it.
@@ -32,12 +36,12 @@ Home page work, all frontend only with sample data (`resources/js/data/sample.js
 
 - **Restart:** LancerSky is being rebuilt from scratch in `C:\LancerSky`. The idea, goals and scope are unchanged (`PROJECT.md`).
 - **Authentication: done** (marked by the owner on 2026-12-01).
-- **Built:** Laravel 13.44.1 on PHP 8.5.12 with Vite 8, Vue 3 and Tailwind CSS 4; authentication end to end (backend and the five screens at `/login`); the app shell and Home page at `/` (frontend only, sample data in `resources/js/data/sample.js`).
+- **Built:** Laravel 13.44.1 on PHP 8.5.12 with Vite 8, Vue 3 and Tailwind CSS 4; authentication end to end (backend and the five screens at `/login`); the app shell, the Home page at `/` and the Browse page at `/browse` (frontend only, sample data in `resources/js/data/sample.js`; Browse's map is a placeholder).
 - **Database:** PostgreSQL `lancersky06`: 7 migrations run, one user (the owner). `lancersky06_test`: 4 leftover test users (a@ to d@example.com). The mail values in `.env` are filled. The old SQLite file is unused.
-- **Git:** branch `main`, remote `shahbazkhan74659-crypto/LancerSky06`. All work, including the shell, the Home page and the later interface fixes, was committed and pushed on 2026-12-01 at the owner's request.
+- **Git:** branch `main`, remote `shahbazkhan74659-crypto/LancerSky06`. Everything is committed and pushed, latest commit `79ef01f` (Browse, 2026-12-02), after `d80446f` (Home cards) and the scaling commits; each was made at the owner's request.
 - **Tests:** at the last run, 74 PHP tests, 18 frontend tests, the style check and the build passed. The last header and scrollbar changes were not tested (new rule in `CLAUDE.md`). Earlier the same day: the build, 90 desktop layout states (centred, no scrolling, 1024 x 543 and up) and the 38-check sign-in journey in headless Chrome passed.
 - **Seen in the database:** after the screens were built, a reset code was requested on `lancersky06` and used (06:08 UTC), and the account has a remember token.
-- **Next:** the owner checks the new Home, then chooses the next feature (`TASKS.md`).
+- **Next (updated 2026-12-02):** the owner checks Home and Browse in the browser, then chooses the next feature (`TASKS.md`).
 
 ### Progress (chronological log)
 
