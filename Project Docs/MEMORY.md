@@ -4,6 +4,11 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-02
 
+### Profile page (after Browse was made honest; frontend only, not tested, not committed)
+
+- The owner asked to copy `/profile` of `C:\LancerSky_Frontend` into `resources/js/views`, visually the same, frontend only. Plan mode: the owner chose **labelled sample data** (not an honest empty page). Built `views/ProfileView.vue`, `PageStrip.vue`, `SectionHead.vue`, `useClipboard.js`, `utils/profile.js`; extended `sampleProfile` and added `sampleExperiences`; `AVAILABILITY`, `displayUrl`; route `profile`; the account menu and drawer Profile item link to it. Email and Joined are real; everything unbuilt is inert; wording that claimed browser saving was replaced by "Sample". Docs updated (`ARCHITECTURE.md`, `TASKS.md`, `PROJECT.md`, this file); `PHASES.md` untouched.
+- Open: the owner has not yet compared it with the source in the browser; the old `home.test.js` link list was not changed (the account menu is not open in that check).
+
 ### Browse made honest (after the map decision; not tested, not committed)
 
 - At the owner's request all sample data was removed from Browse: `BrowseView.vue` uses empty `directory` and `savedLeads` lists and shows "No businesses yet / There is no data to show" in the list column, the Dense list table and `MapPlaceholder.vue`; "No results match" with Reset appears only when data exists and filters hide it. Home still uses `sampleDirectory`. Docs updated: `ARCHITECTURE.md`, `TASKS.md`, `PROJECT.md`, this file.

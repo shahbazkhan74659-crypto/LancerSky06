@@ -82,6 +82,7 @@ watch(
                   :key="item.label"
                   :to="item.to"
                   class="t-label flex min-h-11 w-full items-center gap-3 px-4 text-muted"
+                  @click="item.to && (open = false)"
                 >
                   <BaseIcon :name="item.icon" :size="18" /> {{ item.label }}
                 </PageLink>

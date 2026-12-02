@@ -64,6 +64,31 @@ export const NEEDS = [
   'Maps listing',
 ]
 
+/** What a freelancer can say about their availability; `tone` maps to a BaseChip tone. */
+export const AVAILABILITY = [
+  {
+    id: 'available',
+    label: 'Available',
+    note: 'Accepting new projects.',
+    tone: 'success',
+    badge: 'Available for new projects',
+  },
+  {
+    id: 'busy',
+    label: 'Busy',
+    note: 'Taking selected work only.',
+    tone: 'accent',
+    badge: 'Busy: limited capacity',
+  },
+  {
+    id: 'unavailable',
+    label: 'Not available',
+    note: 'Committed to current work.',
+    tone: 'danger',
+    badge: 'Not available',
+  },
+]
+
 /** Badge colour for each status a running project can have. */
 export const PROJECT_STATUSES = {
   'In progress': 'primary',

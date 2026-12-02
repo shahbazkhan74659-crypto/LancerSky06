@@ -32,7 +32,7 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 - [ ] Owner: get a payment card for a Google Maps billing account; meanwhile use the Google Maps app for all map work.
 - [ ] Replace the sample data on Home with real data (needs the leads and profile backend).
 - [ ] Profile backend: profile, experiences (at most 15, private certificates) and profile image.
-- [ ] Profile page, desktop and phone.
+- [x] Profile page (`/profile`), sample data, frontend only (2026-12-02; copied from `C:\LancerSky_Frontend`, not yet checked by the owner in the browser). Edit profile, Edit experience, the photo pencil, See all, Data & backup and Privacy policy are inert until their pages exist; Share copies a summary.
 
 **Left for later around authentication** (not blocking):
 
@@ -100,6 +100,7 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 
 ### Log
 
+- 2026-12-02: Profile page added at `/profile` (owner's request), frontend only, no backend change, not tested, not committed. Sample data in `data/sample.js` (`sampleProfile` extended, `sampleExperiences`), labelled "Sample" on the page; the email and "Joined" date are real (auth store). New: `views/ProfileView.vue`, `components/ui/PageStrip.vue`, `components/ui/SectionHead.vue`, `composables/useClipboard.js`, `utils/profile.js`; `AVAILABILITY` in `data/constants.js`, `displayUrl` in `utils/format.js`. The account menu's Profile item (and the drawer's) now links to it. Changes from the source page: no stores, "Saved in this browser" and "From your records" replaced by "Sample data" / "Sample", the "Your data stays with you" box reworded to "Data & privacy", certificates not copied.
 - 2026-12-02: Browse's sample data removed (owner's request). The page now has empty `directory` and `savedLeads` lists and says so honestly: "No businesses yet / There is no data to show" in the list, the Dense list table and the map placeholder; "No results match" with Reset appears only when there is data and filters hide it. Home still uses the sample data. Same day, also at the owner's request: the Observed need, Sector and Town dropdowns are empty and disabled ("No needs yet", "No sectors yet", "No towns yet"); their lists must come from real data later. `NEEDS`, `CATEGORIES` and `CITIES` in `data/constants.js` are now unused (left in place, not deleted). Frontend only; not tested; not committed.
 - 2026-12-02: Map provider decided: Google Maps, but the owner has no card yet, so until then the map is used in the Google Maps app and Browse stays static (no backend). Other features continue with small differences. Docs only; no code changed.
 - 2026-12-02: Browse committed and pushed (`79ef01f`) with its follow-up changes: coverage chip removed, both headers 4rem tall, Sector and Town beside the legend on the right, "Observed need" a dropdown beside a narrower search, count and Sort bar removed, smaller selected card, closing the card clears the list highlight, footnote under the map removed. The map placeholder text stays until a map exists.

@@ -7,4 +7,7 @@ export function initials(name = '') {
   return (parts[0][0] + last).toUpperCase()
 }
 
+/** A web address without its scheme and trailing slash, for showing as link text. */
+export const displayUrl = (url = '') => url.replace(/^https?:\/\//i, '').replace(/\/$/, '')
+
 export const plural = (count, word, many = `${word}s`) => `${count} ${count === 1 ? word : many}`

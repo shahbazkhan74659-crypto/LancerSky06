@@ -8,9 +8,61 @@ export const sampleProfile = {
   name: 'Shahbaz Khan',
   city: 'Naroli',
   state: 'Dadra and Nagar Haveli',
-  skills: ['Laravel', 'Web design'],
+  skills: ['Web design', 'Laravel', 'SEO', 'UI/UX design', 'Technical writing', 'Local SEO', 'REST APIs'],
   photo: null,
+  // Used by the Profile page only. The email and the joined date there are real.
+  headline: 'Web designer and developer',
+  availability: 'available',
+  workType: 'Project & contract',
+  portfolio: 'https://example.com/portfolio',
+  secondaryLink: '',
+  bio: 'Full-stack web designer and developer based in Naroli, Dadra and Nagar Haveli. I build fast websites, local SEO and practical digital tools for businesses across Silvassa, Khanvel, Vapi and Bhilad.',
+  territory: 'DNH & South Gujarat',
+  stack: 'PHP / Laravel / Tailwind',
+  billing: 'Milestone based',
+  response: 'Within 4 hours',
+  completedProjects: 7,
 }
+
+/** The latest experiences shown on the Profile page (sample). No certificates. */
+export const sampleExperiences = [
+  {
+    id: 'exp-ledger',
+    title: 'E-Commerce Ledger & Payment Gateway',
+    org: 'Silvassa Textiles Ltd',
+    period: 'Jan 2024 – Mar 2025',
+    tag: 'Commerce',
+    location: 'Silvassa',
+    description:
+      'Built a custom inventory and checkout system for a local manufacturer, covering wholesale billing, UPI payments and automatic reconciliation across Gujarat and Maharashtra.',
+    proofUrl: 'https://example.com/project-proof',
+    certificate: null,
+  },
+  {
+    id: 'exp-directory',
+    title: 'Local Business Directory & SEO Engine',
+    org: 'DNH Commerce Hub',
+    period: '2023 – 2024',
+    tag: 'Directory',
+    location: 'Vapi',
+    description:
+      'Engineered a search-friendly directory for more than 400 local merchants, with location-based indexing, WhatsApp enquiry links and catalogue publishing.',
+    proofUrl: 'https://example.com/project-proof',
+    certificate: null,
+  },
+  {
+    id: 'exp-resort',
+    title: 'Hospitality Reservation & Room Portal',
+    org: 'Khanvel Valley Resort',
+    period: '2023',
+    tag: 'Direct booking',
+    location: 'Khanvel',
+    description:
+      'Redesigned the booking portal with commission-free reservations, weekend pricing, instant UPI payments and a front-desk dashboard.',
+    proofUrl: 'https://example.com/project-proof',
+    certificate: null,
+  },
+]
 
 export const sampleUnreadNotifications = 6
 

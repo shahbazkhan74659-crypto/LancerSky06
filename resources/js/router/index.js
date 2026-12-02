@@ -8,6 +8,7 @@ import AuthLayout from '@/layouts/AuthLayout.vue'
 import { useAuthStore } from '@/stores/auth'
 import BrowseView from '@/views/BrowseView.vue'
 import HomeView from '@/views/HomeView.vue'
+import ProfileView from '@/views/ProfileView.vue'
 
 export const routes = [
   { path: '/login', name: 'login', component: AuthLayout },
@@ -18,6 +19,8 @@ export const routes = [
     children: [
       { path: '', name: 'home', component: HomeView, meta: { nav: 'home' } },
       { path: 'browse', name: 'browse', component: BrowseView, meta: { nav: 'browse' } },
+      // Profile is in the account menu, not the navigation, so no nav item is highlighted.
+      { path: 'profile', name: 'profile', component: ProfileView, meta: { nav: 'profile' } },
     ],
   },
   { path: '/:pathMatch(.*)*', redirect: { name: 'home' } },
@@ -40,6 +43,7 @@ export function createAppRouter(history = createWebHistory()) {
       document.title = 'Home · LancerSky'
     }
     if (to.name === 'browse') document.title = 'Browse · LancerSky'
+    if (to.name === 'profile') document.title = 'Profile · LancerSky'
   })
 
   return router
