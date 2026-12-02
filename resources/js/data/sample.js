@@ -22,7 +22,6 @@ export const sampleProfile = {
   stack: 'PHP / Laravel / Tailwind',
   billing: 'Milestone based',
   response: 'Within 4 hours',
-  completedProjects: 7,
 }
 
 /** The experiences created so far (sample); Profile shows the first 3. No certificates. */

@@ -4,6 +4,12 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-02
 
+### Profile page connected to the database (not committed)
+
+- The owner asked to connect the Profile page to `users` and `profiles` end to end, remove sample and mock data from it, and **not touch Edit profile**. Answers: Stats tiles and Experience kept but honest (`00` / empty state); the row-making Artisan command `profile:set` was chosen and then dropped (the owner will add details from Edit profile later); header, menu and Home stay on the sample name; tests were asked for afterwards.
+- Built: `Profile` model with `rules()`, `User::profile()`, `ProfileResource`, `ProfileController@show`, `GET /api/profile` (204 when there is no row), `ProfileFactory`; `stores/profile.js`; `ProfileView.vue` with four states; `UserAvatar` optional props. Tests (asked for by the owner, on the in-memory SQLite test database): `tests/Feature/ProfileTest.php` (9) and `tests/js/profile.test.js` (4); the whole PHP suite (83) and the JS tests pass. A test caught a real bug (the missing-profile answer was wrapped in `data`, a real one is not), now fixed. The dev database has 1 user and 0 profiles, so the page shows "No profile yet" until Edit profile can save.
+- Next (not started): save from Edit profile, photo upload, header/menu/Home on the real profile, experiences, real stats.
+
 ### `profiles` table (backend, table only; not committed)
 
 - Edit profile and Profile adjustments were committed as `29f2ccf`. The owner then chose to create the `profiles` table: **one profile per user** (unique `user_id`, cascade on delete) and **skills in two JSON columns** (`skills`, `primary_skills`; a `skills` table is a later question). Plan approved; migration `2026_12_02_000001_create_profiles_table.php` written and run on `lancersky06`; 18 columns confirmed with `php artisan db:table profiles`. No model, relation, route, API or tests. `ARCHITECTURE.md` (Data Model), `DECISIONS.md` and `TASKS.md` updated; `PHASES.md` untouched.

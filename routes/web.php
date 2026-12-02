@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\MeController;
+use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
 // Everything is locked behind login unless it is listed as public here:
@@ -26,6 +27,7 @@ Route::prefix('api')->group(function () {
     Route::middleware('auth')->group(function () {
         Route::post('auth/logout', [SessionController::class, 'destroy']);
         Route::get('me', MeController::class);
+        Route::get('profile', [ProfileController::class, 'show']);
 
         // Keep this last in the group. An unknown API address answers 401 to
         // guests, like every other locked address, and 404 once signed in.
