@@ -46,15 +46,17 @@ describe('home page', () => {
   })
 
   it('counts the sample leads', async () => {
-    const { leads, counts, followUps, overdue, suggestions } = useHomeData()
+    const { leads, counts, followUps, overdue, clients } = useHomeData()
     await openHome()
 
     const totals = wrapper.find('[aria-label="Lead totals"]').findAll('.text-5xl')
     expect(totals.map((total) => total.text())).toEqual(['12', '03', '03'])
     expect([leads.length, counts.contacted, counts.won]).toEqual([12, 3, 3])
     expect([followUps.length, overdue.length]).toEqual([9, 1])
-    expect(suggestions.map((entry) => entry.id)).toEqual(['d-dudhni', 'd-masat', 'd-orchards'])
-    expect(wrapper.text()).toContain('4 / 4 complete')
+    expect(clients).toHaveLength(3)
+    expect(wrapper.text()).toContain('Current Clients')
+    expect(wrapper.text()).toContain('My running projects')
+    expect(wrapper.findAll('[aria-label="Running projects"] li')).toHaveLength(8)
   })
 
   it('does not navigate from links to pages that are not built', async () => {

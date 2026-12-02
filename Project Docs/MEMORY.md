@@ -4,7 +4,17 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-02
 
-- Home page content scaled with the same factor as the sign-in card (`loginScale` in `useFitScale.js`, `useLoginScale.js`, zoom wrapper in `AppLayout.vue`). Frontend only; not tested; owner to check in the browser. Both dev servers were started (8000 and 5174).
+Home page work, all frontend only with sample data (`resources/js/data/sample.js`), none of it tested. Everything after the scaling commit is not committed yet (the owner is checking it in the browser).
+
+- Dev servers started again (Laravel 8000, Vite 5174).
+- **Scaling:** Home's content now uses the same scale factor as the sign-in card (`loginScale()` in `useFitScale.js`, `useLoginScale.js`, a zoom wrapper in `AppLayout.vue`); header and footer are not scaled. The owner confirmed the sizes match, and this part was committed and pushed with the rule that all future pages follow it.
+- **Pipeline:** its card is as tall as the follow-ups column; all seven column headings have the same height ("Not Interested" wrapped and made one taller).
+- **Bottom section:** "Recently added leads" became **Current Clients** (three cards: name, category and area, service chip, "In progress" chip, requirement, **deadline in red**, progress bar and percentage; link "View Full History"). The Save button and "Observed need" box were removed, and the chip sits beside the name so there is no empty gap above it.
+- **Checklist card** became **My running projects** (name, type and a status badge for client and own projects; four rows visible, the rest scroll inside the card). It was then declared finished by the owner: do not change it.
+- **Year-plan card removed.** In its half of the row: **Today's tasks** (date, "n / m done", tick, add and remove, not saved; the add box was made smaller) and **Activity** (anonymous Likes, Comments and Shares counts, and lines like "3 new likes on <post or project>" with a time). The projects card keeps its width.
+- **Scrolling boxes:** `.scroll-area` and `.scroll-area-x` give a thin, light scrollbar with no arrows. Blocking scroll chaining and a hill-shaped edge cue were tried; both were removed at the owner's request (chaining is on, the cue file was deleted).
+- `home.test.js` was updated for the new content and not run.
+- Docs updated: `ARCHITECTURE.md`, `DECISIONS.md` (scaling rule), `TASKS.md`, this file. `PHASES.md` was not touched.
 
 ## 2026-12-01
 

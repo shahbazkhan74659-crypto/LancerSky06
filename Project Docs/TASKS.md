@@ -2,7 +2,7 @@
 
 ## Active
 
-**State on 2026-12-01:** **authentication is done** (marked by the owner). The app shell and Home page are built with sample data (frontend only); all work is committed and pushed. The next feature has not been chosen.
+**State on 2026-12-02:** **authentication is done** (marked by the owner). The app shell and Home page are built with sample data (frontend only). The Home changes after the scaling commit (projects, tasks, activity, clients, scrollbar) are not committed yet. The next feature has not been chosen.
 
 - [ ] Owner: answer the three open questions in `PROJECT.md` (public posts, client logins, lead list or publishing first).
 - [x] Owner: choose the design for the signed-in pages (`LancerSky_Frontend`, 2026-12-01).
@@ -95,7 +95,12 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 
 ### Log
 
-- 2026-12-02: Home content now uses the same scale factor as the sign-in card (`loginScale`), so its parts are the same size; header and footer unchanged. Not yet checked by the owner.
+- 2026-12-02: Home's year-plan card removed; the running-projects card (unchanged, same width) has two quarter-width cards beside it: "Today's tasks" (tick, add, remove; not saved; smaller add box) and "Activity" (anonymous Likes, Comments and Shares counts and lines like "3 new likes on <name>"). Sample data, frontend only. Later: save the daily note per day (backend); real activity needs public blogs and projects (open question 1 in `PROJECT.md`).
+- 2026-12-02: Scrolling boxes use `.scroll-area` (thin, light scrollbar with no arrows; scroll chaining to the page is on). A hill-shaped edge cue and blocked chaining were tried and removed at the owner's request.
+- 2026-12-02: Home's "Get started checklist" card replaced by "My running projects" (client and own projects, name / type / status badge, four rows visible, the rest scroll inside the card); sample data, frontend only.
+- 2026-12-02: Home's bottom section is now "Current Clients": three cards with service, requirement, a red deadline, progress and a "View Full History" link; sample data, frontend only. Real clients and projects data still needs a backend.
+- 2026-12-02: Pipeline card made as tall as the follow-ups column, and all its column headings the same height.
+- 2026-12-02: Home content uses the same scale factor as the sign-in card (`loginScale`); the owner confirmed the sizes match; committed and pushed, with the rule that all future pages follow this scaling (`ARCHITECTURE.md`, `DECISIONS.md`).
 - 2026-12-01: the sign-in card fits desktop windows without scrolling; committed and pushed.
 - 2026-12-01: sign-in screens from `LancerSky_Frontend` connected at `/login`; "Remember me"; only `/login` public; committed and pushed.
 - 2026-12-01: authentication backend ported without the profile and connected to PostgreSQL `lancersky06`; 69 tests pass, 31 HTTP checks pass on SQLite and PostgreSQL; owner account created; committed and pushed.

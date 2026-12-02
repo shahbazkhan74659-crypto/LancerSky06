@@ -272,6 +272,48 @@
     resize: vertical;
   }
 
+  /* A box that scrolls on its own. At its ends the scroll carries on to the
+     page (normal chaining). Use on every such box for the thin scrollbar. */
+  .scroll-area {
+    overflow-y: auto;
+  }
+  .scroll-area-x {
+    overflow-x: auto;
+  }
+
+  /* Thin, light scrollbar with no arrow buttons, for the boxes above. */
+  .scroll-area::-webkit-scrollbar,
+  .scroll-area-x::-webkit-scrollbar {
+    width: 5px;
+    height: 5px;
+  }
+  .scroll-area::-webkit-scrollbar-button,
+  .scroll-area-x::-webkit-scrollbar-button {
+    display: none;
+  }
+  .scroll-area::-webkit-scrollbar-track,
+  .scroll-area-x::-webkit-scrollbar-track,
+  .scroll-area::-webkit-scrollbar-corner,
+  .scroll-area-x::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  .scroll-area::-webkit-scrollbar-thumb,
+  .scroll-area-x::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--subtle) 55%, transparent);
+  }
+  .scroll-area::-webkit-scrollbar-thumb:hover,
+  .scroll-area-x::-webkit-scrollbar-thumb:hover {
+    background: var(--subtle);
+  }
+  /* Browsers without the pieces above (Firefox) use the standard properties. */
+  @supports not selector(::-webkit-scrollbar) {
+    .scroll-area,
+    .scroll-area-x {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in srgb, var(--subtle) 55%, transparent) transparent;
+    }
+  }
+
   .press:active:not(:disabled) {
     transform: translate(3px, 3px);
     box-shadow: none;

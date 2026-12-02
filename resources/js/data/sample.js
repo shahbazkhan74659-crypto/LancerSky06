@@ -14,6 +14,79 @@ export const sampleProfile = {
 
 export const sampleUnreadNotifications = 6
 
+/** Every running project: client work (owner 'client') and the owner's own ('mine'). */
+export const sampleProjects = [
+  { id: 'p-1', name: 'Sainath Restaurant website', type: 'Client website', status: 'In progress', owner: 'client' },
+  { id: 'p-2', name: 'GreenEarth brand pack', type: 'Logo & branding', status: 'In progress', owner: 'client' },
+  { id: 'p-3', name: 'Vanguard product catalogue', type: 'Client web app', status: 'Planning', owner: 'client' },
+  { id: 'p-4', name: 'LancerSky', type: 'Personal web app', status: 'In progress', owner: 'mine' },
+  { id: 'p-5', name: 'Technology explainers', type: 'Personal blog', status: 'In review', owner: 'mine' },
+  { id: 'p-6', name: 'Portfolio website', type: 'Personal portfolio', status: 'On hold', owner: 'mine' },
+  { id: 'p-7', name: 'Homestay booking page', type: 'Client website', status: 'In review', owner: 'client' },
+  { id: 'p-8', name: 'Local business map', type: 'Personal tool', status: 'Planning', owner: 'mine' },
+]
+
+/** Today's task note (sample). */
+export const sampleTasks = [
+  { id: 't-1', text: 'Send the revised menu layout to Sainath Restaurant', done: true },
+  { id: 't-2', text: 'Call GreenEarth about the logo options', done: false },
+  { id: 't-3', text: 'Write the outline for the next blog post', done: false },
+  { id: 't-4', text: 'Fix the follow-up date on the Vanguard lead', done: true },
+  { id: 't-5', text: 'Review the portfolio page copy', done: false },
+]
+
+/** Anonymous reactions to published work (sample): counts and new likes only. */
+export const sampleActivity = {
+  counts: { likes: 18, comments: 4, shares: 6 },
+  likes: [
+    { id: 'a-1', title: 'Technology explainers', count: 3, ago: '12m ago' },
+    { id: 'a-2', title: 'Sainath Restaurant website', count: 1, ago: '2h ago' },
+    { id: 'a-3', title: 'Portfolio website', count: 2, ago: '5h ago' },
+    { id: 'a-4', title: 'Technology explainers', count: 5, ago: '1d ago' },
+    { id: 'a-5', title: 'GreenEarth brand pack', count: 1, ago: '1d ago' },
+    { id: 'a-6', title: 'LancerSky', count: 4, ago: '2d ago' },
+    { id: 'a-7', title: 'Homestay booking page', count: 2, ago: '3d ago' },
+    { id: 'a-8', title: 'Portfolio website', count: 1, ago: '4d ago' },
+  ],
+}
+
+/** The clients being worked with right now (three at a time). Progress is 0 to 100. */
+export const sampleClients = [
+  {
+    id: 'c-sainath',
+    name: 'Shree Sainath Restaurant',
+    category: 'Food & Hospitality',
+    city: 'Naroli',
+    area: 'Naroli Cross Road',
+    service: 'Website & menu',
+    requirement: 'A simple website with an online menu and a QR code for each table.',
+    progress: 70,
+    deadline: addDays(toISODate(), 9),
+  },
+  {
+    id: 'c-greenearth',
+    name: 'GreenEarth Agro Logistics',
+    category: 'Logistics',
+    city: 'Bhilad',
+    area: 'Bhilad Border Depot',
+    service: 'Brand & logo',
+    requirement: 'A new logo and brand pack, then a fleet tracking screen mock-up.',
+    progress: 40,
+    deadline: addDays(toISODate(), 21),
+  },
+  {
+    id: 'c-vanguard',
+    name: 'Vanguard Precision Tools',
+    category: 'Manufacturing',
+    city: 'Silvassa',
+    area: 'Silvassa Industrial Estate',
+    service: 'Product catalogue',
+    requirement: 'An online product catalogue that buyers can search and download.',
+    progress: 15,
+    deadline: addDays(toISODate(), 38),
+  },
+]
+
 /** Businesses that could be saved as leads. */
 export const sampleDirectory = [
   {

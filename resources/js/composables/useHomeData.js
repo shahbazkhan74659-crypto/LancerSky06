@@ -1,7 +1,7 @@
 // Everything the Home page shows about leads. It reads the sample data for now;
 // when the leads API exists, only this file has to change.
 import { CLOSED_STAGES, LEAD_STAGES } from '@/data/constants'
-import { sampleDirectory, sampleLeads, sampleProfile } from '@/data/sample'
+import { sampleActivity, sampleClients, sampleDirectory, sampleLeads, sampleProfile, sampleProjects, sampleTasks } from '@/data/sample'
 import { daysBetween, toISODate } from '@/utils/dates'
 
 export function useHomeData() {
@@ -18,10 +18,8 @@ export function useHomeData() {
 
   const isOverdue = (lead) => daysBetween(today, lead.followUp) < 0
 
-  /** Businesses in the directory that are not saved as a lead yet. */
-  const suggestions = sampleDirectory
-    .filter((entry) => !leads.some((lead) => lead.directoryId === entry.id))
-    .slice(0, 3)
+  /** The clients being worked with now: three at a time. */
+  const clients = sampleClients.slice(0, 3)
 
   return {
     today,
@@ -32,6 +30,9 @@ export function useHomeData() {
     followUps,
     overdue: followUps.filter(isOverdue),
     isOverdue,
-    suggestions,
+    clients,
+    projects: sampleProjects,
+    tasks: sampleTasks,
+    activity: sampleActivity,
   }
 }

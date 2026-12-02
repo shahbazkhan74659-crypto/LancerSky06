@@ -31,3 +31,11 @@ export const LEAD_STAGES = [
 export const CLOSED_STAGES = ['lost', 'not-interested']
 
 export const TERRITORY = 'Dadra and Nagar Haveli'
+
+/** Badge colour for each status a running project can have. */
+export const PROJECT_STATUSES = {
+  'In progress': 'primary',
+  'In review': 'violet',
+  'On hold': 'danger',
+  Planning: 'neutral',
+}
