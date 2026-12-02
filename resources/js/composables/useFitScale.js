@@ -10,11 +10,32 @@ export function fitScale(cardWidth, cardHeight, availableWidth, availableHeight)
   return Math.min(1, availableWidth / cardWidth, availableHeight / cardHeight)
 }
 
+// The sign-in card's natural size and the room around it on desktop (AuthLayout).
+export const CARD_WIDTH = 1120
+export const CARD_HEIGHT = 680
+export const CARD_SHADOW = 8
+const STAGE_SIDE_GUTTERS = 176 // inset-x-22 on both sides
+const STAGE_VERTICAL_GUTTERS = 24 // inset-y-3 on both sides
+
+/**
+ * The scale the sign-in card gets in a window of this size. Signed-in pages use
+ * the same number, so their parts are the same size as the sign-in card's.
+ */
+export function loginScale(windowWidth, windowHeight) {
+  if (windowWidth < 1024) return 1
+  return fitScale(
+    CARD_WIDTH + CARD_SHADOW * 2,
+    CARD_HEIGHT + CARD_SHADOW * 2,
+    windowWidth - STAGE_SIDE_GUTTERS,
+    windowHeight - STAGE_VERTICAL_GUTTERS,
+  )
+}
+
 /**
  * `stage` is the space the card may use, `card` the card itself. `shadow` is the
  * room its drop shadow needs on each side.
  */
-export function useFitScale(stage, card, shadow = 8) {
+export function useFitScale(stage, card, shadow = CARD_SHADOW) {
   const scale = ref(1)
   let observer
 

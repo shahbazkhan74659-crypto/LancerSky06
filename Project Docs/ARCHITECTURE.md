@@ -96,6 +96,7 @@ Ported from the Home page of `C:\LancerSky_Frontend` only.
 - **Data is sample data.** Everything made up (owner name "Shahbaz Khan", city, 12 leads, 9 businesses, badge count) is in `data/sample.js`; `composables/useHomeData.js` derives what Home shows and is the place to connect a real API. Nothing is sent to or read from the database. Some text is fixed in the components, including the year plan and its targets.
 - **Only Home and Log out work.** Pages that do not exist have no `to` in `components/shell/nav.js`, the footer or the page; `components/ui/PageLink.vue` then renders an inert button (`BaseButton` does the same). Add `to` when a page is built.
 - Tests: `tests/js/home.test.js`.
+- **Page scaling (rule for all signed-in pages, past and future):** `AppLayout.vue` wraps the routed page in a CSS `zoom` equal to the sign-in card's scale (`loginScale()` in `composables/useFitScale.js`, kept current by `composables/useLoginScale.js`). A page needs nothing extra: it is built at normal size inside `<main>` and shrinks with the sign-in card, so every page's parts are the same size as the sign-in card's. The header and footer are outside the zoom and not scaled. Never size a new page against the unscaled window or add its own scaling.
 
 ### Signed-in pages (older design)
 

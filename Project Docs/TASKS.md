@@ -95,6 +95,7 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 
 ### Log
 
+- 2026-12-02: Home content now uses the same scale factor as the sign-in card (`loginScale`), so its parts are the same size; header and footer unchanged. Not yet checked by the owner.
 - 2026-12-01: the sign-in card fits desktop windows without scrolling; committed and pushed.
 - 2026-12-01: sign-in screens from `LancerSky_Frontend` connected at `/login`; "Remember me"; only `/login` public; committed and pushed.
 - 2026-12-01: authentication backend ported without the profile and connected to PostgreSQL `lancersky06`; 69 tests pass, 31 HTTP checks pass on SQLite and PostgreSQL; owner account created; committed and pushed.

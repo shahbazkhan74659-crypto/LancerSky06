@@ -380,3 +380,11 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision (owner): take the shell (header, main, footer) from the Home page of `C:\LancerSky_Frontend` into `AppLayout.vue` and copy that whole Home page, adapted to this Laravel project (`resources/`, the real session and sign-out). Show sample data with the name "Shahbaz Khan" and the real signed-in email. Links to unbuilt pages look the same and do nothing.
 - Choices made in the approved plan: header and footer stay separate components; the source's leads and profile stores are not copied (they save demo records in the browser); all sample values sit in one file.
 - Consequences: This replaces the older shell and Home design, including the "App shell for signed-in pages" and full-width page rules (pages now use the 1440px `shell` container). The numbers on Home are not real and must be replaced as features are built. The navigation names Blog and Planner, which have no definition in `PROJECT.md`.
+
+## Decision: Signed-in pages use the same scale as the sign-in card
+
+- Status: Done 2026-12-02 (frontend only)
+- Date: 2026-12-02
+- Context: The sign-in card is scaled down to fit the window, so on small windows its parts looked smaller than Home's, which was not scaled.
+- Decision (owner): Home's content is scaled by the same factor as the sign-in card, and all future pages must follow this scaling. Header and footer are not scaled. Method (CSS `zoom` on a wrapper in `AppLayout.vue`, one shared `loginScale()`) was Claude's proposal in the approved plan.
+- Consequences: Every page placed in the shell is scaled automatically; new pages must not add their own scaling. The factor is 1 below 1024px and in large windows. Firefox older than 126 ignores `zoom`, so pages stay unscaled there.

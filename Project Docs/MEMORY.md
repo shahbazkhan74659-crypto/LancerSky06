@@ -2,6 +2,10 @@
 
 Running log of progress, learning and what comes next. Newest day first. Facts only; detail lives in the other docs files.
 
+## 2026-12-02
+
+- Home page content scaled with the same factor as the sign-in card (`loginScale` in `useFitScale.js`, `useLoginScale.js`, zoom wrapper in `AppLayout.vue`). Frontend only; not tested; owner to check in the browser. Both dev servers were started (8000 and 5174).
+
 ## 2026-12-01
 
 ### Where things stand (current)
