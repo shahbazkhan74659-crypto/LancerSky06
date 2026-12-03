@@ -2,6 +2,13 @@
 
 Running log of progress, learning and what comes next. Newest day first. Facts only; detail lives in the other docs files.
 
+## 2026-12-03
+
+- Bio limit raised to 100,000 characters. Fixed the owner-reported scroll bug (new pages open at the top; back, Cancel and Save restore the position).
+- Everything committed and pushed (`5397378`), including Edit profile saving with photo upload, which the 2026-12-02 entries below still mark "not committed". PHP tests not run since the bio change.
+- Open: the owner's profile row holds old sample facts they say they did not type (cause not found, data not changed); Portfolio link required or optional; browser check of the profile flow; next feature not chosen (Experiences is the natural one).
+- Docs brought up to date with this state; `PHASES.md` untouched.
+
 ## 2026-12-02
 
 ### Edit profile connected to the database (not committed)

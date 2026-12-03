@@ -2,13 +2,16 @@
 
 ## Active
 
-**State on 2026-12-02:** **authentication is done** (marked by the owner). The app shell, the Home page, the Browse page, the Profile page and the Edit profile page are built with sample data (frontend only; Browse's map is a placeholder). **The owner marked both Profile screens ready on 2026-12-02.** Committed and pushed up to `0f41d47`; the later Edit profile changes (see the Log) are not committed. The next feature has not been chosen.
+**State on 2026-12-03:** **authentication is done** (marked by the owner). **The profile is built end to end** (table, model, API, photo upload, Profile and Edit profile). The app shell and Home are built (Home's leads, projects, tasks and clients are sample data); Browse is frontend only with no data and a map placeholder. Everything is committed and pushed up to `5397378`. The next feature has not been chosen.
 
 - [ ] Owner: answer the three open questions in `PROJECT.md` (public posts, client logins, lead list or publishing first).
 - [x] Owner: choose the design for the signed-in pages (`LancerSky_Frontend`, 2026-12-01).
 - [ ] Owner: check the last header and scrollbar changes in the browser (not tested).
 - [ ] Owner: check Browse in the browser, especially its height at about 1366 x 768 and when the window is narrowed (not tested).
-- [ ] Owner: confirm the sample city "Naroli", and what Blog and Planner mean.
+- [ ] Owner: say what Blog and Planner mean.
+- [ ] Owner: check the profile flow in the browser (save, photo upload and removal, scroll position on Cancel and Save).
+- [ ] Owner: the saved profile row holds old sample facts (territory, stack, billing, response, work type) that the owner says they did not type; cause not found. Clear them on Edit profile, or approve clearing the columns.
+- [ ] Decide whether the Portfolio link is required (the form marks it so, the server does not).
 - [ ] Owner's say-so needed before removing the test accounts a@, b@, c@ and d@example.com from `lancersky06_test`, or dropping that database.
 
 ## Next
@@ -31,9 +34,10 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 - [ ] Browse: connect the Google map and build its backend. **Waiting for the owner's payment card** (Google chosen 2026-12-02; see `DECISIONS.md`).
 - [ ] Owner: get a payment card for a Google Maps billing account; meanwhile use the Google Maps app for all map work.
 - [ ] Replace the sample data on Home with real data (needs the leads and profile backend).
-- [ ] Profile backend: profile, experiences (at most 15, private certificates) and profile image.
+- [x] Profile backend: profile and profile photo (2026-12-02).
+- [ ] Experiences backend (at most 15, private certificates).
 - [ ] Experience page (list, create, edit, delete) and saving which 3 experiences Profile shows (chosen in section 04 of Edit profile; a flag or position on `experiences` is the proposed storage, limit enforced in Laravel).
-- [x] Profile page (`/profile`) and Edit profile page (`/profile/edit`), sample data, frontend only (2026-12-02; copied from `C:\LancerSky_Frontend`, then adjusted at the owner's request; **both marked ready by the owner**). Edit experience, See all, Data & backup and Privacy policy are inert until their pages exist; Share copies a summary; Save on Edit profile does nothing.
+- [x] Profile page (`/profile`) and Edit profile page (`/profile/edit`), connected to the database (2026-12-02). Experience, See all, Data & backup and Privacy policy are inert until their pages exist; Share copies a summary.
 
 **Left for later around authentication** (not blocking):
 
@@ -43,11 +47,11 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 
 **Profile, later:**
 
-- [ ] Replace or hide the made-up "Available for new projects" / "Full-time & Contract" badge and the Profile stats before real use.
-- [ ] Forms and actions behind "Edit profile", "Edit experience", the photo pencil and Share.
-- [ ] Save the primary skills (up to 3, shown below the name), the 3 chosen experiences and the Portfolio link with the profile; Profile must then read the saved values instead of the sample data.
+- [ ] Real Stats counts on Profile (they show 00 until leads and projects exist).
+- [ ] Actions behind "Edit experience" and "Add experience".
+- [ ] Save which 3 experiences Profile shows (section 04 of Edit profile), once experiences exist.
 - [ ] The separate Experience page that "See all" opens.
-- [ ] Profile image upload and replace controls.
+- [x] Profile image upload, replace and remove (2026-12-02).
 - [ ] Images or video as proof of work.
 - [ ] Delete certificate files and profile images when an account is deleted (needed once account deletion exists).
 - [ ] Hosting must provide PHP `gd` and `exif` and allow a 256M memory limit for image uploads.
