@@ -3,12 +3,13 @@
 namespace App\Http\Resources;
 
 use App\Models\Profile;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
  * What the Profile page may see. Not included on purpose: `id`, `user_id` and `photo_path`
- * (photos cannot be served until the upload exists).
+ * (the photo is reached through `photo_url`).
  *
  * @mixin Profile
  */
@@ -33,6 +34,20 @@ class ProfileResource extends JsonResource
             'response_time' => $this->response_time,
             'skills' => $this->skills ?? [],
             'primary_skills' => $this->primary_skills ?? [],
+            // The photo itself is private; this address is only readable by its owner. The
+            // `v` changes on every save, so a new photo is never served from a stale cache.
+            'photo_url' => $this->photo_path === null
+                ? null
+                : '/api/profile/photo?v='.($this->updated_at?->timestamp ?? 0),
         ];
+    }
+
+    /**
+     * Always answer 200. By default Laravel answers 201 when the wrapped model was created
+     * during the same request, which would make a first save look different from the rest.
+     */
+    public function withResponse(Request $request, JsonResponse $response): void
+    {
+        $response->setStatusCode(200);
     }
 }

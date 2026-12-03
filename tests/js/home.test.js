@@ -4,10 +4,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, RouterView } from 'vue-router'
 
 import { useHomeData } from '@/composables/useHomeData'
-import { sampleProfile } from '@/data/sample'
 import { http } from '@/lib/http'
 import { createAppRouter } from '@/router'
 import { useAuthStore } from '@/stores/auth'
+import { useProfileStore } from '@/stores/profile'
 
 let wrapper
 
@@ -15,6 +15,7 @@ async function openHome() {
   const pinia = createPinia()
   setActivePinia(pinia)
   useAuthStore().user = { id: 1, email: 'owner@example.com' }
+  useProfileStore().profile = { name: 'Test Owner', city: 'Silvassa', state: 'Dadra and Nagar Haveli' }
   const router = createAppRouter(createMemoryHistory())
   await router.push('/')
   wrapper = mount(RouterView, { global: { plugins: [pinia, router] }, attachTo: document.body })
@@ -39,7 +40,7 @@ describe('home page', () => {
     await openHome()
 
     expect(wrapper.find('header').exists()).toBe(true)
-    expect(wrapper.find('main h1').text()).toBe(`Welcome back, ${sampleProfile.name}`)
+    expect(wrapper.find('main h1').text()).toBe(`Welcome back, Test Owner`)
     expect(wrapper.find('footer').text()).toContain('We keep business contact information only')
     expect(wrapper.find('[aria-label="Primary"] [aria-current="page"]').text()).toBe('Home')
     expect(document.title).toBe('Home · LancerSky')

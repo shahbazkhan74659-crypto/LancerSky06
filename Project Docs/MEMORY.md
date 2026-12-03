@@ -4,6 +4,10 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-02
 
+### Edit profile connected to the database (not committed)
+
+- The owner asked to connect Edit profile to the `profiles` table end to end. Answers: full photo upload; section 04 kept but empty; header, menu and Home use the real profile; no new tests. Built `POST /api/profile` (multipart, `UpdateProfileRequest`), `GET /api/profile/photo`, `AvatarService`, `photo_url` in the resource, `stores/profile.js` `save()`, the connected `ProfileEditView.vue`, and the store-based avatar, menu and Home; `sampleProfile` and `sampleExperiences` removed. Checked with one-off scripts (not tests) on in-memory SQLite and a fake disk, plus the full PHP (83) and JS (22) suites. The dev database still has 0 profiles, so the owner's first Save creates the row. Open: browser check; Experience feature; Portfolio required or optional.
+
 ### Profile page connected to the database (not committed)
 
 - The owner asked to connect the Profile page to `users` and `profiles` end to end, remove sample and mock data from it, and **not touch Edit profile**. Answers: Stats tiles and Experience kept but honest (`00` / empty state); the row-making Artisan command `profile:set` was chosen and then dropped (the owner will add details from Edit profile later); header, menu and Home stay on the sample name; tests were asked for afterwards.

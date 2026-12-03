@@ -1,19 +1,25 @@
 <script setup>
-import { sampleProfile } from '@/data/sample'
+import { computed } from 'vue'
+
+import { useProfileStore } from '@/stores/profile'
 import { initials } from '@/utils/format'
 
-// The header and menu show the sample profile; the Profile page passes the real name and photo.
-defineProps({
+// By default the signed-in user's own profile; a page can pass its own name and photo.
+const props = defineProps({
   size: { type: Number, default: 36 },
-  name: { type: String, default: sampleProfile.name },
-  photo: { type: String, default: sampleProfile.photo },
+  name: { type: String, default: undefined },
+  photo: { type: String, default: undefined },
 })
+
+const store = useProfileStore()
+const shownName = computed(() => props.name ?? store.profile?.name ?? '')
+const shownPhoto = computed(() => props.photo ?? store.profile?.photo ?? '')
 </script>
 
 <template>
   <img
-    v-if="photo"
-    :src="photo"
+    v-if="shownPhoto"
+    :src="shownPhoto"
     alt=""
     class="shrink-0 border-2 border-line object-cover"
     :style="{ width: `${size}px`, height: `${size}px` }"
@@ -23,6 +29,6 @@ defineProps({
     class="flex shrink-0 items-center justify-center border-2 border-line bg-primary font-display font-bold text-on-primary"
     :style="{ width: `${size}px`, height: `${size}px`, fontSize: `${size * 0.38}px` }"
     aria-hidden="true"
-    >{{ initials(name) }}</span
+    >{{ initials(shownName) }}</span
   >
 </template>

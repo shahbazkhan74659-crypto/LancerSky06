@@ -51,6 +51,7 @@ class ProfileTest extends TestCase
                 'response_time' => 'Within 4 hours',
                 'skills' => ['Laravel', 'Vue', 'SEO', 'Tailwind CSS'],
                 'primary_skills' => ['Laravel', 'Vue', 'SEO'],
+                'photo_url' => null,
             ]);
     }
 
@@ -110,7 +111,7 @@ class ProfileTest extends TestCase
             'no name' => [['name' => ''] + $base, []],
             'unknown availability' => [['availability' => 'asleep'] + $base, []],
             'not a link' => [['portfolio_url' => 'example'] + $base, []],
-            'bio too long' => [['bio' => str_repeat('a', 1001)] + $base, []],
+            'bio too long' => [['bio' => str_repeat('a', Profile::MAX_BIO + 1)] + $base, []],
             '16 skills' => [['skills' => [...$fifteen, 'One more']] + $base, [...$fifteen, 'One more']],
             'repeated skill' => [['skills' => ['Vue', 'vue']] + $base, ['Vue', 'vue']],
             '4 primary skills' => [['skills' => ['a', 'b', 'c', 'd'], 'primary_skills' => ['a', 'b', 'c', 'd']] + $base, ['a', 'b', 'c', 'd']],

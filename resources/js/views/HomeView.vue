@@ -1,4 +1,6 @@
 <script setup>
+import { computed } from 'vue'
+
 import ActivityCard from '@/components/home/ActivityCard.vue'
 import DailyTasksCard from '@/components/home/DailyTasksCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -8,11 +10,14 @@ import EmptyState from '@/components/ui/EmptyState.vue'
 import PageLink from '@/components/ui/PageLink.vue'
 import { useHomeData } from '@/composables/useHomeData'
 import { LEAD_STAGES, PROJECT_STATUSES, TERRITORY } from '@/data/constants'
+import { useProfileStore } from '@/stores/profile'
 import { daysBetween, formatDate, formatDayMonth, relativeDay } from '@/utils/dates'
 import { pad2, plural } from '@/utils/format'
 
-// Sample data for now (see data/sample.js).
-const { today, profile, leads, directory, counts, followUps, overdue, isOverdue, clients, projects, tasks, activity } =
+// The leads, projects and tasks are sample data for now (see data/sample.js); the name and
+// town come from the signed-in user's real profile.
+const profile = computed(() => useProfileStore().profile)
+const { today, leads, directory, counts, followUps, overdue, isOverdue, clients, projects, tasks, activity } =
   useHomeData()
 
 const now = new Date()
@@ -67,7 +72,7 @@ const queue = followUps.slice(0, 3)
     >
       <p class="flex flex-wrap items-center gap-3">
         <span class="t-micro bg-plinth-accent px-2 py-0.5 text-[#231b00]">Register</span>
-        <span class="t-label">{{ profile.city }} // {{ profile.state }}</span>
+        <span class="t-label">{{ profile ? `${profile.city} // ${profile.state}` : '-' }}</span>
       </p>
       <p class="t-micro text-plinth-muted">
         {{ plural(followUps.length, 'follow-up') }} scheduled ·
@@ -100,7 +105,7 @@ const queue = followUps.slice(0, 3)
           <p class="t-micro flex items-center gap-2 text-link">
             <span class="size-2.5 bg-primary" aria-hidden="true" /> Personal workspace
           </p>
-          <h1 class="t-h1 mt-3">Welcome back, {{ profile.name }}</h1>
+          <h1 class="t-h1 mt-3">Welcome back{{ profile ? `, ${profile.name}` : '' }}</h1>
           <p class="mt-3 text-base text-muted">
             Here is what is happening with your leads in Dadra &amp; Nagar Haveli.
           </p>

@@ -27,11 +27,30 @@ const store = useProfileStore()
 const { status } = storeToRefs(store)
 const copy = useClipboard()
 
-const profile = computed(() =>
-  store.profile
-    ? { ...store.profile, email: auth.user?.email ?? '', joined: auth.user?.created_at ?? '' }
-    : null,
-)
+// With no profile row the whole page still shows, with "-" and "Nothing to show yet" where
+// the profile would be. The email and the joined date come from the account and stay real.
+const NO_PROFILE = {
+  name: '',
+  city: '',
+  state: '',
+  availability: '',
+  workType: '',
+  portfolio: '',
+  bio: '',
+  territory: '',
+  stack: '',
+  billing: '',
+  response: '',
+  skills: [],
+  primarySkills: [],
+  photo: '',
+}
+const hasProfile = computed(() => store.profile !== null)
+const profile = computed(() => ({
+  ...(store.profile ?? NO_PROFILE),
+  email: auth.user?.email ?? '',
+  joined: auth.user?.created_at ?? '',
+}))
 
 const availability = computed(
   () => AVAILABILITY.find((a) => a.id === profile.value?.availability) ?? AVAILABILITY[0],
@@ -52,14 +71,15 @@ const stats = [
 ]
 const facts = computed(() =>
   [
-    { label: 'Territory focus', value: profile.value?.territory },
-    { label: 'Primary stack', value: profile.value?.stack },
-    { label: 'Billing', value: profile.value?.billing },
-    { label: 'Response time', value: profile.value?.response, color: 'text-success' },
+    { label: 'Territory focus', value: profile.value.territory },
+    { label: 'Primary stack', value: profile.value.stack },
+    { label: 'Billing', value: profile.value.billing },
+    { label: 'Response time', value: profile.value.response, color: 'text-success' },
   ].filter((f) => f.value),
 )
 
 function share() {
+  if (!hasProfile.value) return
   const p = profile.value
   copy(
     [p.name, `${p.city}, ${p.state}`, p.skills.join(', '), p.portfolio, p.email]
@@ -76,31 +96,22 @@ onMounted(() => store.load())
   <div class="shell flex flex-col gap-6 py-6">
     <PageStrip>
       <BaseChip tone="primary" solid>Profile</BaseChip>
-      <span v-if="profile">Owner: {{ profile.city }}</span>
+      <span v-if="hasProfile">Owner: {{ profile.city }}</span>
+      <template #end
+        ><span v-if="status === 'ready' && !hasProfile" class="text-accent-ink"
+          >No profile yet</span
+        ></template
+      >
     </PageStrip>
 
+    <!-- No loading screen: the page shows at once and fills in when the profile arrives. -->
     <EmptyState
-      v-if="status === 'idle' || status === 'loading'"
-      icon="progress_activity"
-      title="Loading profile…"
-    />
-    <EmptyState
-      v-else-if="status === 'error'"
+      v-if="status === 'error'"
       icon="warning"
       title="Could not load your profile"
       message="Check your connection and try again."
     >
       <BaseButton variant="primary" icon="sync" @click="store.load()">Try again</BaseButton>
-    </EmptyState>
-    <EmptyState
-      v-else-if="!profile"
-      icon="account_box"
-      title="No profile yet"
-      message="Your profile has not been set up yet."
-    >
-      <BaseButton variant="primary" icon="edit_square" :to="{ name: 'profile-edit' }"
-        >Edit profile</BaseButton
-      >
     </EmptyState>
 
     <template v-else>
@@ -121,9 +132,10 @@ onMounted(() => store.load())
           </div>
           <div class="flex flex-col items-start gap-3 sm:items-end">
             <p class="flex flex-wrap gap-2">
-              <BaseChip :tone="availability.tone" dot>{{ availability.badge }}</BaseChip><BaseChip
-                v-if="profile.workType"
-                >{{ profile.workType }}</BaseChip
+              <BaseChip v-if="!hasProfile">-</BaseChip>
+              <template v-else
+                ><BaseChip :tone="availability.tone" dot>{{ availability.badge }}</BaseChip
+                ><BaseChip v-if="profile.workType">{{ profile.workType }}</BaseChip></template
               >
             </p>
             <div class="grid w-full min-w-64 grid-cols-[auto_1fr] gap-3">
@@ -131,6 +143,7 @@ onMounted(() => store.load())
                 icon="share"
                 aria-label="Share profile: copy summary"
                 title="Copy profile summary"
+                :disabled="!hasProfile"
                 @click="share"
               />
               <BaseButton variant="primary" icon="edit_square" :to="{ name: 'profile-edit' }"
@@ -144,12 +157,17 @@ onMounted(() => store.load())
         <div class="grid lg:grid-cols-12">
           <div class="min-w-0 border-line p-5 sm:p-6 lg:col-span-8 lg:border-r-2">
             <div class="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <h1 class="t-display">{{ profile.name }}</h1>
+              <h1 class="t-display">{{ hasProfile ? profile.name : '-' }}</h1>
               <p class="t-label flex items-center gap-1 text-muted normal-case">
-                <BaseIcon name="location_on" :size="17" /> {{ profile.city }}, {{ profile.state }}
+                <BaseIcon name="location_on" :size="17" />
+                {{ hasProfile ? `${profile.city}, ${profile.state}` : '-' }}
               </p>
             </div>
-            <p v-if="profile.primarySkills.length" class="t-h3 mt-3 flex flex-wrap gap-x-3 text-link">
+            <p v-if="!hasProfile" class="t-h3 mt-3 text-muted">-</p>
+            <p
+              v-else-if="profile.primarySkills.length"
+              class="t-h3 mt-3 flex flex-wrap gap-x-3 text-link"
+            >
               <template v-for="(skill, index) in profile.primarySkills" :key="skill"
                 ><span v-if="index" class="text-accent-ink" aria-hidden="true">•</span
                 ><span>{{ skill }}</span></template
@@ -177,9 +195,10 @@ onMounted(() => store.load())
                 {{ formatDate(profile.joined, { month: 'long', year: 'numeric' }) }}
               </li>
             </ul>
-            <template v-if="profile.skills.length">
+            <template v-if="profile.skills.length || !hasProfile">
               <p class="t-micro mt-5 text-muted">Skills:</p>
-              <ul class="mt-2 flex flex-wrap gap-2">
+              <p v-if="!hasProfile" class="mt-2 text-muted">-</p>
+              <ul v-else class="mt-2 flex flex-wrap gap-2">
                 <li v-for="skill in profile.skills" :key="skill">
                   <BaseChip>{{ skill }}</BaseChip>
                 </li>
@@ -218,7 +237,8 @@ onMounted(() => store.load())
         <SectionHead icon="person" title="Bio"
           ><span class="t-micro text-muted">About</span></SectionHead
         >
-        <div class="p-5">
+        <p v-if="!hasProfile" class="px-5 py-12 text-center text-muted">Nothing to show yet.</p>
+        <div v-else class="p-5">
           <p class="border-l-4 border-primary bg-well p-4 text-base whitespace-pre-line">
             {{ profile.bio || 'No bio yet.' }}
           </p>

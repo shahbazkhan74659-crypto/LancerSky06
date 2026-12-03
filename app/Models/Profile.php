@@ -37,6 +37,9 @@ class Profile extends Model
 
     public const AVAILABILITIES = ['available', 'busy', 'unavailable'];
 
+    /** Characters, not words; the column is `text`, so the database itself has no limit. */
+    public const MAX_BIO = 100000;
+
     public const MAX_SKILLS = 15;
 
     public const MAX_PRIMARY_SKILLS = 3;
@@ -57,7 +60,7 @@ class Profile extends Model
             'availability' => ['sometimes', Rule::in(self::AVAILABILITIES)],
             'work_type' => ['nullable', 'string', 'max:40'],
             'portfolio_url' => ['nullable', 'url:http,https', 'max:2048'],
-            'bio' => ['nullable', 'string', 'max:1000'],
+            'bio' => ['nullable', 'string', 'max:'.self::MAX_BIO],
             'territory_focus' => ['nullable', 'string', 'max:40'],
             'primary_stack' => ['nullable', 'string', 'max:40'],
             'billing' => ['nullable', 'string', 'max:40'],

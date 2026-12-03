@@ -8,7 +8,7 @@ export const LIMITS = {
   primarySkills: 3,
   experiencesMax: 15,
   experiencesOnProfile: 3,
-  bio: 1000,
+  bio: 100000,
   description: 1000,
   fileBytes: 2 * 1024 * 1024,
   experienceTitle: 100,

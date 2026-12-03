@@ -12,13 +12,14 @@ import { ref } from 'vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
 import PageLink from '@/components/ui/PageLink.vue'
 import { useToast } from '@/composables/useToast'
-import { sampleProfile as profile } from '@/data/sample'
 import { errorText, useAuthStore } from '@/stores/auth'
+import { useProfileStore } from '@/stores/profile'
 
 import { ACCOUNT_ITEMS } from './nav'
 import UserAvatar from './UserAvatar.vue'
 
 const auth = useAuthStore()
+const store = useProfileStore()
 const toast = useToast()
 const leaving = ref(false)
 
@@ -43,8 +44,8 @@ const item =
     >
       <UserAvatar />
       <span class="hidden max-w-44 flex-col text-left min-[1360px]:flex">
-        <span class="t-label truncate">{{ profile.name }}</span>
-        <span class="t-micro truncate text-link">{{ profile.city }} · DNH</span>
+        <span class="t-label truncate">{{ store.profile?.name || '-' }}</span>
+        <span class="t-micro truncate text-link">{{ store.profile?.city || '-' }} · DNH</span>
       </span>
       <BaseIcon name="keyboard_arrow_down" :size="18" class="hidden sm:inline-flex" />
     </DropdownMenuTrigger>
@@ -55,7 +56,7 @@ const item =
         class="z-[1050] w-64 border-2 border-line bg-surface shadow-modal"
       >
         <div class="border-b-2 border-line bg-raised px-3 py-2.5">
-          <p class="t-label">{{ profile.name }}</p>
+          <p class="t-label">{{ store.profile?.name || '-' }}</p>
           <p class="truncate text-xs text-muted">{{ auth.user?.email }}</p>
         </div>
         <DropdownMenuItem v-for="entry in ACCOUNT_ITEMS" :key="entry.label" as-child>

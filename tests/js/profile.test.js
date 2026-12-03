@@ -79,8 +79,21 @@ describe('profile page', () => {
   it('says so when no profile has been made yet', async () => {
     await openProfile('')
 
+    // The whole page still shows, with placeholders where the profile would be.
     expect(wrapper.text()).toContain('No profile yet')
-    expect(wrapper.find('main h1').exists()).toBe(false)
+    expect(wrapper.find('main h1').text()).toBe('-')
+    expect(wrapper.text()).toContain('owner@example.com')
+    expect(wrapper.findAll('dl dd.text-4xl').map((item) => item.text())).toEqual([
+      '00',
+      '00',
+      '00',
+      '00',
+    ])
+    expect(wrapper.find('[aria-label="Bio"]').text()).toContain('Nothing to show yet.')
+    expect(wrapper.find('[aria-label="Experience"]').text()).toContain('No experience added yet')
+    expect(wrapper.text()).not.toMatch(/sample/i)
+    const share = wrapper.find('[aria-label="Share profile: copy summary"]')
+    expect(share.attributes('disabled')).toBeDefined()
   })
 
   it('offers to try again when the server cannot be reached', async () => {

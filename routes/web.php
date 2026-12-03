@@ -28,6 +28,9 @@ Route::prefix('api')->group(function () {
         Route::post('auth/logout', [SessionController::class, 'destroy']);
         Route::get('me', MeController::class);
         Route::get('profile', [ProfileController::class, 'show']);
+        // Save is a POST because the form is multipart (the photo file travels with it).
+        Route::post('profile', [ProfileController::class, 'update']);
+        Route::get('profile/photo', [ProfileController::class, 'photo']);
 
         // Keep this last in the group. An unknown API address answers 401 to
         // guests, like every other locked address, and 404 once signed in.

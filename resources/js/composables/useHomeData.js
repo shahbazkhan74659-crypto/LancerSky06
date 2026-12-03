@@ -1,7 +1,7 @@
 // Everything the Home page shows about leads. It reads the sample data for now;
 // when the leads API exists, only this file has to change.
 import { CLOSED_STAGES, LEAD_STAGES } from '@/data/constants'
-import { sampleActivity, sampleClients, sampleDirectory, sampleLeads, sampleProfile, sampleProjects, sampleTasks } from '@/data/sample'
+import { sampleActivity, sampleClients, sampleDirectory, sampleLeads, sampleProjects, sampleTasks } from '@/data/sample'
 import { daysBetween, toISODate } from '@/utils/dates'
 
 export function useHomeData() {
@@ -23,7 +23,6 @@ export function useHomeData() {
 
   return {
     today,
-    profile: sampleProfile,
     leads,
     directory: sampleDirectory,
     counts,

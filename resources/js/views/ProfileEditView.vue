@@ -1,15 +1,16 @@
 <script setup>
-// Edit profile. SAMPLE DATA and nothing is saved: the form starts from `sampleProfile` and
-// "Save profile" does nothing until the profile backend exists (owner's choice). Typing
-// and the photo preview work in the browser only.
+// Edit profile. The form starts from the signed-in user's profile row (blank when there is
+// none yet) and "Save profile" creates or updates it on the server, photo included. The photo
+// is previewed in the browser and uploaded with Save. Section 04 (experiences shown on
+// Profile) has nothing to choose from until the Experience feature exists, so it is empty.
 import {
   CheckboxIndicator,
   CheckboxRoot,
   RadioGroupItem,
   RadioGroupRoot,
 } from 'reka-ui'
-import { computed, onMounted, reactive, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseChip from '@/components/ui/BaseChip.vue'
@@ -22,44 +23,71 @@ import SectionHead from '@/components/ui/SectionHead.vue'
 import TagInput from '@/components/ui/TagInput.vue'
 import { useToast } from '@/composables/useToast'
 import { AVAILABILITY, CITIES, LIMITS } from '@/data/constants'
-import { sampleExperiences, sampleProfile } from '@/data/sample'
+import { errorText } from '@/stores/auth'
+import { useProfileStore } from '@/stores/profile'
 import { IMAGE_TYPES, imageToDataUrl } from '@/utils/files'
 import { initials } from '@/utils/format'
 import { profileCompleteness } from '@/utils/profile'
 
 const route = useRoute()
+const router = useRouter()
 const toast = useToast()
+const store = useProfileStore()
 
-const FIELDS = [
-  'name',
-  'city',
-  'state',
-  'availability',
-  'workType',
-  'skills',
-  'primarySkills',
-  'portfolio',
-  'bio',
-  'photo',
-  'territory',
-  'stack',
-  'billing',
-  'response',
-]
-// Experiences are created, edited and deleted on their own page (not built yet). Here the
-// owner only picks which ones Profile shows; the choice starts as what Profile shows now.
+// What an empty form holds. Availability starts as "available", as the table's default does.
+const BLANK = {
+  name: '',
+  city: '',
+  state: '',
+  availability: 'available',
+  workType: '',
+  portfolio: '',
+  bio: '',
+  territory: '',
+  stack: '',
+  billing: '',
+  response: '',
+  skills: [],
+  primarySkills: [],
+  photo: '',
+  shownExperiences: [],
+}
+const initial = () => JSON.parse(JSON.stringify({ ...BLANK, ...(store.profile ?? {}) }))
+
+// Experiences are created, edited and deleted on their own page (not built yet), so there is
+// nothing to choose from here yet.
 const MAX_SHOWN = LIMITS.experiencesOnProfile
-const experiences = sampleExperiences
-const initial = () =>
-  JSON.parse(
-    JSON.stringify({
-      ...Object.fromEntries(FIELDS.map((key) => [key, sampleProfile[key] ?? ''])),
-      shownExperiences: experiences.slice(0, MAX_SHOWN).map((item) => item.id),
-    }),
-  )
-const start = JSON.stringify(initial())
+const experiences = []
+
+const start = ref(JSON.stringify(initial()))
 const form = reactive(initial())
-const dirty = computed(() => JSON.stringify(form) !== start)
+const dirty = computed(() => JSON.stringify(form) !== start.value)
+// The photo file picked in this visit (the preview in `form.photo` is only a small copy).
+const photoFile = ref(null)
+const saving = ref(false)
+// What the server refused, by field name, shown under the matching field.
+const errors = reactive({})
+
+// True while the form is being refilled from the server, so the skills watcher below does
+// not mistake the loaded skills for ones the owner just added.
+let refilling = false
+
+async function refill() {
+  refilling = true
+  Object.assign(form, initial())
+  start.value = JSON.stringify(initial())
+  photoFile.value = null
+  await nextTick()
+  refilling = false
+}
+
+// The answer from the server replaces the form only while the owner has not edited it.
+watch(
+  () => store.profile,
+  () => {
+    if (!dirty.value && !saving.value) refill()
+  },
+)
 
 const DOT = { success: 'bg-success', accent: 'bg-accent', danger: 'bg-danger' }
 const TILES = [
@@ -85,6 +113,7 @@ function togglePrimary(skill) {
 watch(
   () => form.skills,
   (now, before) => {
+    if (refilling) return
     const picked = form.primarySkills.filter((skill) => now.includes(skill))
     if (now.length <= PRIMARY_MAX) {
       for (const skill of now.filter((value) => !before.includes(value))) {
@@ -103,19 +132,48 @@ function toggleExperience(id, checked) {
   else if (!limitReached.value && !isShown(id)) form.shownExperiences = [...form.shownExperiences, id]
 }
 
-// The photo is only a preview in this browser; it is not uploaded or stored.
+// A picked photo is previewed here and uploaded when the owner presses Save.
 async function setPhoto(file) {
   try {
     form.photo = await imageToDataUrl(file, 512, 512)
+    photoFile.value = file
   } catch {
     toast.error('That image could not be read')
   }
 }
+function removePhoto() {
+  form.photo = ''
+  photoFile.value = null
+}
 
-// Saving is not built yet, so submitting does nothing.
-function save() {}
+// Cancel and Save go back to Profile. When the owner came from there, it is a real "back", so
+// Profile reopens at the place it was left.
+function leave() {
+  if (router.options.history.state.back === '/profile') router.back()
+  else router.push({ name: 'profile' })
+}
+
+async function save() {
+  if (saving.value) return
+  saving.value = true
+  for (const key of Object.keys(errors)) delete errors[key]
+  const hadPhoto = JSON.parse(start.value).photo !== ''
+  const result = await store.save(form, {
+    photoFile: photoFile.value,
+    removePhoto: hadPhoto && !form.photo,
+  })
+  saving.value = false
+  if (result.ok) {
+    toast.success('Profile saved')
+    leave()
+    return
+  }
+  Object.assign(errors, result.fieldErrors)
+  toast.error(errorText(result.error))
+}
 
 onMounted(() => {
+  store.load()
   if (route.hash === '#photo') document.getElementById('photo')?.scrollIntoView()
 })
 </script>
@@ -125,7 +183,7 @@ onMounted(() => {
     <div class="shell flex flex-col gap-6 py-6">
       <PageStrip>
         <span class="size-2.5 bg-accent" aria-hidden="true" /><span>Profile register // DNH</span
-        ><span>Operator: {{ sampleProfile.name }}</span>
+        ><span>Operator: {{ store.profile?.name || '-' }}</span>
         <template #end
           ><span :class="dirty ? 'text-accent-ink' : 'text-success'">{{
             dirty ? 'Draft pending' : 'Up to date'
@@ -148,7 +206,7 @@ onMounted(() => {
         <section class="card" aria-label="Identity and photo">
           <SectionHead index="01" title="Identity, location & photo" />
           <div class="grid lg:grid-cols-[18rem_minmax(0,1fr)]">
-            <!-- The photo: only a preview in this browser, nothing is uploaded. -->
+            <!-- The photo: previewed here, uploaded when Save profile is pressed. -->
             <div
               id="photo"
               class="flex flex-col gap-4 border-line p-5 max-lg:border-b-2 lg:border-r-2"
@@ -176,11 +234,14 @@ onMounted(() => {
                 :types="IMAGE_TYPES"
                 @select="setPhoto"
               />
-              <BaseButton v-if="form.photo" variant="ghost" icon="delete" @click="form.photo = ''"
+              <p v-if="errors.photo" class="t-micro text-danger" role="alert">
+                {{ errors.photo }}
+              </p>
+              <BaseButton v-if="form.photo" variant="ghost" icon="delete" @click="removePhoto"
                 >Remove photo</BaseButton
               >
               <p class="flex gap-2 border-2 border-line bg-raised p-3 text-[13px] text-muted">
-                <BaseIcon name="lock" :size="16" /> Photo changes are not saved yet.
+                <BaseIcon name="lock" :size="16" /> Saved when you press Save profile.
               </p>
             </div>
 
@@ -192,17 +253,29 @@ onMounted(() => {
                 icon="badge"
                 maxlength="60"
                 autocomplete="name"
+                :error="errors.name"
                 required
               />
-              <BaseField v-model="form.city" label="Town" as="select" :options="CITIES" required />
+              <BaseField
+                v-model="form.city"
+                label="Town"
+                as="select"
+                :options="CITIES"
+                :error="errors.city"
+                required
+              />
               <BaseField
                 v-model="form.state"
                 label="State / territory"
+                :error="errors.state"
                 maxlength="60"
                 required
               />
               <fieldset class="sm:col-span-2">
                 <legend class="t-label mb-2">Availability</legend>
+                <p v-if="errors.availability" class="t-micro mb-2 text-danger" role="alert">
+                  {{ errors.availability }}
+                </p>
                 <RadioGroupRoot
                   v-model="form.availability"
                   class="grid gap-3 md:grid-cols-3"
@@ -233,6 +306,7 @@ onMounted(() => {
                 type="url"
                 icon="link"
                 required
+                :error="errors.portfolio"
                 hint="Your portfolio, GitHub profile or credentials page."
               />
               <BaseField
@@ -241,6 +315,7 @@ onMounted(() => {
                 label="Work type"
                 maxlength="40"
                 placeholder="Project & contract"
+                :error="errors.workType"
               />
             </div>
           </div>
@@ -256,13 +331,34 @@ onMounted(() => {
               rows="5"
               counter
               :maxlength="LIMITS.bio"
+              :error="errors.bio"
               hint="Plain text only."
             />
             <div class="grid gap-4 sm:grid-cols-2">
-              <BaseField v-model="form.territory" label="Territory focus" maxlength="40" />
-              <BaseField v-model="form.stack" label="Primary stack" maxlength="40" />
-              <BaseField v-model="form.billing" label="Billing" maxlength="40" />
-              <BaseField v-model="form.response" label="Response time" maxlength="40" />
+              <BaseField
+                v-model="form.territory"
+                label="Territory focus"
+                maxlength="40"
+                :error="errors.territory"
+              />
+              <BaseField
+                v-model="form.stack"
+                label="Primary stack"
+                maxlength="40"
+                :error="errors.stack"
+              />
+              <BaseField
+                v-model="form.billing"
+                label="Billing"
+                maxlength="40"
+                :error="errors.billing"
+              />
+              <BaseField
+                v-model="form.response"
+                label="Response time"
+                maxlength="40"
+                :error="errors.response"
+              />
             </div>
           </div>
         </section>
@@ -280,6 +376,7 @@ onMounted(() => {
               noun="skills"
               :max="LIMITS.skillsMax"
               placeholder="e.g. Tailwind CSS, GST invoicing"
+              :error="errors.skills"
             />
             <!-- Primary skills: up to 3 of the skills above, shown below the name on Profile. -->
             <div class="flex flex-col gap-2 border-t-2 border-line pt-5">
@@ -322,6 +419,9 @@ onMounted(() => {
               </ul>
               <p v-else class="text-[13px] text-subtle">
                 Add skills above, then choose which ones are primary.
+              </p>
+              <p v-if="errors.primarySkills" class="t-micro text-danger" role="alert">
+                {{ errors.primarySkills }}
               </p>
             </div>
           </div>
@@ -405,8 +505,8 @@ onMounted(() => {
         </p>
         <span v-else aria-hidden="true" />
         <div class="flex gap-3">
-          <BaseButton :to="{ name: 'profile' }">Cancel</BaseButton>
-          <BaseButton type="submit" variant="primary" size="lg" icon="save"
+          <BaseButton @click="leave">Cancel</BaseButton>
+          <BaseButton type="submit" variant="primary" size="lg" icon="save" :loading="saving"
             >Save profile</BaseButton
           >
         </div>

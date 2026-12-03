@@ -34,7 +34,17 @@ export const routes = [
 ]
 
 export function createAppRouter(history = createWebHistory()) {
-  const router = createRouter({ history, routes })
+  const router = createRouter({
+    history,
+    routes,
+    // A new page opens at the top; going back (the browser button, or Cancel and Save on
+    // Edit profile) returns a page to where it was left.
+    scrollBehavior(to, from, savedPosition) {
+      if (savedPosition) return savedPosition
+      if (to.hash) return false // the page scrolls to its own anchor
+      return { top: 0, left: 0 }
+    },
+  })
 
   // Locked by default: every route except 'login' needs a signed-in user.
   router.beforeEach((to) => {
