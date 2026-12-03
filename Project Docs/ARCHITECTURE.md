@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status (2026-12-01): authentication is done; the app shell and Home page are built (frontend only, sample data).** The app is being rebuilt from scratch. **Built:** the Laravel + Vite + Vue 3 + Tailwind base, **authentication end to end** (backend, the five sign-in screens at `/login`, and the lock on every other page), and the shell with the Home page at `/`. **Everything else below is the intended design (planned), not built**, unless it says it exists. Present-tense wording describes how it should work. Reasons are in `DECISIONS.md`. The sign-in design comes from `C:\LancerSky_Frontend`; references named `SDesign/` (older design) are in `C:\FreelanceApp\SDesign`.
+> **Status (2026-12-03): authentication and the profile are built end to end. The app shell and Home (sample data), Browse (no data, map placeholder) and the three Experience screens (sample data, nothing saves) are frontend only.** The app is being rebuilt from scratch. **Everything else below is the intended design (planned), not built**, unless it says it exists. Present-tense wording describes how it should work. Reasons are in `DECISIONS.md`. The sign-in design comes from `C:\LancerSky_Frontend`; references named `SDesign/` (older design) are in `C:\FreelanceApp\SDesign`.
 
 ## Stack
 
@@ -34,7 +34,7 @@ C:\LancerSky
 │   ├── css/               → app.css, tokens.css
 │   ├── views/             → app.blade.php (Vue shell), mail/otp.blade.php
 │   └── js/                → app.js, App.vue, router/, stores/, lib/, composables/, utils/, data/,
-│                            layouts/ (AppLayout, AuthLayout), components/ (auth, browse, home, leads, shell, ui), views/ (Home, Browse, Profile, ProfileEdit, auth/)
+│                            layouts/ (AppLayout, AuthLayout), components/ (auth, browse, home, leads, shell, ui), views/ (Home, Browse, Profile, ProfileEdit, Experience, ExperienceForm, auth/)
 ├── public/                → favicon.svg and other public files (built assets are git-ignored)
 └── tests/                 → Feature/ (PHPUnit), js/ (Vitest)
 ```
@@ -230,8 +230,7 @@ Admins are created manually. How an admin is told apart from a freelancer is dec
 2. Profile and Edit profile request it again on opening, showing what is already stored meanwhile.
 3. Save profile sends one multipart `POST /api/profile`; the answer replaces the stored profile.
 4. The photo is loaded from `GET /api/profile/photo` with the session cookie.
-5. **(planned)** Experiences and their certificates.
-3. The browser loads the image and certificates from owner-only routes using the session cookie.
+5. **(planned)** Experiences and their certificates, loaded from owner-only routes. Today the Experience screens read `data/sample.js` and make no server call.
 
 **Lead and slot flow (planned):**
 

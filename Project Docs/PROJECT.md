@@ -73,7 +73,7 @@ Not in v1.0:
 ## Core Features (v1.0)
 
 - **Account:** sign-in by email and password; a 6-digit emailed code resets a forgotten password; "Remember me" keeps a sign-in for 30 days (added 2026-12-01). There is no sign-up during the private year (changed 2026-11-27; whether the commercial launch reopens it is not decided). Profile: name, skills, city/state, portfolio link, short bio, and an optional profile image (jpg, jpeg or png, at most 2 MB; visible only to its owner for now; it can be replaced but not removed). (The Beginner/Intermediate/Expert level was removed on 2026-11-26 in favour of experiences.)
-- **Experiences:** a freelancer can add up to **15**, each with a name and description (required), one proof-of-work link and one certificate image (both optional; jpg, jpeg or png, at most 2 MB). In v1.0 a certificate is visible only to its owner, and proof of work is only a link. The profile page shows the latest 3, with a "See all" button (static for now); a separate Experience page and images or video as proof of work come later.
+- **Experiences:** a freelancer can add up to **15**, each with a name and description (required), one proof-of-work link and one certificate image (both optional; jpg, jpeg or png, at most 2 MB). In v1.0 a certificate is visible only to its owner, and proof of work is only a link. The profile page shows the latest 3, with a "See all" button (static for now); a separate Experience page (screens built 2026-12-03, frontend only; see Current Status) and images or video as proof of work come later.
 - **Lead discovery:** browse, search and filter leads by category, city/state, type of need (for example "no website", "needs logo", "needs SEO") and date added.
 - **Lead sources:** both curated by the admin and submitted by freelancers (submitted leads wait for admin approval; duplicates are detected).
 - **My Leads (mini CRM):** save leads; status `New`, `Contacted`, `Replied`, `In Talks`, `Won`, `Lost`, `Not Interested`; private notes; dashboard filtered by status.
@@ -105,10 +105,12 @@ The navigation built on 2026-12-01 also has Blog and Planner (from the new desig
 
 ## Current Status
 
-As of 2026-12-01. The app is being **restarted from scratch** in `C:\LancerSky`; the idea, goals and scope are unchanged.
+As of 2026-12-03. The app is being **restarted from scratch** in `C:\LancerSky`; the idea, goals and scope are unchanged.
 
 - **Authentication: done (2026-12-01).** Sign-in with "Remember me", password reset by emailed code, sign-out, no sign-up, and every other page locked. The five screens at `/login` are connected to the backend, have light and dark themes, and fit desktop windows without scrolling. A phone layout for them is deferred.
-- **App shell, Home, Browse and the Profile pages: built (2026-12-01 to 2026-12-03).** Only Home, Browse, Profile, Edit profile (`/profile/edit`) and Log out work. **The profile is real and complete end to end:** Edit profile saves it with a photo to the `profiles` table, and Profile, the header, the account menu and Home show it. Home's other content is still sample data; Browse has no data and a map placeholder. An Experience list page (`/experience`, sample data) an Add experience form (`/experience/new`) and one sample Edit page exist (nothing saves); experiences cannot be added or stored yet, so Profile and Edit profile show an empty Experience section and the Stats tiles show 00.
+- **App shell, Home, Browse and the Profile pages: built (2026-12-01 to 2026-12-03).** **The profile is real and complete end to end:** Edit profile saves it with a photo to the `profiles` table, and Profile, the header, the account menu and Home show it. Home's other content is still sample data; Browse has no data and a map placeholder.
+- **Experience screens: frontend only (2026-12-03).** The list (`/experience`, each card with a three-dot menu for Edit and Delete), the add form (`/experience/new`, with a live preview) and one sample edit page (`/experience/e-commerce-ledger-payment-gateway/edit`) show sample data. Nothing can be saved, edited or deleted, so Profile and Edit profile show an empty Experience section and the Stats tiles show 00.
+- **Working today:** Home, Browse, Profile, Edit profile, the Experience screens (view only) and Log out.
 - **Also exists:** the Laravel 13, Vite, Vue 3 and Tailwind CSS 4 base. It runs locally on PostgreSQL and sends real email through Gmail SMTP. It is not hosted.
 - **Not started:** every other product feature in this file.
 

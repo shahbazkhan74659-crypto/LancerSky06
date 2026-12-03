@@ -2,7 +2,7 @@
 
 ## Active
 
-**State on 2026-12-03:** **authentication is done** (marked by the owner). **The profile is built end to end** (table, model, API, photo upload, Profile and Edit profile). The app shell and Home are built (Home's leads, projects, tasks and clients are sample data); Browse is frontend only with no data and a map placeholder. Everything is committed and pushed up to `5397378`. The next feature has not been chosen.
+**State on 2026-12-03:** **authentication is done** (marked by the owner). **The profile is built end to end** (table, model, API, photo upload, Profile and Edit profile). The app shell and Home are built (Home's leads, projects, tasks and clients are sample data); Browse is frontend only with no data and a map placeholder. **The Experience screens (list, add, sample edit) are built, frontend only.** Everything up to them is committed and pushed (`9f861f3`). The experiences backend is the natural next step; the owner has not chosen it yet.
 
 - [ ] Owner: answer the three open questions in `PROJECT.md` (public posts, client logins, lead list or publishing first).
 - [x] Owner: choose the design for the signed-in pages (`LancerSky_Frontend`, 2026-12-01).
@@ -43,8 +43,9 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 - [ ] Replace the sample data on Home with real data (needs the leads and profile backend).
 - [x] Profile backend: profile and profile photo (2026-12-02).
 - [ ] Experiences backend (at most 15, private certificates).
-- [ ] Experience page (list, create, edit, delete) and saving which 3 experiences Profile shows (chosen in section 04 of Edit profile; a flag or position on `experiences` is the proposed storage, limit enforced in Laravel).
-- [x] Profile page (`/profile`) and Edit profile page (`/profile/edit`), connected to the database (2026-12-02). Experience, See all, Data & backup and Privacy policy are inert until their pages exist; Share copies a summary.
+- [x] Experience screens: list, add and sample edit (2026-12-03, frontend only).
+- [ ] Make the Experience screens work (create, edit, delete) and save which 3 experiences Profile shows (chosen in section 04 of Edit profile; a flag or position on `experiences` is the proposed storage, limit enforced in Laravel).
+- [x] Profile page (`/profile`) and Edit profile page (`/profile/edit`), connected to the database (2026-12-02). Data & backup and Privacy policy are inert until their pages exist; Share copies a summary.
 
 **Left for later around authentication** (not blocking):
 
@@ -55,9 +56,9 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 **Profile, later:**
 
 - [ ] Real Stats counts on Profile (they show 00 until leads and projects exist).
-- [ ] Actions behind "Edit experience" and "Add experience".
+- [x] Actions behind "Edit experience" and "Add experience" (they open the Experience screens, 2026-12-03).
 - [ ] Save which 3 experiences Profile shows (section 04 of Edit profile), once experiences exist.
-- [ ] The separate Experience page that "See all" opens.
+- [ ] "See all" on Profile's Experience card, once Profile shows real experiences (the Experience page exists).
 - [x] Profile image upload, replace and remove (2026-12-02).
 - [ ] Images or video as proof of work.
 - [ ] Delete certificate files and profile images when an account is deleted (needed once account deletion exists).
