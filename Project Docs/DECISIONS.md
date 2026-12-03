@@ -449,3 +449,21 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision (owner): copy the screens visually, frontend only: the list with sample data; the add page; the edit page at one fixed sample address shaped `/experience/{name}/edit`, to become dynamic with the backend. Edit and Delete on each card sit in a three-dot menu.
 - Reasoning: The owner gave none beyond making this a frontend pass. Claude kept one view for add and edit, as the source does, so the form exists once, and allowed only JPG or PNG certificates (the source also offered PDF).
 - Consequences: Nothing saves, validates, uploads or deletes. Still open before the backend: (1) the screens have title, organisation, period, type and location, while the planned `experiences` table has only name and description besides the proof link and certificate; (2) whether the edit address uses a name (unique per user, and a rename changes it) or the id.
+
+## Decision: Experience detail page built from a Stitch design, one address per sample entry
+
+- Status: Built 2026-12-03, frontend only (not yet checked by the owner in the browser)
+- Date: 2026-12-03
+- Context: Experiences had a list and a form but no read-only page. The owner made a design in Stitch.
+- Decision (owner): copy the screen, frontend only, with the design's faults fixed: image certificate instead of PDF, no external assets, the app's own header and footer. All six sample entries get a page at `experience/:slug` (Claude's recommendation in the approved plan).
+- Reasoning: Working addresses make Previous and Next real links.
+- Consequences: The edit page still has one fixed address. With the backend, decide slug (unique per user; a rename changes the address) or id, for both pages. Certificate download, full-size view, delete (with a confirmation) and the "shown on Profile" status need the backend.
+
+## Decision: The Experience detail page is view only, and was simplified after review
+
+- Status: Built 2026-12-03, frontend only (not yet checked by the owner in the browser). Replaces parts of the previous decision
+- Date: 2026-12-03
+- Context: The owner reviewed the page built from the Stitch design and changed it step by step.
+- Decision (owner): remove the right-column cards (proof of work, on your profile, other entries with Previous and Next) and the Description card; show the proof link in the top card; add a screenshot area beside the certificate, the same height; allow no editing on the page (an upload box tried first was removed); add a long explanation with no length limit below, without a card, in a centred column.
+- Reasoning: A detail page only shows (owner). For the other changes none was given beyond the owner's wishes.
+- Consequences: The page no longer has Previous or Next, so the reason given for one address per entry no longer applies; the addresses stay. The screenshot and the explanation need fields in the form, columns on `experiences` (the planned table has neither) and, for the screenshot, private storage. "No length limit" is still bounded by PHP's request size limits once saved.

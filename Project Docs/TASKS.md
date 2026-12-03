@@ -2,7 +2,7 @@
 
 ## Active
 
-**State on 2026-12-03:** **authentication is done** (marked by the owner). **The profile is built end to end** (table, model, API, photo upload, Profile and Edit profile). The app shell and Home are built (Home's leads, projects, tasks and clients are sample data); Browse is frontend only with no data and a map placeholder. **The Experience screens (list, add, sample edit) are built, frontend only.** Everything up to them is committed and pushed (`9f861f3`). The experiences backend is the natural next step; the owner has not chosen it yet.
+**State on 2026-12-03:** **authentication is done** (marked by the owner). **The profile is built end to end** (table, model, API, photo upload, Profile and Edit profile). The app shell and Home are built (Home's leads, projects, tasks and clients are sample data); Browse is frontend only with no data and a map placeholder. **The Experience screens (list, add, sample edit, detail) are built, frontend only.** The list, add and edit screens are committed and pushed (`9f861f3`); the detail page and its list links were committed and pushed afterwards (older "not committed" notes about them are from before that). The experiences backend is the natural next step; the owner has not chosen it yet.
 
 - [ ] Owner: answer the three open questions in `PROJECT.md` (public posts, client logins, lead list or publishing first).
 - [x] Owner: choose the design for the signed-in pages (`LancerSky_Frontend`, 2026-12-01).
@@ -16,6 +16,10 @@
 
 ## Next
 
+- [x] Experience detail page (`experience/:slug`), frontend only with sample data (2026-12-03; not checked in the browser).
+- [ ] Owner: review the detail page in the browser (dark, light, narrow) and say what to refine, including "About this experience".
+- [ ] Add fields to the Add/Edit form for the screenshot (one PNG or JPG, 2 MB) and the long explanation (neither exists).
+- [ ] Decide whether "Delete entry" and "Add in edit" stay on the view-only detail page.
 - [x] Experience list page (`/experience`), frontend only with sample data (2026-12-03; not checked in the browser).
 - [ ] Owner: compare `/experience` with the source page in the browser.
 - [x] Add experience page (`/experience/new`), frontend only, Save does nothing (2026-12-03; not checked in the browser).
@@ -90,7 +94,7 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 
 ## Blocked
 
-- Browse backend and the Google map inside LancerSky: blocked until the owner has a payment card for a Google billing account (owner, 2026-12-02). Browse stays static (sample data, map placeholder). Other features go ahead without needing a map in the app.
+- Browse backend and the Google map inside LancerSky: blocked until the owner has a payment card for a Google billing account (owner, 2026-12-02). Browse stays static (no data, map placeholder). Other features go ahead without needing a map in the app.
 - Hosting and Nginx: deferred by the owner. Needed before deployment, not before development.
 - Domain name: not chosen (check `lancersky.in` and `lancersky.com`).
 
@@ -113,6 +117,10 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 - Real email through Gmail SMTP.
 
 ### Log
+- 2026-12-03: Experience detail: added "About this experience" below the Screenshot and Certificate cards (no card, centred column, no length limit; sample text on entry 01 only). To be refined after the owner reviews it. Backend later: a long-text field and a way to write it in the form. Not committed.
+- 2026-12-03: Screenshot card made read-only (owner: no editing on the Detail page): upload removed, "No image available" shown. Adding a screenshot belongs in the Add/Edit form (not built). Compiles; no tests; not committed.
+- 2026-12-03: Experience detail: the Description card replaced by a Screenshot card (one PNG or JPG, 2 MB, preview only, not saved); right-column cards removed and Certificate moved under the record panel; proof link moved to the top card. Storing the screenshot is a backend task. Compiles; no tests; not checked in the browser; not committed.
+- 2026-12-03: Experience detail page added from a Stitch design (owner's request), frontend only. New `views/ExperienceDetailView.vue`; slugs and a sample certificate in `data/sample.js`; route `experience-detail`; list titles and a "View" menu item link to it. Compiles; no tests; not checked in the browser; not committed.
 - 2026-12-03: Experience list: Edit and Delete moved into a three-dot menu on each card (owner's request). Compiles; no tests; not committed.
 - 2026-12-03: Edit experience page added at `/experience/e-commerce-ledger-payment-gateway/edit` (owner's request: static sample address), frontend only, same view as the add page. Save and Delete do nothing. Compiles; no tests run; not checked in the browser; not committed.
 - 2026-12-03: Add experience page added at `/experience/new` (owner's request), frontend only. New: `views/ExperienceFormView.vue`, `formatBytes`. Add buttons link to it; Save does nothing. Compiles; no tests run; not checked in the browser; not committed.

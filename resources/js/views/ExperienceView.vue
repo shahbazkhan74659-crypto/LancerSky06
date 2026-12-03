@@ -1,8 +1,9 @@
 <script setup>
 // The experience register. Frontend only: the entries are sample data (data/sample.js),
-// because there is no experiences table or API yet. Add opens the form page. Each card has a
-// three-dot menu: the first entry's Edit opens the one sample edit page; the other Edit items
-// and Delete do nothing until the backend exists. The town comes from the real profile.
+// because there is no experiences table or API yet. Add opens the form page. A title opens the
+// entry's detail page. Each card has a
+// three-dot menu: View opens the detail page; the first entry's Edit opens the one sample edit
+// page; the other Edit items and Delete do nothing until the backend exists. The town comes from the real profile.
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -132,7 +133,14 @@ const menuItem =
               ><span class="t-micro text-accent-ink">{{ item.period }}</span
               ><BaseChip v-if="item.tag" tone="success">{{ item.tag }}</BaseChip>
             </p>
-            <h2 class="t-h2 mt-2 normal-case!">{{ item.title }}</h2>
+            <h2 class="t-h2 mt-2 normal-case!">
+              <RouterLink
+                :to="{ name: 'experience-detail', params: { slug: item.slug } }"
+                class="text-link underline decoration-2 underline-offset-4 inline-block transition-transform hover:translate-x-1"
+                >{{ item.title }}
+                <BaseIcon name="arrow_forward" :size="18" class="align-middle"
+              /></RouterLink>
+            </h2>
             <p class="mt-1 max-w-3xl text-sm text-muted">{{ item.description }}</p>
             <p class="mt-3 flex flex-wrap items-center gap-4">
               <a
@@ -160,6 +168,14 @@ const menuItem =
                   :side-offset="6"
                   class="z-[1050] w-40 border-2 border-line bg-surface shadow-modal"
                 >
+                  <DropdownMenuItem as-child>
+                    <PageLink
+                      :to="{ name: 'experience-detail', params: { slug: item.slug } }"
+                      :class="menuItem"
+                    >
+                      <BaseIcon name="visibility" :size="18" /> View
+                    </PageLink>
+                  </DropdownMenuItem>
                   <DropdownMenuItem as-child>
                     <PageLink
                       :to="item.id === 'exp-ledger' ? { name: 'experience-edit' } : null"

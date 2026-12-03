@@ -3,11 +3,12 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 import { setScreen } from '@/composables/useAuthScreen'
-import { sampleEditSlug } from '@/data/sample'
+import { sampleEditSlug, sampleExperiences } from '@/data/sample'
 import AppLayout from '@/layouts/AppLayout.vue'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 import { useAuthStore } from '@/stores/auth'
 import BrowseView from '@/views/BrowseView.vue'
+import ExperienceDetailView from '@/views/ExperienceDetailView.vue'
 import ExperienceFormView from '@/views/ExperienceFormView.vue'
 import ExperienceView from '@/views/ExperienceView.vue'
 import HomeView from '@/views/HomeView.vue'
@@ -44,6 +45,16 @@ export const routes = [
         name: 'experience-edit',
         component: ExperienceFormView,
         props: { id: 'exp-ledger' },
+        meta: { nav: 'profile' },
+      },
+      {
+        // One page per sample entry; an unknown name goes back to the list.
+        path: 'experience/:slug',
+        name: 'experience-detail',
+        component: ExperienceDetailView,
+        props: true,
+        beforeEnter: (to) =>
+          sampleExperiences.some((entry) => entry.slug === to.params.slug) || { name: 'experience' },
         meta: { nav: 'profile' },
       },
     ],
@@ -83,6 +94,7 @@ export function createAppRouter(history = createWebHistory()) {
     if (to.name === 'experience') document.title = 'Experience · LancerSky'
     if (to.name === 'experience-new') document.title = 'Add experience · LancerSky'
     if (to.name === 'experience-edit') document.title = 'Edit experience · LancerSky'
+    if (to.name === 'experience-detail') document.title = 'Experience detail · LancerSky'
   })
 
   return router
