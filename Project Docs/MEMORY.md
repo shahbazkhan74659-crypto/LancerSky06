@@ -4,6 +4,10 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-03
 
+- The Experience screens (list with a three-dot menu, add, sample edit page) were committed and pushed at the owner's request; the "not committed" notes below about them are from before that.
+- Edit experience page built at the fixed sample address `/experience/e-commerce-ledger-payment-gateway/edit` (plan approved; the owner wants the URL and page dynamic when the backend is built). Frontend only; compiles, no tests, not checked in the browser, not committed. Learning questions given (route model binding by slug, unique slug per user, `Str::slug`; challenge: slug or id), not yet answered.
+- Add experience page `/experience/new` built (plan approved), frontend only: live preview works, Save does nothing, certificate JPG or PNG only. Compiles, no tests, not checked in the browser, not committed. Learning questions given (Form Request, image upload rules, private files; challenge: the `rules()` array), not yet answered.
+- Experience list page `/experience` built from the source project (plan approved; the owner chose sample data and the list page only). Frontend only; compiles, no tests, not checked in the browser, not committed. This project's dev servers were stopped for the work. Learning questions given (`hasMany`, locking for the 15 limit, owner-scoped lookup vs Policy; challenge: write the `experiences` migration on paper), not yet answered.
 - Bio limit raised to 100,000 characters. Fixed the owner-reported scroll bug (new pages open at the top; back, Cancel and Save restore the position).
 - Everything committed and pushed (`5397378`), including Edit profile saving with photo upload, which the 2026-12-02 entries below still mark "not committed". PHP tests not run since the bio change.
 - Open: the owner's profile row holds old sample facts they say they did not type (cause not found, data not changed); Portfolio link required or optional; browser check of the profile flow; next feature not chosen (Experiences is the natural one).

@@ -1,0 +1,194 @@
+<script setup>
+// The experience register. Frontend only: the entries are sample data (data/sample.js),
+// because there is no experiences table or API yet. Add opens the form page. Each card has a
+// three-dot menu: the first entry's Edit opens the one sample edit page; the other Edit items
+// and Delete do nothing until the backend exists. The town comes from the real profile.
+import {
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuPortal,
+  DropdownMenuRoot,
+  DropdownMenuTrigger,
+} from 'reka-ui'
+import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
+
+import BaseButton from '@/components/ui/BaseButton.vue'
+import BaseChip from '@/components/ui/BaseChip.vue'
+import BaseIcon from '@/components/ui/BaseIcon.vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
+import PageLink from '@/components/ui/PageLink.vue'
+import PageStrip from '@/components/ui/PageStrip.vue'
+import ProgressBar from '@/components/ui/ProgressBar.vue'
+import { LIMITS } from '@/data/constants'
+import { sampleExperiences } from '@/data/sample'
+import { useProfileStore } from '@/stores/profile'
+import { pad2, plural } from '@/utils/format'
+
+const profileStore = useProfileStore()
+const items = sampleExperiences
+const isFull = items.length >= LIMITS.experiencesMax
+const percent = Math.round((items.length / LIMITS.experiencesMax) * 100)
+const town = computed(() => profileStore.profile?.city ?? '')
+const print = () => window.print()
+const menuItem =
+  'flex w-full min-h-10 cursor-pointer items-center gap-2.5 px-3 t-label text-muted outline-none data-[highlighted]:bg-raised data-[highlighted]:text-ink'
+</script>
+
+<template>
+  <div class="shell flex flex-col gap-5 py-6">
+    <PageStrip>
+      <RouterLink :to="{ name: 'profile' }" class="flex items-center gap-1 py-1 hover:text-link"
+        ><BaseIcon name="arrow_back" :size="15" /> Profile</RouterLink
+      >
+      <span aria-hidden="true">/</span><span>Experience register</span>
+      <template #end>
+        <BaseChip tone="accent">Sample data</BaseChip>
+        <template v-if="town"
+          ><span>{{ town }}</span
+          ><span class="size-2 bg-success" aria-hidden="true"
+        /></template>
+      </template>
+    </PageStrip>
+
+    <div class="grid gap-5 lg:grid-cols-12">
+      <div class="card flex flex-col items-start gap-4 p-5 sm:p-6 lg:col-span-8">
+        <BaseChip tone="primary" icon="verified">Work record</BaseChip>
+        <h1 class="t-display">Career &amp; experience index</h1>
+        <p class="max-w-xl text-muted">
+          Your freelance projects, client deliverables and professional credentials.
+        </p>
+        <div class="mt-auto w-full border-t-2 border-line pt-4">
+          <BaseButton
+            v-if="!isFull"
+            variant="primary"
+            size="lg"
+            icon="add"
+            :to="{ name: 'experience-new' }"
+            >Add experience</BaseButton
+          >
+          <p v-else class="t-label text-accent-ink">
+            You have reached the limit of {{ LIMITS.experiencesMax }} entries.
+          </p>
+        </div>
+      </div>
+      <div
+        class="flex flex-col justify-between gap-4 bg-plinth p-5 text-plinth-ink shadow-card lg:col-span-4"
+      >
+        <p class="t-micro flex justify-between gap-2 border-b border-white/30 pb-2">
+          <span class="text-plinth-accent">Index capacity</span
+          ><span class="bg-plinth-deep px-2">Max {{ LIMITS.experiencesMax }}</span>
+        </p>
+        <p class="font-display">
+          <span class="text-6xl font-bold">{{ pad2(items.length) }}</span>
+          <span class="text-2xl text-plinth-muted">/ {{ LIMITS.experiencesMax }}</span>
+        </p>
+        <div>
+          <p class="t-micro mb-1 flex justify-between">
+            <span>Experiences added</span><span>{{ percent }}%</span>
+          </p>
+          <ProgressBar :value="percent" label="Experience capacity used" tone="accent" />
+          <p class="mt-2 text-[13px] text-plinth-muted">
+            You can add up to {{ LIMITS.experiencesMax }} experiences.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <EmptyState
+      v-if="!items.length"
+      icon="folder_off"
+      eyebrow="0 entries"
+      title="No experience added yet"
+      message="Add your client projects, roles and certificates to show proof of work."
+    >
+      <BaseButton variant="primary" icon="add_circle" :to="{ name: 'experience-new' }"
+        >Add your first experience</BaseButton
+      >
+    </EmptyState>
+
+    <template v-else>
+      <div
+        class="t-micro flex flex-wrap justify-between gap-2 border-2 border-line bg-raised px-4 py-3"
+      >
+        <p class="flex gap-4">
+          <span class="text-link">[Rows 01 – {{ pad2(items.length) }}]</span
+          ><span>Entries register</span>
+        </p>
+        <span class="text-muted">Newest first</span>
+      </div>
+      <ol class="flex flex-col gap-5">
+        <li
+          v-for="(item, index) in items"
+          :key="item.id"
+          class="card flex flex-col gap-4 p-5 md:flex-row"
+        >
+          <span class="font-display text-4xl leading-none font-bold text-link md:w-20">{{
+            pad2(index + 1)
+          }}</span>
+          <div class="min-w-0 flex-1">
+            <p class="flex flex-wrap items-center gap-2">
+              <BaseChip>{{ item.org }}</BaseChip
+              ><span class="t-micro text-accent-ink">{{ item.period }}</span
+              ><BaseChip v-if="item.tag" tone="success">{{ item.tag }}</BaseChip>
+            </p>
+            <h2 class="t-h2 mt-2 normal-case!">{{ item.title }}</h2>
+            <p class="mt-1 max-w-3xl text-sm text-muted">{{ item.description }}</p>
+            <p class="mt-3 flex flex-wrap items-center gap-4">
+              <a
+                v-if="item.proofUrl"
+                :href="item.proofUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="t-micro flex items-center gap-1 py-1 text-link"
+                ><BaseIcon name="open_in_new" :size="15" /> Proof of work</a
+              >
+              <span v-if="item.location" class="t-micro text-subtle">{{ item.location }}</span>
+            </p>
+          </div>
+          <div class="self-end md:self-start">
+            <DropdownMenuRoot :modal="false">
+              <DropdownMenuTrigger
+                class="flex size-9 items-center justify-center border-2 border-line bg-raised shadow-hard hover:bg-highest"
+                :aria-label="`Actions for ${item.title}`"
+              >
+                <BaseIcon name="more_vert" :size="18" />
+              </DropdownMenuTrigger>
+              <DropdownMenuPortal>
+                <DropdownMenuContent
+                  align="end"
+                  :side-offset="6"
+                  class="z-[1050] w-40 border-2 border-line bg-surface shadow-modal"
+                >
+                  <DropdownMenuItem as-child>
+                    <PageLink
+                      :to="item.id === 'exp-ledger' ? { name: 'experience-edit' } : null"
+                      :class="menuItem"
+                    >
+                      <BaseIcon name="edit" :size="18" /> Edit
+                    </PageLink>
+                  </DropdownMenuItem>
+                  <!-- Deleting needs the backend; this only closes the menu. -->
+                  <DropdownMenuItem :class="[menuItem, 'text-danger!']">
+                    <BaseIcon name="delete" :size="18" /> Delete
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenuPortal>
+            </DropdownMenuRoot>
+          </div>
+        </li>
+      </ol>
+      <div
+        class="t-micro flex flex-wrap items-center justify-between gap-3 border-2 border-line px-4 py-3"
+      >
+        <p class="flex items-center gap-2">
+          <BaseIcon name="check_circle" :size="17" class="text-success" />
+          {{ plural(items.length, 'sample entry', 'sample entries') }}
+        </p>
+        <button type="button" class="t-micro flex items-center gap-1 py-1 text-link" @click="print">
+          <BaseIcon name="print" :size="15" /> Print or save as PDF
+        </button>
+      </div>
+    </template>
+  </div>
+</template>

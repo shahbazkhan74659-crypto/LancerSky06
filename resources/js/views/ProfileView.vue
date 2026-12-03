@@ -149,7 +149,9 @@ onMounted(() => store.load())
               <BaseButton variant="primary" icon="edit_square" :to="{ name: 'profile-edit' }"
                 >Edit profile</BaseButton
               >
-              <BaseButton class="col-start-2" icon="history_edu">Edit experience</BaseButton>
+              <BaseButton class="col-start-2" icon="history_edu" :to="{ name: 'experience' }"
+                >Edit experience</BaseButton
+              >
             </div>
           </div>
         </div>
@@ -267,7 +269,9 @@ onMounted(() => store.load())
             title="No experience added yet"
             message="Add projects and roles to show proof of work."
           >
-            <BaseButton variant="primary">Add experience</BaseButton>
+            <BaseButton variant="primary" :to="{ name: 'experience-new' }"
+              >Add experience</BaseButton
+            >
           </EmptyState>
         </div>
       </section>

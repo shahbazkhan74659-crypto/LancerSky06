@@ -16,6 +16,13 @@
 
 ## Next
 
+- [x] Experience list page (`/experience`), frontend only with sample data (2026-12-03; not checked in the browser).
+- [ ] Owner: compare `/experience` with the source page in the browser.
+- [x] Add experience page (`/experience/new`), frontend only, Save does nothing (2026-12-03; not checked in the browser).
+- [x] Edit experience page, one static sample address (2026-12-03; not checked in the browser).
+- [ ] With the experiences backend: make the edit address and page dynamic (slug or id to be decided).
+- [ ] Decide the experience fields before the backend (the design has organisation, period, type and location; the planned table does not).
+
 **Private year (see `PROJECT.md`). Order proposed by Claude, not yet confirmed** (step 1, owner-only sign-in, is done):
 
 - [ ] 2. Personal leads: add, edit, list, filter, status, notes, follow-up date.
@@ -105,6 +112,10 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 - Real email through Gmail SMTP.
 
 ### Log
+- 2026-12-03: Experience list: Edit and Delete moved into a three-dot menu on each card (owner's request). Compiles; no tests; not committed.
+- 2026-12-03: Edit experience page added at `/experience/e-commerce-ledger-payment-gateway/edit` (owner's request: static sample address), frontend only, same view as the add page. Save and Delete do nothing. Compiles; no tests run; not checked in the browser; not committed.
+- 2026-12-03: Add experience page added at `/experience/new` (owner's request), frontend only. New: `views/ExperienceFormView.vue`, `formatBytes`. Add buttons link to it; Save does nothing. Compiles; no tests run; not checked in the browser; not committed.
+- 2026-12-03: Experience list page added at `/experience` (owner's request), frontend only, sample data. New: `views/ExperienceView.vue`, `components/ui/ProgressBar.vue`, `sampleExperiences`; links from the account menu, Profile and Edit profile. Add, Edit and Delete are inert. Compiles; no tests run; not checked in the browser; not committed.
 - 2026-12-03: Fixed (owner's bug report): the scroll position carried over from one page to the next. The router now opens a new page at the top and restores the position on going back; Cancel and Save on Edit profile go back to Profile when the owner came from there. JS tests pass (22); not checked in the browser; not committed.
 - 2026-12-03: Bio limit raised from 1,000 to 100,000 characters (owner's request): `Profile::MAX_BIO`, `LIMITS.bio` and the one test value. No database change (`bio` is already `text`). Tests not run. Not committed.
 - 2026-12-02: Edit profile is connected to the `profiles` table end to end (owner's request). Backend: `POST /api/profile` (create or update, multipart) with `UpdateProfileRequest` (rules from `Profile::rules()`), `GET /api/profile/photo` (owner only), `AvatarService` (GD redraw, private disk), `ProfileResource` now returns `photo_url` and always answers 200. Frontend: `stores/profile.js` `save()`; `ProfileEditView.vue` loads the real row, saves, shows server field errors, uploads or removes the photo; section 04 is empty (owner's choice); header, menu and Home use the real profile (`App.vue` loads it after sign-in); `sampleProfile` and `sampleExperiences` deleted. Checked without new test files: `php -l`, route list, a temp-folder build, one-off scripts on in-memory SQLite and a fake disk (resize, orientation, white background, fake image, limits, create, update, replace and remove photo, 404), the PHP suite (83) and the JS suite (22) both pass; two existing assertions were updated (`ProfileTest` expects `photo_url`; `home.test.js` uses the profile store). The dev database still has 0 profiles. Not committed. Open: owner checks the whole flow in the browser; Experience feature (table, page, the 3 shown); Portfolio link required or optional; photo files when a user is deleted; real Stats counts.

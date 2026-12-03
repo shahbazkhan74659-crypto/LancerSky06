@@ -7,6 +7,12 @@ export function initials(name = '') {
   return (parts[0][0] + last).toUpperCase()
 }
 
+export function formatBytes(bytes) {
+  if (bytes < 1024) return `${bytes} B`
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`
+  return `${(bytes / 1024 / 1024).toFixed(1)} MB`
+}
+
 /** A web address without its scheme and trailing slash, for showing as link text. */
 export const displayUrl = (url = '') => url.replace(/^https?:\/\//i, '').replace(/\/$/, '')
 

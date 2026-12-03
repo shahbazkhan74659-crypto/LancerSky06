@@ -11,6 +11,6 @@ export const NAV_ITEMS = [
 
 export const ACCOUNT_ITEMS = [
   { label: 'Profile', icon: 'account_box', to: { name: 'profile' } },
-  { label: 'Experience', icon: 'history_edu' },
+  { label: 'Experience', icon: 'history_edu', to: { name: 'experience' } },
   { label: 'Settings', icon: 'tune' },
 ]

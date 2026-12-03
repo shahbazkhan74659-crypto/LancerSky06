@@ -345,3 +345,76 @@ export function sampleLeads(today = toISODate()) {
     },
   ]
 }
+
+/**
+ * The one sample edit address, /experience/<this>/edit: the first entry's title as a name.
+ * The backend will give every entry its own.
+ */
+export const sampleEditSlug = 'e-commerce-ledger-payment-gateway'
+
+/** Work records on the Experience page (sample), newest first. */
+export const sampleExperiences = [
+  [
+    'exp-ledger',
+    'E-Commerce Ledger & Payment Gateway',
+    'Silvassa Textiles Ltd',
+    'Jan 2024 – Mar 2025',
+    'Commerce',
+    'Silvassa',
+    'Built a custom inventory and checkout system for a local manufacturer, covering wholesale billing, UPI payments and automatic reconciliation across Gujarat and Maharashtra.',
+  ],
+  [
+    'exp-directory',
+    'Local Business Directory & SEO Engine',
+    'DNH Commerce Hub',
+    '2023 – 2024',
+    'Directory',
+    'Vapi',
+    'Engineered a search-friendly directory for more than 400 local merchants, with location-based indexing, WhatsApp enquiry links and catalogue publishing.',
+  ],
+  [
+    'exp-resort',
+    'Hospitality Reservation & Room Portal',
+    'Khanvel Valley Resort',
+    '2023',
+    'Direct booking',
+    'Khanvel',
+    'Redesigned the booking portal with commission-free reservations, weekend pricing, instant UPI payments and a front-desk dashboard.',
+  ],
+  [
+    'exp-dispatch',
+    'Agro Supply Chain Dispatch Tracker',
+    'GreenEarth Agro Logistics',
+    '2022 – 2023',
+    'Dispatch system',
+    'Bhilad',
+    'Internal fleet log and SMS dispatch updates for agricultural haulage, recording vehicle weights and transit timesheets.',
+  ],
+  [
+    'exp-menu',
+    'Multi-Language Restaurant Menu System',
+    'Shree Sainath Hospitality',
+    '2022',
+    'POS app',
+    'Naroli',
+    'QR menu and ordering with Gujarati and Hindi, kitchen order slips and a daily cash summary export.',
+  ],
+  [
+    'exp-brand',
+    'Brand Identity & Digital Toolkit',
+    'Naroli Artisans Guild',
+    '2021 – 2022',
+    'Brand & system',
+    'Naroli',
+    'Brand guidelines, design system and catalogue site presenting Warli artisan products to buyers in Mumbai, Surat and export fairs.',
+  ],
+].map(([id, title, org, period, tag, location, description]) => ({
+  id,
+  title,
+  org,
+  period,
+  tag,
+  location,
+  description,
+  proofUrl: 'https://example.com/project-proof',
+}))

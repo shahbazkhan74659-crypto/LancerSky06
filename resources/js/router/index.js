@@ -3,10 +3,13 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 import { setScreen } from '@/composables/useAuthScreen'
+import { sampleEditSlug } from '@/data/sample'
 import AppLayout from '@/layouts/AppLayout.vue'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 import { useAuthStore } from '@/stores/auth'
 import BrowseView from '@/views/BrowseView.vue'
+import ExperienceFormView from '@/views/ExperienceFormView.vue'
+import ExperienceView from '@/views/ExperienceView.vue'
 import HomeView from '@/views/HomeView.vue'
 import ProfileEditView from '@/views/ProfileEditView.vue'
 import ProfileView from '@/views/ProfileView.vue'
@@ -26,6 +29,21 @@ export const routes = [
         path: 'profile/edit',
         name: 'profile-edit',
         component: ProfileEditView,
+        meta: { nav: 'profile' },
+      },
+      { path: 'experience', name: 'experience', component: ExperienceView, meta: { nav: 'profile' } },
+      {
+        path: 'experience/new',
+        name: 'experience-new',
+        component: ExperienceFormView,
+        meta: { nav: 'profile' },
+      },
+      {
+        // One fixed sample address until experiences are stored.
+        path: `experience/${sampleEditSlug}/edit`,
+        name: 'experience-edit',
+        component: ExperienceFormView,
+        props: { id: 'exp-ledger' },
         meta: { nav: 'profile' },
       },
     ],
@@ -62,6 +80,9 @@ export function createAppRouter(history = createWebHistory()) {
     if (to.name === 'browse') document.title = 'Browse · LancerSky'
     if (to.name === 'profile') document.title = 'Profile · LancerSky'
     if (to.name === 'profile-edit') document.title = 'Edit profile · LancerSky'
+    if (to.name === 'experience') document.title = 'Experience · LancerSky'
+    if (to.name === 'experience-new') document.title = 'Add experience · LancerSky'
+    if (to.name === 'experience-edit') document.title = 'Edit experience · LancerSky'
   })
 
   return router

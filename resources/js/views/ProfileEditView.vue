@@ -2,7 +2,7 @@
 // Edit profile. The form starts from the signed-in user's profile row (blank when there is
 // none yet) and "Save profile" creates or updates it on the server, photo included. The photo
 // is previewed in the browser and uploaded with Save. Section 04 (experiences shown on
-// Profile) has nothing to choose from until the Experience feature exists, so it is empty.
+// Profile) has nothing to choose from until experiences are stored, so it is empty.
 import {
   CheckboxIndicator,
   CheckboxRoot,
@@ -54,8 +54,8 @@ const BLANK = {
 }
 const initial = () => JSON.parse(JSON.stringify({ ...BLANK, ...(store.profile ?? {}) }))
 
-// Experiences are created, edited and deleted on their own page (not built yet), so there is
-// nothing to choose from here yet.
+// Experiences belong to the Experience page. It shows sample data only and nothing is stored
+// yet, so there is nothing to choose from here.
 const MAX_SHOWN = LIMITS.experiencesOnProfile
 const experiences = []
 
@@ -483,13 +483,17 @@ onMounted(() => {
               title="No experiences yet"
               message="Create your experiences on the Experience page first, then choose which ones to show."
             >
-              <BaseButton variant="primary">Open Experience</BaseButton>
+              <BaseButton variant="primary" :to="{ name: 'experience' }">Open Experience</BaseButton>
             </EmptyState>
             <p v-if="limitReached" class="t-micro text-muted" role="status">
               You can show up to {{ MAX_SHOWN }}. Untick one to choose another.
             </p>
-            <!-- The Experience page does not exist yet, so this does nothing. -->
-            <BaseButton v-if="experiences.length" class="self-start" icon="history_edu" size="sm"
+            <BaseButton
+              v-if="experiences.length"
+              class="self-start"
+              icon="history_edu"
+              size="sm"
+              :to="{ name: 'experience' }"
               >Manage experiences</BaseButton
             >
           </div>
