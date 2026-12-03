@@ -202,6 +202,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Date: 2026-11-26
 - Context: The app showed only initials.
 - Decision (owner): add `profiles.avatar_path`; jpg, jpeg or png, max 2 MB; visible only to its owner for now (the owner first said everyone, then chose owner only); replaceable, with no removal; every upload is saved again by Laravel.
+- Change (built 2026-12-02): "no removal" no longer applies. Edit profile has "Remove photo", and `POST /api/profile` accepts `remove_photo`. The column built is `profiles.photo_path`, not `avatar_path`.
 - Reasoning: Redrawing removes location data and hidden content before an image might later be shown to others. A private file behind a route without a user id cannot be requested for someone else.
 - Consequences: Showing images to other users needs a new route and access rule. Uploads are limited to 4096 x 4096 pixels and the request raises PHP's memory limit to 256M. Animated PNGs become a single frame and colour profiles are dropped. Files are not removed when a user row is deleted.
 
