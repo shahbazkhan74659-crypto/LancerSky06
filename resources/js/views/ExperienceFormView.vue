@@ -1,11 +1,14 @@
 <script setup>
 // Add an experience (/experience/new) and edit one (a fixed sample address for now, see the
-// router). Only the Job form is built, and the type selector is not wired up yet. Frontend only:
-// "Save experience" and "Delete entry" do nothing, and nothing is validated or stored, because
-// there is no experiences table or API yet. Edit mode starts from the sample entry named by `id`.
+// router). The type selector switches between forms; Job and Internship are built, Freelance and
+// Projects are not. Typed values are kept when switching. Frontend only: "Save experience" and
+// "Delete entry" do nothing, and nothing is validated or stored, because there is no experiences
+// table or API yet. Edit mode starts from the sample entry named by `id`, which is a Job.
 import { computed, reactive, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 
+import InternshipFields from '@/components/experience/InternshipFields.vue'
+import { newBuiltProject, newWorkItem } from '@/components/experience/internshipForm'
 import JobFields from '@/components/experience/JobFields.vue'
 import {
   JOB_LIMITS,
@@ -35,6 +38,36 @@ const TYPES = [
   { value: 'projects', label: 'Projects', icon: 'terminal' },
 ]
 const EMPLOYMENT_TYPES = ['Full-time', 'Part-time', 'Contract']
+const MODES = ['On-site', 'Remote', 'Hybrid']
+
+// What differs between the forms that are built. A type missing here has no form yet.
+const FORMS = {
+  job: {
+    intro: 'Record a job: your responsibilities, results and career milestones.',
+    basics: 'The main facts: your post, the company and when you worked there.',
+    titleLabel: 'Job title / post',
+    titlePlaceholder: 'e.g. Frontend Developer',
+    companyPlaceholder: 'e.g. Silvassa Textiles Ltd',
+    aboutNumber: '06',
+    aboutNote: 'Optional. Tell the story of this job in your own words.',
+    aboutPlaceholder:
+      'Write a few paragraphs about the work environment, constraints and what you carried forward...',
+  },
+  internship: {
+    intro: 'Record an internship: what you worked on, your certificate and what you built.',
+    basics: 'The main facts: your role, the company and when you interned there.',
+    titleLabel: 'Post / intern role',
+    titlePlaceholder: 'e.g. UI/UX Design Intern',
+    companyPlaceholder: 'e.g. DNH Commerce Hub',
+    aboutNumber: '05',
+    aboutNote: 'Optional. What you learned, in your own words.',
+    aboutPlaceholder: 'Reflect on what you learned from the team and the work...',
+  },
+}
+
+const type = ref('job')
+const current = computed(() => FORMS[type.value])
+const typeLabel = computed(() => TYPES.find((option) => option.value === type.value).label)
 
 const profileStore = useProfileStore()
 const author = computed(() => profileStore.profile?.name || '-')
@@ -45,21 +78,31 @@ const number = computed(() => pad2(sampleExperiences.findIndex((e) => e.id === p
 function initial() {
   const source = sampleExperiences.find((e) => e.id === props.id)
   return {
+    // Shared by the types.
     title: source?.title ?? '',
     company: source?.org ?? '',
-    speciality: '',
     link: '',
     start: '',
     end: '',
     present: false,
     location: source?.location ?? '',
-    employmentType: EMPLOYMENT_TYPES[0],
-    responsibilities: [newResponsibility()],
-    focus: '',
-    skills: [],
-    achievements: [newAchievement()],
-    milestones: [newMilestone()],
     about: source?.description ?? '',
+    job: {
+      speciality: '',
+      employmentType: EMPLOYMENT_TYPES[0],
+      responsibilities: [newResponsibility()],
+      focus: '',
+      skills: [],
+      achievements: [newAchievement()],
+      milestones: [newMilestone()],
+    },
+    internship: {
+      mode: MODES[0],
+      department: '',
+      work: [newWorkItem()],
+      certificate: null,
+      projects: [newBuiltProject()],
+    },
   }
 }
 const form = reactive(initial())
@@ -76,7 +119,13 @@ function revert() {
 }
 
 // Vue reuses this component when moving between editing and adding.
-watch(() => props.id, revert)
+watch(
+  () => props.id,
+  () => {
+    type.value = 'job'
+    revert()
+  },
+)
 </script>
 
 <template>
@@ -89,7 +138,7 @@ watch(() => props.id, revert)
         <span aria-hidden="true">/</span
         ><span class="text-success">{{ id ? 'Editing entry' : 'New entry' }}</span>
         <template #end>
-          <span>{{ id ? 'Edit mode' : 'Add mode' }} · Job</span>
+          <span>{{ id ? 'Edit mode' : 'Add mode' }} · {{ typeLabel }}</span>
           <template v-if="id">
             <BaseChip tone="accent">Sample data</BaseChip>
             <RouterLink :to="{ name: 'experience-new' }" class="t-micro py-1 text-link underline"
@@ -106,7 +155,7 @@ watch(() => props.id, revert)
               {{ id ? `Edit experience #${number}` : 'Add experience' }}
             </h1>
             <p class="text-sm text-muted">
-              Record a job: your responsibilities, results and career milestones.
+              {{ current?.intro ?? 'This type of experience cannot be recorded yet.' }}
             </p>
           </div>
           <p class="border-l-2 border-line pl-4 text-right">
@@ -115,91 +164,128 @@ watch(() => props.id, revert)
           </p>
         </div>
 
-        <!-- Not wired up yet: the value is fixed and changes are ignored. -->
-        <SegmentedControl
-          model-value="job"
-          label="Experience type"
-          :options="TYPES"
-          block
-          @update:model-value="() => {}"
-        />
+        <div class="flex flex-col gap-2">
+          <SegmentedControl
+            v-model="type"
+            label="Experience type"
+            :options="TYPES"
+            :disabled="Boolean(id)"
+            block
+          />
+          <p v-if="id" class="t-micro flex items-center gap-1.5 text-muted">
+            <BaseIcon name="lock" :size="14" /> Type cannot be changed after saving
+          </p>
+        </div>
 
-        <section class="card">
-          <SectionHead index="01" title="Basics" subtitle="The main facts: your post, the company and when you worked there.">
-            <span class="t-micro text-muted">* Required fields</span>
-          </SectionHead>
-          <div class="grid gap-5 p-5 md:grid-cols-2">
-            <BaseField
-              v-model="form.title"
-              label="Job title / post"
-              required
-              :maxlength="LIMITS.experienceTitle"
-              placeholder="e.g. Frontend Developer"
-            />
-            <BaseField
-              v-model="form.company"
-              label="Company"
-              icon="corporate_fare"
-              maxlength="80"
-              required
-              placeholder="e.g. Silvassa Textiles Ltd"
-            />
-            <BaseField
-              v-model="form.speciality"
-              label="Speciality"
-              maxlength="60"
-              placeholder="e.g. Vue.js &amp; Billing Systems"
-            />
-            <BaseField
-              v-model="form.link"
-              label="Company link (URL)"
-              type="url"
-              icon="link"
-              placeholder="https://example.in"
-            />
-            <BaseField v-model="form.start" label="Start month" type="month" required />
-            <div class="flex min-w-0 flex-col gap-1.5">
+        <section v-if="!current" class="card p-5">
+          <h2 class="t-h2">{{ typeLabel }} form not built yet</h2>
+          <p class="text-sm text-muted">
+            Choose Job or Internship. What you typed there is still kept.
+          </p>
+        </section>
+
+        <template v-else>
+          <section class="card">
+            <SectionHead index="01" title="Basics" :subtitle="current.basics">
+              <span class="t-micro text-muted">* Required fields</span>
+            </SectionHead>
+            <div class="grid gap-5 p-5 md:grid-cols-2">
               <BaseField
-                v-model="form.end"
-                label="End month"
-                type="month"
-                :disabled="form.present"
-                :class="form.present && 'opacity-55'"
+                v-model="form.title"
+                :label="current.titleLabel"
+                required
+                :maxlength="LIMITS.experienceTitle"
+                :placeholder="current.titlePlaceholder"
               />
-              <BaseCheckbox v-model="form.present" label="Ongoing / Present" />
+              <BaseField
+                v-model="form.company"
+                label="Company"
+                icon="corporate_fare"
+                maxlength="80"
+                required
+                :placeholder="current.companyPlaceholder"
+              />
+              <BaseField
+                v-if="type === 'job'"
+                v-model="form.job.speciality"
+                label="Speciality"
+                maxlength="60"
+                placeholder="e.g. Vue.js &amp; Billing Systems"
+              />
+              <BaseField
+                v-model="form.link"
+                label="Company link (URL)"
+                type="url"
+                icon="link"
+                placeholder="https://example.in"
+              />
+              <BaseField
+                v-if="type === 'internship'"
+                v-model="form.location"
+                label="Location"
+                maxlength="40"
+                placeholder="e.g. Vapi"
+              />
+              <BaseField v-model="form.start" label="Start month" type="month" required />
+              <div class="flex min-w-0 flex-col gap-1.5">
+                <BaseField
+                  v-model="form.end"
+                  label="End month"
+                  type="month"
+                  :disabled="form.present"
+                  :class="form.present && 'opacity-55'"
+                />
+                <BaseCheckbox v-model="form.present" label="Ongoing / Present" />
+              </div>
+              <template v-if="type === 'job'">
+                <BaseField
+                  v-model="form.location"
+                  label="Location"
+                  maxlength="40"
+                  placeholder="e.g. Silvassa"
+                />
+                <BaseField
+                  v-model="form.job.employmentType"
+                  label="Employment type"
+                  as="select"
+                  :options="EMPLOYMENT_TYPES"
+                />
+              </template>
+              <template v-else>
+                <BaseField v-model="form.internship.mode" label="Mode" as="select" :options="MODES" />
+                <BaseField
+                  v-model="form.internship.department"
+                  label="Department / team"
+                  maxlength="60"
+                  placeholder="e.g. Design team"
+                />
+              </template>
             </div>
-            <BaseField
-              v-model="form.location"
-              label="Location"
-              maxlength="40"
-              placeholder="e.g. Silvassa"
-            />
-            <BaseField
-              v-model="form.employmentType"
-              label="Employment type"
-              as="select"
-              :options="EMPLOYMENT_TYPES"
-            />
-          </div>
-        </section>
+          </section>
 
-        <JobFields :form="form" />
+          <JobFields v-if="type === 'job'" :form="form.job" />
+          <InternshipFields v-else :form="form.internship" />
 
-        <section class="card">
-          <SectionHead index="06" title="About this experience" subtitle="Optional. Tell the story of this job in your own words." />
-          <div class="p-5">
-            <BaseField
-              v-model="form.about"
-              label="About this experience"
-              hide-label
-              as="textarea"
-              rows="5"
-              counter
-              :maxlength="JOB_LIMITS.about"
-              placeholder="Write a few paragraphs about the work environment, constraints and what you carried forward..."
+          <section class="card">
+            <SectionHead
+              :index="current.aboutNumber"
+              title="About this experience"
+              :subtitle="current.aboutNote"
             />
-          </div>
-        </section>
+            <div class="p-5">
+              <BaseField
+                v-model="form.about"
+                label="About this experience"
+                hide-label
+                as="textarea"
+                rows="5"
+                counter
+                :maxlength="JOB_LIMITS.about"
+                :placeholder="current.aboutPlaceholder"
+              />
+            </div>
+          </section>
+        </template>
       </div>
     </div>
 
@@ -217,7 +303,9 @@ watch(() => props.id, revert)
         </div>
         <div class="flex flex-wrap gap-3">
           <BaseButton size="sm" :to="{ name: 'experience' }">Cancel</BaseButton>
-          <BaseButton variant="primary" size="sm" icon="save">Save experience</BaseButton>
+          <BaseButton variant="primary" size="sm" icon="save" :disabled="!current"
+            >Save experience</BaseButton
+          >
         </div>
       </div>
     </div>

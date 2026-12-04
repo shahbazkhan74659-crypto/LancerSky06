@@ -7,7 +7,8 @@ import BaseIcon from './BaseIcon.vue'
 const model = defineModel({ type: Array, required: true })
 const props = defineProps({
   label: { type: String, required: true },
-  max: { type: Number, required: true },
+  // Leave out for no limit.
+  max: { type: Number, default: Infinity },
   placeholder: { type: String, default: 'Add a tag' },
   error: { type: String, default: '' },
   hint: { type: String, default: 'Press Enter or comma to add.' },
@@ -49,7 +50,7 @@ function onKeydown(event) {
   <div class="flex flex-col gap-2">
     <div class="flex items-end justify-between gap-3">
       <label :for="id" class="t-label">{{ label }}</label>
-      <span class="t-micro text-subtle">{{ model.length }} / {{ max }} {{ noun }}</span>
+      <span class="t-micro text-subtle">{{ model.length }}{{ max === Infinity ? '' : ` / ${max}` }} {{ noun }}</span>
     </div>
     <ul v-if="model.length" class="flex flex-wrap gap-2 border-2 border-line bg-well p-2">
       <li

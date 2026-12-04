@@ -2,8 +2,9 @@
 
 ## Active
 
-**State on 2026-12-04:** **authentication is done** and **the profile is built end to end**. The app shell and Home are built (partly sample data); Browse is frontend only. **The Experience screens are frontend only.** Experiences now have four types; **the Job add/edit form is built, the type selector does not work yet, and the other forms and per-type detail pages are not built.** The 2026-12-04 work was committed and pushed at the owner's request. The experiences backend is not started.
+**State on 2026-12-04:** **authentication is done** and **the profile is built end to end**. The app shell and Home are built (partly sample data); Browse is frontend only. **The Experience screens are frontend only.** Experiences now have four types; **the Job and Internship forms are built and the type selector works; the Freelance and Projects forms and the per-type detail pages are not built.** The Job form work was committed and pushed (`a863f36`); the selector and Internship form were committed and pushed afterwards, at the owner's request. The experiences backend is not started.
 
+- [ ] Owner: check the Internship form and the selector in the browser (switching keeps values, certificate pick and remove, locked selector on the edit page).
 - [ ] Owner: check the Job form, the shorter header and both bottom bars in the browser (dark, light, narrow).
 - [ ] Owner: confirm where video editing goes among the Freelance layouts (assumed Logo and Thumbnail).
 - [ ] Decide whether the Job form gets a proof link and certificate back (the detail page still lists both).
@@ -35,8 +36,9 @@
 **Experience types (2026-12-04, owner chooses when):**
 
 - [x] Create/Edit: the Job form, with the selector shown but not working.
-- [ ] Make the type selector work (and the Freelance sub-selector), keep typed values per type, lock the type on Edit.
-- [ ] Create/Edit forms: Internship, Freelance (three layouts), Projects (designs received).
+- [x] Make the type selector work, keep typed values per type, lock the type on Edit (2026-12-04; not checked in the browser).
+- [x] Create/Edit: the Internship form (2026-12-04; not checked in the browser).
+- [ ] Create/Edit forms: Freelance (three layouts, with its sub-selector) and Projects (designs received).
 - [ ] Detail pages for each type from the Stitch designs.
 
 **Private year (see `PROJECT.md`). Order proposed by Claude, not yet confirmed** (step 1, owner-only sign-in, is done):
@@ -129,6 +131,8 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 - Real email through Gmail SMTP.
 
 ### Log
+- 2026-12-04: Internship form review changes (owner): "Mentor" replaced by "Department / team" (Claude's choice of replacement); project tags renamed "Tech stack & tool tags" with no limit on the number; a GitHub repo or live site URL added to each project, below the tags. Committed and pushed.
+- 2026-12-04: Type selector made functional and the Internship form built (approved plan), frontend only: new `InternshipFields.vue` and `internshipForm.js`; `SegmentedControl` and `ExperienceFormView.vue` changed. Components compile; no tests; not seen in a browser by Claude; committed and pushed.
 - 2026-12-04: Docs brought up to date at the owner's request (`PHASES.md` untouched). All the 2026-12-04 work below is frontend only (committed and pushed at the owner's request); components were checked to compile, no tests were run, and Claude has not seen the pages in a browser.
 - 2026-12-04: Job form review changes: Status and Team size removed; section 02 rows are role name plus responsibility; skills moved above primary focus; section 04 renamed "Your best results" with plain labels; a one-line note under each section heading; heading card made shorter.
 - 2026-12-04: Bottom bar of the experience form made like Edit profile's (full width, "Unsaved changes", Cancel, Save), Revert removed, then both pages' bars made shorter (`ProfileEditView.vue` changed too).

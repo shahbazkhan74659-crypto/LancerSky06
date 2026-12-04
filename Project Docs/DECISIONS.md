@@ -470,12 +470,12 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: Experiences have four types, each with its own layout and form
 
-- Status: Decided 2026-12-04; only the Job form is built (frontend only)
+- Status: Decided 2026-12-04; the Job and Internship forms are built (frontend only)
 - Date: 2026-12-04
 - Context: One generic experience form and detail page could not describe a job, a freelance project, an internship and a personal project equally well. The owner designed the screens in Stitch (six detail layouts and six Add layouts, kept in the ignored `temp/` folder).
 - Decision (owner): types Job, Freelance, Internship and Projects, chosen with a horizontal selector. Freelance uses three layouts (Logo or Thumbnail design; Frontend design or full website; client's small projects and SEO). The type is locked when editing. While adding, typed values are kept per type when switching. No live preview. Frontend only for now. First pass: the Job form only, with the selector not working.
 - Reasoning: Each kind of experience needs different facts (owner).
-- Consequences: Selector locking and per-type values are not built yet. Open: where video editing belongs (Claude assumed Logo and Thumbnail, not confirmed). Storage is not decided; options discussed were one table with `type`, shared columns and a JSON `details` column (Claude's recommendation), nullable columns, a table per type, or polymorphic relations.
+- Consequences: The selector, its lock on Edit and the kept values are built (later on 2026-12-04). Open: where video editing belongs (Claude assumed Logo and Thumbnail, not confirmed). Storage is not decided; options discussed were one table with `type`, shared columns and a JSON `details` column (Claude's recommendation), nullable columns, a table per type, or polymorphic relations.
 
 ## Decision: The Job form was simplified after review
 
@@ -493,4 +493,13 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision (owner): remove the Projects item from the header navigation, and reduce the header's height in two steps, from 64px to 52px.
 - Reasoning: None given.
 - Consequences: Six nav items. Anything that depends on the header height (content padding, scroll offset, Browse's full-height card) uses 3.25rem.
+
+## Decision: The Internship form's fields
+
+- Status: Built 2026-12-04, frontend only
+- Date: 2026-12-04
+- Context: The owner reviewed the Internship form built from the Stitch design.
+- Decision (owner): no mentor field; project tags cover both tech stack and tools and have no limit on their number; each project gets one URL, a GitHub repo or a live site, below the tags. "Department / team" is Claude's choice for the field that replaced the mentor.
+- Reasoning: None given.
+- Consequences: With the backend, the server should still cap the number of tags to stop oversized requests (to be chosen), and accept only `http` and `https` links. One link per project: a project with both a repo and a live site can record only one.
 
