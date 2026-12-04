@@ -1,6 +1,6 @@
 # Architecture
 
-> **Status (2026-12-04): authentication, the profile and experiences (backend and screens) are built; the experience screens have not yet been checked in a browser. The app shell and Home (sample data) and Browse (no data, map placeholder) are frontend only.** The app is being rebuilt from scratch. **Everything else below is the intended design (planned), not built**, unless it says it exists. Present-tense wording describes how it should work. Reasons are in `DECISIONS.md`. The sign-in design comes from `C:\LancerSky_Frontend`; references named `SDesign/` (older design) are in `C:\FreelanceApp\SDesign`.
+> **Status (2026-12-04): authentication, the profile and experiences (backend and screens) are built; the experience screens were tested by Claude in Chrome on a throwaway copy (2026-12-04; four small issues open, see `TASKS.md`); the owner's review is pending. The app shell and Home (sample data) and Browse (no data, map placeholder) are frontend only.** The app is being rebuilt from scratch. **Everything else below is the intended design (planned), not built**, unless it says it exists. Present-tense wording describes how it should work. Reasons are in `DECISIONS.md`. The sign-in design comes from `C:\LancerSky_Frontend`; references named `SDesign/` (older design) are in `C:\FreelanceApp\SDesign`.
 
 ## Stack
 

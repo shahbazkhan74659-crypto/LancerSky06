@@ -4,6 +4,16 @@
 
 **State on 2026-12-04 (end of day):** authentication, the profile and **experiences (database, backend, API, pictures and screens)** are built. The app shell and Home are built (partly sample data); Browse is frontend only. The experiences backend work (7 steps) was **committed and pushed** at the owner's request. Both dev servers are stopped.
 
+**Pending (2026-12-04):**
+
+- [ ] **Owner's review of the experience screens** (on their own account).
+- [ ] Fix 1: a server error message shows twice, under the field and again above the Save bar.
+- [ ] Fix 2: some server messages are stiff (for example "The link field must be a valid URL.").
+- [ ] Fix 3: the edit page keeps an old title in its address (only the detail page corrects it; the id still finds the entry).
+- [ ] Fix 4: at 15 entries `/experience/new` still opens when typed directly; the limit is only reported on Save.
+
+The four fixes are to be done together with the owner when they are back.
+
 **Next: the owner tests the final state in the browser** (owner, 2026-12-04, on returning home). To start: `php artisan serve` and `npm run dev` (`public/hot` is left over, so without Vite the page loads blank).
 
 **To test:** add one of each type and each freelance layout; add, replace, remove pictures and change only a caption; edit; delete; leave a required field empty; look at the six seeded entries.
@@ -167,6 +177,7 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 - Real email through Gmail SMTP.
 
 ### Log
+- 2026-12-04: Claude tested the experience pages in Chrome (owner's request) on a throwaway copy of the app (own SQLite database and file folder; the real account was signed out and its data unchanged). All six layouts: view, add, edit round trip, picture replace, remove and caption change, validation, rename and addresses, delete, the limit of 15, light theme and a 500px window passed with no console errors. Four small issues found (listed above). Not covered: print, drag-and-drop, a real phone, a dropped connection. No permanent tests; no code changed.
 - 2026-12-04: Experiences backend built in 7 approved steps (database, models, controller and service, validation, API, pictures, screens, seed), pausing after each. PHP suite passed (83) after Step 5; no experience test files; screens built but not seen in a browser by Claude. Docs brought up to date at the owner's request and dev servers stopped. Then committed and pushed at the owner's request.
 - 2026-12-04: Migrations for `experiences` and `experience_images` written and run on `lancersky06` (approved plan, database only); checked with `php -l`, `migrate --pretend` and `db:table`; no tests; not committed.
 - 2026-12-04: The owner checked all the experience screens in the browser and declared the next step: the backend for all the Experience pages.
