@@ -79,11 +79,11 @@ const DOT = [
 
 <template>
   <div class="shell flex flex-col py-6">
-    <!-- From 1024px the card is one screen tall (the header is 4rem, the padding 3rem; both
+    <!-- From 1024px the card is one screen tall (the header is 3.25rem, the padding 3rem; both
          zoomed, so the screen height is divided by the page scale). The left list scrolls
          inside itself and the map side never scrolls. Below that the columns stack. -->
     <div
-      class="card grid lg:h-[calc((100dvh-4rem)/var(--page-zoom,1)-3rem)] lg:min-h-[32rem] lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden"
+      class="card grid lg:h-[calc((100dvh-3.25rem)/var(--page-zoom,1)-3rem)] lg:min-h-[32rem] lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] lg:overflow-hidden"
     >
       <!-- Left: heading, filters and the results list (scrolls on its own) -->
       <div class="flex min-h-0 min-w-0 flex-col border-line lg:col-span-4 lg:border-r-2">

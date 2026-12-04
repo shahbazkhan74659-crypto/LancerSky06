@@ -67,7 +67,7 @@
 
   html {
     background: var(--canvas);
-    scroll-padding-top: 5rem;
+    scroll-padding-top: 4.25rem;
   }
 
   body {

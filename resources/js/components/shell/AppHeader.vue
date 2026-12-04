@@ -31,7 +31,7 @@ watch(
 </script>
 
 <template>
-  <header class="fixed inset-x-0 top-0 z-[1000] h-16 border-b-2 border-line bg-surface">
+  <header class="fixed inset-x-0 top-0 z-[1000] h-13 border-b-2 border-line bg-surface">
     <div class="shell flex h-full items-stretch justify-between gap-2 px-0! md:pl-6!">
       <div class="flex min-w-0 items-stretch">
         <DialogRoot v-model:open="open">
@@ -48,7 +48,7 @@ watch(
               :aria-describedby="undefined"
             >
               <div
-                class="flex h-16 shrink-0 items-center justify-between border-b-2 border-line px-4"
+                class="flex h-13 shrink-0 items-center justify-between border-b-2 border-line px-4"
               >
                 <DialogTitle as="div"><BrandMark /><span class="sr-only"> menu</span></DialogTitle>
                 <DialogClose

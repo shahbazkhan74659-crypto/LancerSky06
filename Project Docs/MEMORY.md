@@ -2,6 +2,14 @@
 
 Running log of progress, learning and what comes next. Newest day first. Facts only; detail lives in the other docs files.
 
+## 2026-12-04
+
+- **Current state:** experiences now have four types (Job, Freelance, Internship, Projects). The add/edit page is rebuilt as the **Job form only**; the selector is shown but does nothing. Frontend only; the code and these docs were **committed and pushed** at the owner's request. Docs brought up to date at the owner's request; `PHASES.md` untouched.
+- Steps: "Projects" removed from the navigation; Entry record became an attachment checklist; Stitch designs generated for detail and Add screens; Job form built (approved plan); then, at the owner's requests, bottom bar like Edit profile (Revert removed, both bars shorter), heading card shorter, header 64px to 52px, Status and Team size removed, role name added beside each responsibility, section 03 order swapped, section 04 reworded, notes under every heading.
+- Working notes: components were checked to compile, no tests, pages not seen in a browser by Claude. The dev servers were stopped more than once by Claude Code for low memory. There is no Prettier config in the project, so `npx prettier` alone applies the wrong style; the existing style is 2 spaces, single quotes, no semicolons.
+- Open: selector and the other five forms; per-type detail pages; proof link and certificate on the Job form; About length (1,200 or no limit); video editing's layout; experience storage.
+- Learning questions given (PHP and Laravel), not yet answered: validating arrays (`responsibilities.*`, `required_with`, `distinct`), removing blank rows with `array_filter` or Collections, JSON column or related table (`whereJsonContains`, `whereHas`), accessors for "current role", `hasMany` for several positions, why "Big value" must not be `decimal`.
+
 ## 2026-12-03
 
 - **Current state:** the Experience detail page is built (frontend only, view only) with its list links; the code and these docs were **committed and pushed** at the owner's request (older "not committed" notes about them are from before that). It compiles (checked with a temporary build); no tests; not seen in a browser by Claude. Docs brought up to date at the owner's request; `PHASES.md` untouched. The entries below are the steps, newest first, and later ones replace earlier ones. Open: owner review and refinements; screenshot and explanation fields in the form; "Delete entry" and "Add in edit" on a view-only page.

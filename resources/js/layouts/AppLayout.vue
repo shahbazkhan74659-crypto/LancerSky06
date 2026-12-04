@@ -17,7 +17,7 @@ const scale = useLoginScale()
       >Skip to content</a
     >
     <AppHeader />
-    <main id="content" tabindex="-1" class="flex-1 pt-16 outline-none">
+    <main id="content" tabindex="-1" class="flex-1 pt-13 outline-none">
       <!-- Same scale as the sign-in card, so both have equal-sized parts. -->
       <!-- --page-zoom lets a full-height page divide its viewport heights by the scale. -->
       <div :style="scale < 1 ? { zoom: scale, '--page-zoom': scale } : undefined">

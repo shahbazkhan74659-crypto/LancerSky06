@@ -24,15 +24,13 @@ const entry = computed(() => sampleExperiences[index.value])
 const number = computed(() => pad2(index.value + 1))
 const total = pad2(sampleExperiences.length)
 
-const evidence = computed(
-  () => [entry.value.proofUrl, entry.value.certificate].filter(Boolean).length,
-)
+// What this entry has attached. Facts already in the first card are not repeated.
 const record = computed(() => [
-  { label: 'Timeframe', value: entry.value.period, class: 'text-plinth-accent' },
-  { label: 'Type', value: entry.value.tag },
-  { label: 'Location', value: entry.value.location },
-  { label: 'Organisation', value: entry.value.org },
-  { label: 'Evidence', value: `${evidence.value} of 2 added` },
+  { label: 'Proof link', added: Boolean(entry.value.proofUrl) },
+  { label: 'Certificate', added: Boolean(entry.value.certificate) },
+  // No screenshot is stored yet.
+  { label: 'Screenshot', added: false },
+  { label: 'Detailed write-up', added: Boolean(entry.value.details) },
 ])
 
 const print = () => window.print()
@@ -118,7 +116,9 @@ const print = () => window.print()
             class="flex items-baseline justify-between gap-4 border-b border-white/25 pb-2 last:border-b-0 last:pb-0"
           >
             <dt class="t-micro text-plinth-muted">{{ row.label }}</dt>
-            <dd class="t-h3 text-right" :class="row.class">{{ row.value }}</dd>
+            <dd class="t-h3 text-right" :class="row.added ? 'text-plinth-accent' : 'text-plinth-muted'">
+              {{ row.added ? 'Added' : 'Not added' }}
+            </dd>
           </div>
         </dl>
       </aside>

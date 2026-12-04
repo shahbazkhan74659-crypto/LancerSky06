@@ -2,7 +2,12 @@
 
 ## Active
 
-**State on 2026-12-03:** **authentication is done** (marked by the owner). **The profile is built end to end** (table, model, API, photo upload, Profile and Edit profile). The app shell and Home are built (Home's leads, projects, tasks and clients are sample data); Browse is frontend only with no data and a map placeholder. **The Experience screens (list, add, sample edit, detail) are built, frontend only.** The list, add and edit screens are committed and pushed (`9f861f3`); the detail page and its list links were committed and pushed afterwards (older "not committed" notes about them are from before that). The experiences backend is the natural next step; the owner has not chosen it yet.
+**State on 2026-12-04:** **authentication is done** and **the profile is built end to end**. The app shell and Home are built (partly sample data); Browse is frontend only. **The Experience screens are frontend only.** Experiences now have four types; **the Job add/edit form is built, the type selector does not work yet, and the other forms and per-type detail pages are not built.** The 2026-12-04 work was committed and pushed at the owner's request. The experiences backend is not started.
+
+- [ ] Owner: check the Job form, the shorter header and both bottom bars in the browser (dark, light, narrow).
+- [ ] Owner: confirm where video editing goes among the Freelance layouts (assumed Logo and Thumbnail).
+- [ ] Decide whether the Job form gets a proof link and certificate back (the detail page still lists both).
+- [ ] Decide the About length: 1,200 characters (form) or no limit (detail page decision).
 
 - [ ] Owner: answer the three open questions in `PROJECT.md` (public posts, client logins, lead list or publishing first).
 - [x] Owner: choose the design for the signed-in pages (`LancerSky_Frontend`, 2026-12-01).
@@ -18,7 +23,7 @@
 
 - [x] Experience detail page (`experience/:slug`), frontend only with sample data (2026-12-03; not checked in the browser).
 - [ ] Owner: review the detail page in the browser (dark, light, narrow) and say what to refine, including "About this experience".
-- [ ] Add fields to the Add/Edit form for the screenshot (one PNG or JPG, 2 MB) and the long explanation (neither exists).
+- [ ] Add a screenshot field (one PNG or JPG, 2 MB) to the Add/Edit form (the long explanation now exists as "About this experience" on the Job form, 2026-12-04).
 - [ ] Decide whether "Delete entry" and "Add in edit" stay on the view-only detail page.
 - [x] Experience list page (`/experience`), frontend only with sample data (2026-12-03; not checked in the browser).
 - [ ] Owner: compare `/experience` with the source page in the browser.
@@ -26,6 +31,13 @@
 - [x] Edit experience page, one static sample address (2026-12-03; not checked in the browser).
 - [ ] With the experiences backend: make the edit address and page dynamic (slug or id to be decided).
 - [ ] Decide the experience fields before the backend (the design has organisation, period, type and location; the planned table does not).
+
+**Experience types (2026-12-04, owner chooses when):**
+
+- [x] Create/Edit: the Job form, with the selector shown but not working.
+- [ ] Make the type selector work (and the Freelance sub-selector), keep typed values per type, lock the type on Edit.
+- [ ] Create/Edit forms: Internship, Freelance (three layouts), Projects (designs received).
+- [ ] Detail pages for each type from the Stitch designs.
 
 **Private year (see `PROJECT.md`). Order proposed by Claude, not yet confirmed** (step 1, owner-only sign-in, is done):
 
@@ -117,6 +129,13 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 - Real email through Gmail SMTP.
 
 ### Log
+- 2026-12-04: Docs brought up to date at the owner's request (`PHASES.md` untouched). All the 2026-12-04 work below is frontend only (committed and pushed at the owner's request); components were checked to compile, no tests were run, and Claude has not seen the pages in a browser.
+- 2026-12-04: Job form review changes: Status and Team size removed; section 02 rows are role name plus responsibility; skills moved above primary focus; section 04 renamed "Your best results" with plain labels; a one-line note under each section heading; heading card made shorter.
+- 2026-12-04: Bottom bar of the experience form made like Edit profile's (full width, "Unsaved changes", Cancel, Save), Revert removed, then both pages' bars made shorter (`ProfileEditView.vue` changed too).
+- 2026-12-04: Global header reduced from 64px to 52px (`AppHeader.vue`, `AppLayout.vue`, `app.css`, `BrowseView.vue`).
+- 2026-12-04: Add/Edit experience rebuilt as the Job form (approved plan): new `components/experience/JobFields.vue`, `jobForm.js`, `components/ui/RepeatList.vue`; four icons added; live preview, proof link and certificate removed.
+- 2026-12-04: Stitch designs for the four experience types received (six detail, six Add) in `temp/`, which `.gitignore` now ignores.
+- 2026-12-04: "Projects" removed from the navigation (`components/shell/nav.js`); the Experience detail "Entry record" panel became an attachment checklist.
 - 2026-12-03: Experience detail: added "About this experience" below the Screenshot and Certificate cards (no card, centred column, no length limit; sample text on entry 01 only). To be refined after the owner reviews it. Backend later: a long-text field and a way to write it in the form. Not committed.
 - 2026-12-03: Screenshot card made read-only (owner: no editing on the Detail page): upload removed, "No image available" shown. Adding a screenshot belongs in the Add/Edit form (not built). Compiles; no tests; not committed.
 - 2026-12-03: Experience detail: the Description card replaced by a Screenshot card (one PNG or JPG, 2 MB, preview only, not saved); right-column cards removed and Certificate moved under the record panel; proof link moved to the top card. Storing the screenshot is a backend task. Compiles; no tests; not checked in the browser; not committed.

@@ -502,15 +502,15 @@ onMounted(() => {
     </div>
 
     <div class="sticky bottom-0 z-20 border-t-2 border-line bg-surface">
-      <div class="shell flex flex-wrap items-center justify-between gap-3 py-3">
+      <div class="shell flex flex-wrap items-center justify-between gap-3 py-2">
         <p v-if="dirty" class="t-label flex items-center gap-2" role="status">
           <span class="size-3 bg-accent" aria-hidden="true" />
           Unsaved changes
         </p>
         <span v-else aria-hidden="true" />
         <div class="flex gap-3">
-          <BaseButton @click="leave">Cancel</BaseButton>
-          <BaseButton type="submit" variant="primary" size="lg" icon="save" :loading="saving"
+          <BaseButton size="sm" @click="leave">Cancel</BaseButton>
+          <BaseButton type="submit" variant="primary" size="sm" icon="save" :loading="saving"
             >Save profile</BaseButton
           >
         </div>

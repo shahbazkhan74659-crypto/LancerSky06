@@ -443,7 +443,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: Experience screens are built first, frontend only, with sample data
 
-- Status: Built 2026-12-03 (not yet checked by the owner in the browser)
+- Status: Built 2026-12-03; the add and edit form was replaced by the Job form on 2026-12-04 (see below)
 - Date: 2026-12-03
 - Context: Experiences have no table or API. `C:\LancerSky_Frontend` has a list page and one form view for adding and editing.
 - Decision (owner): copy the screens visually, frontend only: the list with sample data; the add page; the edit page at one fixed sample address shaped `/experience/{name}/edit`, to become dynamic with the backend. Edit and Delete on each card sit in a three-dot menu.
@@ -467,3 +467,30 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision (owner): remove the right-column cards (proof of work, on your profile, other entries with Previous and Next) and the Description card; show the proof link in the top card; add a screenshot area beside the certificate, the same height; allow no editing on the page (an upload box tried first was removed); add a long explanation with no length limit below, without a card, in a centred column.
 - Reasoning: A detail page only shows (owner). For the other changes none was given beyond the owner's wishes.
 - Consequences: The page no longer has Previous or Next, so the reason given for one address per entry no longer applies; the addresses stay. The screenshot and the explanation need fields in the form, columns on `experiences` (the planned table has neither) and, for the screenshot, private storage. "No length limit" is still bounded by PHP's request size limits once saved.
+
+## Decision: Experiences have four types, each with its own layout and form
+
+- Status: Decided 2026-12-04; only the Job form is built (frontend only)
+- Date: 2026-12-04
+- Context: One generic experience form and detail page could not describe a job, a freelance project, an internship and a personal project equally well. The owner designed the screens in Stitch (six detail layouts and six Add layouts, kept in the ignored `temp/` folder).
+- Decision (owner): types Job, Freelance, Internship and Projects, chosen with a horizontal selector. Freelance uses three layouts (Logo or Thumbnail design; Frontend design or full website; client's small projects and SEO). The type is locked when editing. While adding, typed values are kept per type when switching. No live preview. Frontend only for now. First pass: the Job form only, with the selector not working.
+- Reasoning: Each kind of experience needs different facts (owner).
+- Consequences: Selector locking and per-type values are not built yet. Open: where video editing belongs (Claude assumed Logo and Thumbnail, not confirmed). Storage is not decided; options discussed were one table with `type`, shared columns and a JSON `details` column (Claude's recommendation), nullable columns, a table per type, or polymorphic relations.
+
+## Decision: The Job form was simplified after review
+
+- Status: Built 2026-12-04, frontend only
+- Date: 2026-12-04
+- Context: The owner reviewed the Job form built from the Stitch design.
+- Decision (owner): remove the Status field (it duplicated "Ongoing / Present") and Team size; several roles at one company are entered as rows of role name plus responsibility in section 02, not as separate positions; technical skills come above primary focus; section 04 reworded in plain words; a one-line note under every section heading; no Revert button; the bottom bar matches Edit profile's and both are shorter.
+- Reasoning: Status: the checkbox already answers it. Section 04: it could not be understood by looking at it. For the others none was given beyond the owner's wishes.
+- Consequences: "Current role" or "Completed" must be derived from the end date, not stored. The design has no proof link or certificate, so the form no longer has them, while the detail page and the planned `experiences` table still do: to be settled before the backend. About is limited to 1,200 characters in the form, but the detail page's long explanation was decided to have no length limit: also to be settled.
+
+## Decision: "Projects" removed from the navigation; a shorter global header
+
+- Status: Built 2026-12-04
+- Date: 2026-12-04
+- Decision (owner): remove the Projects item from the header navigation, and reduce the header's height in two steps, from 64px to 52px.
+- Reasoning: None given.
+- Consequences: Six nav items. Anything that depends on the header height (content padding, scroll offset, Browse's full-height card) uses 3.25rem.
+
