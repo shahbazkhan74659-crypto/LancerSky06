@@ -1,5 +1,5 @@
 <script setup>
-// The cards only a Job entry has (02 to 05). `form` is the parent's reactive object and the
+// The cards only a Job entry has (03 to 06). `form` is the parent's reactive object and the
 // inputs write straight into it.
 import BaseField from '@/components/ui/BaseField.vue'
 import RepeatList from '@/components/ui/RepeatList.vue'
@@ -12,7 +12,7 @@ defineProps({ form: { type: Object, required: true } })
 
 <template>
   <section class="card">
-    <SectionHead index="02" title="Role &amp; responsibilities" subtitle="Which roles did you hold, and what did you look after in each one?">
+    <SectionHead index="03" title="Role &amp; responsibilities" subtitle="Which roles did you hold, and what did you look after in each one?">
       <span class="t-micro text-muted"
         >{{ form.responsibilities.length }} / {{ JOB_LIMITS.responsibilities }} rows</span
       >
@@ -45,7 +45,7 @@ defineProps({ form: { type: Object, required: true } })
   </section>
 
   <section class="card">
-    <SectionHead index="03" title="Speciality &amp; skills" subtitle="The tools you used and the kind of work you did most.">
+    <SectionHead index="04" title="Speciality &amp; skills" subtitle="The tools you used and the kind of work you did most.">
       <span class="t-micro text-muted">Tags &amp; focus</span>
     </SectionHead>
     <div class="flex flex-col gap-5 p-5">
@@ -70,7 +70,7 @@ defineProps({ form: { type: Object, required: true } })
 
   <section class="card">
     <SectionHead
-      index="04"
+      index="05"
       title="Your best results"
       subtitle="Optional. What got better because of your work? For example: billing became 42% faster."
     >
@@ -113,7 +113,7 @@ defineProps({ form: { type: Object, required: true } })
   </section>
 
   <section class="card">
-    <SectionHead index="05" title="Career timeline" subtitle="Optional. Important moments in order, such as joining or a promotion.">
+    <SectionHead index="06" title="Career timeline" subtitle="Optional. Important moments in order, such as joining or a promotion.">
       <span class="t-micro text-muted"
         >{{ form.milestones.length }} / {{ JOB_LIMITS.milestones }} milestones</span
       >

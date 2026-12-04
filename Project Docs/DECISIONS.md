@@ -521,3 +521,21 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Reasoning: None given. The owner said they have a plan that these steps move towards.
 - Consequences: Replaces the month fields and the checkbox described in the earlier decisions: "current" can now only be read from an empty End date. The service lists and "Other" are Claude's wording; "Micro-sites" is treated as its own service (not confirmed). One engagement list had been made for the three layouts and is gone with the field.
 
+## Decision: Every experience has a short description, limited to 200 characters
+
+- Status: Built 2026-12-04, frontend only
+- Date: 2026-12-04
+- Context: The list cards showed a description that no form asked for.
+- Decision (owner): add a Description section as section 02 on every form, with a limit of 200 characters.
+- Reasoning: Claude measured the mock descriptions (longest 172); the owner chose 200.
+- Consequences: The backend needs a description column of at least 200 characters, validated in Laravel.
+
+## Decision: Six detail layouts, driven by the same data as the forms
+
+- Status: Built 2026-12-04, frontend only (not yet checked in the browser by Claude)
+- Date: 2026-12-04
+- Context: The owner designed a detail layout for each type in Stitch. The forms had since changed.
+- Decision (owner): build all six; replace the old sample entries with the designs' six; the Entry record shows the designs' facts without repeating the first card; Edit opens each entry's own filled form with the type locked; dates show as month and year.
+- Reasoning: Owner's choices, following Claude's recommendations.
+- Consequences: Replaces the earlier detail page decisions (screenshot and certificate cards for every entry, the "Added / Not added" checklist). Where a design asked for something no form collects (Engagement, Team size, Job and Freelance Status, completion ticks, a timeline summary) it was left out. A sample entry has the form's shape, which is a likely starting point for the stored data; storage itself is still undecided.
+

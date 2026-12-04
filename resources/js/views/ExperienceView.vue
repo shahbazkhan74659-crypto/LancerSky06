@@ -1,9 +1,8 @@
 <script setup>
-// The experience register. Frontend only: the entries are sample data (data/sample.js),
-// because there is no experiences table or API yet. Add opens the form page. A title opens the
-// entry's detail page. Each card has a
-// three-dot menu: View opens the detail page; the first entry's Edit opens the one sample edit
-// page; the other Edit items and Delete do nothing until the backend exists. The town comes from the real profile.
+// The experience register. Frontend only: the entries are sample data
+// (data/experienceSamples.js), because there is no experiences table or API yet. Add opens the
+// form page; a title or "View" opens the entry's detail page; "Edit" opens its form, filled.
+// Delete does nothing until the backend exists. The town comes from the real profile.
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -22,12 +21,13 @@ import PageLink from '@/components/ui/PageLink.vue'
 import PageStrip from '@/components/ui/PageStrip.vue'
 import ProgressBar from '@/components/ui/ProgressBar.vue'
 import { LIMITS } from '@/data/constants'
-import { sampleExperiences } from '@/data/sample'
+import { experienceSamples } from '@/data/experienceSamples'
 import { useProfileStore } from '@/stores/profile'
-import { pad2, plural } from '@/utils/format'
+import { organisation, period, typeLabel } from '@/utils/experience'
+import { displayUrl, pad2, plural } from '@/utils/format'
 
 const profileStore = useProfileStore()
-const items = sampleExperiences
+const items = experienceSamples
 const isFull = items.length >= LIMITS.experiencesMax
 const percent = Math.round((items.length / LIMITS.experiencesMax) * 100)
 const town = computed(() => profileStore.profile?.city ?? '')
@@ -121,7 +121,7 @@ const menuItem =
       <ol class="flex flex-col gap-5">
         <li
           v-for="(item, index) in items"
-          :key="item.id"
+          :key="item.slug"
           class="card flex flex-col gap-4 p-5 md:flex-row"
         >
           <span class="font-display text-4xl leading-none font-bold text-link md:w-20">{{
@@ -129,9 +129,9 @@ const menuItem =
           }}</span>
           <div class="min-w-0 flex-1">
             <p class="flex flex-wrap items-center gap-2">
-              <BaseChip>{{ item.org }}</BaseChip
-              ><span class="t-micro text-accent-ink">{{ item.period }}</span
-              ><BaseChip v-if="item.tag" tone="success">{{ item.tag }}</BaseChip>
+              <BaseChip v-if="organisation(item)">{{ organisation(item) }}</BaseChip
+              ><span class="t-micro text-accent-ink">{{ period(item) }}</span
+              ><BaseChip tone="success">{{ typeLabel(item) }}</BaseChip>
             </p>
             <h2 class="t-h2 mt-2 normal-case!">
               <RouterLink
@@ -144,12 +144,12 @@ const menuItem =
             <p class="mt-1 max-w-3xl text-sm text-muted">{{ item.description }}</p>
             <p class="mt-3 flex flex-wrap items-center gap-4">
               <a
-                v-if="item.proofUrl"
-                :href="item.proofUrl"
+                v-if="item.link"
+                :href="item.link"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="t-micro flex items-center gap-1 py-1 text-link"
-                ><BaseIcon name="open_in_new" :size="15" /> Proof of work</a
+                class="t-micro flex items-center gap-1 py-1 break-all text-link"
+                ><BaseIcon name="open_in_new" :size="15" /> {{ displayUrl(item.link) }}</a
               >
               <span v-if="item.location" class="t-micro text-subtle">{{ item.location }}</span>
             </p>
@@ -178,7 +178,7 @@ const menuItem =
                   </DropdownMenuItem>
                   <DropdownMenuItem as-child>
                     <PageLink
-                      :to="item.id === 'exp-ledger' ? { name: 'experience-edit' } : null"
+                      :to="{ name: 'experience-edit', params: { slug: item.slug } }"
                       :class="menuItem"
                     >
                       <BaseIcon name="edit" :size="18" /> Edit

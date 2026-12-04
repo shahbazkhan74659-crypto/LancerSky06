@@ -12,6 +12,8 @@ export const LIMITS = {
   description: 1000,
   fileBytes: 2 * 1024 * 1024,
   experienceTitle: 100,
+  // The short text on an experience list card.
+  experienceSummary: 200,
   serviceTitle: 80,
   serviceSummary: 140,
   serviceTags: 8,

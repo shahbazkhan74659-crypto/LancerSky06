@@ -1,5 +1,5 @@
 <script setup>
-// The cards only an Internship entry has (02 to 04). `form` is the parent's reactive object and
+// The cards only an Internship entry has (03 to 05). `form` is the parent's reactive object and
 // the inputs write straight into it.
 import BaseField from '@/components/ui/BaseField.vue'
 import RepeatList from '@/components/ui/RepeatList.vue'
@@ -15,7 +15,7 @@ defineProps({ form: { type: Object, required: true } })
 <template>
   <section class="card">
     <SectionHead
-      index="02"
+      index="03"
       title="What I worked on"
       subtitle="The tasks you did or helped with, one per row."
     >
@@ -45,7 +45,7 @@ defineProps({ form: { type: Object, required: true } })
 
   <section class="card">
     <SectionHead
-      index="03"
+      index="04"
       title="Certificate"
       subtitle="Optional. A photo or scan of your completion certificate. Images only, no PDF."
     />
@@ -56,7 +56,7 @@ defineProps({ form: { type: Object, required: true } })
 
   <section class="card">
     <SectionHead
-      index="04"
+      index="05"
       title="Projects built here"
       subtitle="Optional. What you built during the internship, with the tech stack and tools you used."
     >

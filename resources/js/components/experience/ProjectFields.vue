@@ -1,5 +1,5 @@
 <script setup>
-// The cards only a Projects entry has (02 to 05). `form` is the parent's reactive object and the
+// The cards only a Projects entry has (03 to 06). `form` is the parent's reactive object and the
 // inputs write straight into it.
 import BaseField from '@/components/ui/BaseField.vue'
 import RepeatList from '@/components/ui/RepeatList.vue'
@@ -21,7 +21,7 @@ const STACK = [
 <template>
   <section class="card">
     <SectionHead
-      index="02"
+      index="03"
       title="Problem statement"
       subtitle="What problem does this project solve, and for whom?"
     />
@@ -41,7 +41,7 @@ const STACK = [
 
   <section class="card">
     <SectionHead
-      index="03"
+      index="04"
       title="Screenshot"
       subtitle="Optional. One wide picture of the project in use."
     />
@@ -52,7 +52,7 @@ const STACK = [
 
   <section class="card">
     <SectionHead
-      index="04"
+      index="05"
       title="Tech stack"
       subtitle="The technologies used, grouped by where they run."
     />
@@ -70,7 +70,7 @@ const STACK = [
 
   <section class="card">
     <SectionHead
-      index="05"
+      index="06"
       title="Key features"
       subtitle="Optional. The main things your project can do."
     >

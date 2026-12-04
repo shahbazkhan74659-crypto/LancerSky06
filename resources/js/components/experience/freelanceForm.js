@@ -10,7 +10,7 @@ export const FREELANCE_LIMITS = {
   seoDeliverables: 8,
 }
 
-// The cards each sub-type shows after Basics, in order. They are numbered from 02 in this order.
+// The cards each sub-type shows after Description, in order. They are numbered from 03 in this order.
 export const FREELANCE_CARDS = {
   logo: ['brief', 'deliverables', 'gallery', 'services', 'outcome'],
   website: ['screenshot', 'stack', 'brief', 'deliverables', 'outcome'],

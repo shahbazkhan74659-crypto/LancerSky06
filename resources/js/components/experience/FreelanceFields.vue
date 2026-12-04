@@ -41,7 +41,7 @@ const HEADINGS = {
 <template>
   <section v-for="(card, position) in FREELANCE_CARDS[kind]" :key="card" class="card">
     <SectionHead
-      :index="pad2(position + 2)"
+      :index="pad2(position + 3)"
       :title="HEADINGS[card][0]"
       :subtitle="HEADINGS[card][1]"
     />

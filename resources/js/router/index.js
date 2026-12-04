@@ -3,7 +3,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 import { setScreen } from '@/composables/useAuthScreen'
-import { sampleEditSlug, sampleExperiences } from '@/data/sample'
+import { experienceSamples } from '@/data/experienceSamples'
 import AppLayout from '@/layouts/AppLayout.vue'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -14,6 +14,10 @@ import ExperienceView from '@/views/ExperienceView.vue'
 import HomeView from '@/views/HomeView.vue'
 import ProfileEditView from '@/views/ProfileEditView.vue'
 import ProfileView from '@/views/ProfileView.vue'
+
+// An unknown name goes back to the list.
+const knownExperience = (to) =>
+  experienceSamples.some((entry) => entry.slug === to.params.slug) || { name: 'experience' }
 
 export const routes = [
   { path: '/login', name: 'login', component: AuthLayout },
@@ -40,21 +44,20 @@ export const routes = [
         meta: { nav: 'profile' },
       },
       {
-        // One fixed sample address until experiences are stored.
-        path: `experience/${sampleEditSlug}/edit`,
-        name: 'experience-edit',
-        component: ExperienceFormView,
-        props: { id: 'exp-ledger' },
-        meta: { nav: 'profile' },
-      },
-      {
-        // One page per sample entry; an unknown name goes back to the list.
+        // One page and one filled form per sample entry.
         path: 'experience/:slug',
         name: 'experience-detail',
         component: ExperienceDetailView,
         props: true,
-        beforeEnter: (to) =>
-          sampleExperiences.some((entry) => entry.slug === to.params.slug) || { name: 'experience' },
+        beforeEnter: knownExperience,
+        meta: { nav: 'profile' },
+      },
+      {
+        path: 'experience/:slug/edit',
+        name: 'experience-edit',
+        component: ExperienceFormView,
+        props: true,
+        beforeEnter: knownExperience,
         meta: { nav: 'profile' },
       },
     ],
