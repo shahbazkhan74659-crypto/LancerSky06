@@ -1,17 +1,12 @@
 <script setup>
 // The cards only an Internship entry has (02 to 04). `form` is the parent's reactive object and
-// the inputs write straight into it. The picked certificate stays in the page: only its name and
-// size are shown, and nothing is uploaded yet.
-import BaseButton from '@/components/ui/BaseButton.vue'
+// the inputs write straight into it.
 import BaseField from '@/components/ui/BaseField.vue'
-import BaseIcon from '@/components/ui/BaseIcon.vue'
-import FileDrop from '@/components/ui/FileDrop.vue'
 import RepeatList from '@/components/ui/RepeatList.vue'
 import SectionHead from '@/components/ui/SectionHead.vue'
 import TagInput from '@/components/ui/TagInput.vue'
-import { IMAGE_TYPES } from '@/utils/files'
-import { formatBytes } from '@/utils/format'
 
+import ImageAttach from './ImageAttach.vue'
 import { INTERNSHIP_LIMITS, newBuiltProject, newWorkItem } from './internshipForm'
 
 defineProps({ form: { type: Object, required: true } })
@@ -54,24 +49,8 @@ defineProps({ form: { type: Object, required: true } })
       title="Certificate"
       subtitle="Optional. A photo or scan of your completion certificate. Images only, no PDF."
     />
-    <div class="flex flex-col gap-3 p-5">
-      <FileDrop
-        label="Drop or select a certificate image"
-        hint="JPG or PNG up to 2 MB"
-        :types="IMAGE_TYPES"
-        @select="form.certificate = $event"
-      />
-      <div v-if="form.certificate" class="card flex flex-wrap items-center gap-3 p-3">
-        <span class="bg-plinth p-2 text-plinth-ink"><BaseIcon name="description" /></span>
-        <p class="min-w-0 flex-1">
-          <span class="t-label block break-all normal-case">{{ form.certificate.name }}</span
-          ><span class="t-micro text-muted">{{ formatBytes(form.certificate.size) }}</span>
-        </p>
-        <BaseButton variant="danger" size="sm" @click="form.certificate = null">Remove</BaseButton>
-      </div>
-      <p class="flex gap-2 border-l-4 border-primary bg-well p-3 text-[13px] text-muted">
-        <BaseIcon name="lock" :size="16" /> Private. Only you will see it. Nothing is saved yet.
-      </p>
+    <div class="p-5">
+      <ImageAttach v-model="form.certificate" label="Drop or select a certificate image" />
     </div>
   </section>
 

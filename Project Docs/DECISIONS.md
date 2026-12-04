@@ -470,7 +470,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: Experiences have four types, each with its own layout and form
 
-- Status: Decided 2026-12-04; the Job and Internship forms are built (frontend only)
+- Status: Decided 2026-12-04; the Job, Internship and Projects forms are built (frontend only)
 - Date: 2026-12-04
 - Context: One generic experience form and detail page could not describe a job, a freelance project, an internship and a personal project equally well. The owner designed the screens in Stitch (six detail layouts and six Add layouts, kept in the ignored `temp/` folder).
 - Decision (owner): types Job, Freelance, Internship and Projects, chosen with a horizontal selector. Freelance uses three layouts (Logo or Thumbnail design; Frontend design or full website; client's small projects and SEO). The type is locked when editing. While adding, typed values are kept per type when switching. No live preview. Frontend only for now. First pass: the Job form only, with the selector not working.
@@ -502,4 +502,13 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision (owner): no mentor field; project tags cover both tech stack and tools and have no limit on their number; each project gets one URL, a GitHub repo or a live site, below the tags. "Department / team" is Claude's choice for the field that replaced the mentor.
 - Reasoning: None given.
 - Consequences: With the backend, the server should still cap the number of tags to stop oversized requests (to be chosen), and accept only `http` and `https` links. One link per project: a project with both a repo and a live site can record only one.
+
+## Decision: The Projects form follows its design as it is
+
+- Status: Built 2026-12-04, frontend only; the owner said it needs no changes
+- Date: 2026-12-04
+- Context: The design has a Status dropdown beside "Ongoing / Present", the kind of duplicate removed from the Job form, and Team, Platform and Version fields.
+- Decision (owner): keep Status as designed (to be refined later if needed), keep Team, Platform and Version, and put no limit on the number of tech stack tags.
+- Reasoning: Claude recommended keeping Status because "Live" and "Archived" say something the checkbox cannot. The owner gave no further reason.
+- Consequences: Status can contradict the dates (for example "In progress" with an end date). With the backend, the server should cap the number of tags.
 

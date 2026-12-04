@@ -1,0 +1,29 @@
+<script setup>
+// Pick one private image (JPG or PNG up to 2 MB). The file stays in the page: only its name and
+// size are shown, and nothing is uploaded yet.
+import BaseButton from '@/components/ui/BaseButton.vue'
+import BaseIcon from '@/components/ui/BaseIcon.vue'
+import FileDrop from '@/components/ui/FileDrop.vue'
+import { IMAGE_TYPES } from '@/utils/files'
+import { formatBytes } from '@/utils/format'
+
+const file = defineModel({ type: Object, default: null })
+defineProps({ label: { type: String, required: true } })
+</script>
+
+<template>
+  <div class="flex flex-col gap-3">
+    <FileDrop :label="label" hint="JPG or PNG up to 2 MB" :types="IMAGE_TYPES" @select="file = $event" />
+    <div v-if="file" class="card flex flex-wrap items-center gap-3 p-3">
+      <span class="bg-plinth p-2 text-plinth-ink"><BaseIcon name="description" /></span>
+      <p class="min-w-0 flex-1">
+        <span class="t-label block break-all normal-case">{{ file.name }}</span
+        ><span class="t-micro text-muted">{{ formatBytes(file.size) }}</span>
+      </p>
+      <BaseButton variant="danger" size="sm" @click="file = null">Remove</BaseButton>
+    </div>
+    <p class="flex gap-2 border-l-4 border-primary bg-well p-3 text-[13px] text-muted">
+      <BaseIcon name="lock" :size="16" /> Private. Only you will see it. Nothing is saved yet.
+    </p>
+  </div>
+</template>

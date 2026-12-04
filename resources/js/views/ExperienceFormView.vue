@@ -1,7 +1,7 @@
 <script setup>
 // Add an experience (/experience/new) and edit one (a fixed sample address for now, see the
-// router). The type selector switches between forms; Job and Internship are built, Freelance and
-// Projects are not. Typed values are kept when switching. Frontend only: "Save experience" and
+// router). The type selector switches between forms; Job, Internship and Projects are built,
+// Freelance is not. Typed values are kept when switching. Frontend only: "Save experience" and
 // "Delete entry" do nothing, and nothing is validated or stored, because there is no experiences
 // table or API yet. Edit mode starts from the sample entry named by `id`, which is a Job.
 import { computed, reactive, ref, watch } from 'vue'
@@ -10,6 +10,8 @@ import { RouterLink } from 'vue-router'
 import InternshipFields from '@/components/experience/InternshipFields.vue'
 import { newBuiltProject, newWorkItem } from '@/components/experience/internshipForm'
 import JobFields from '@/components/experience/JobFields.vue'
+import ProjectFields from '@/components/experience/ProjectFields.vue'
+import { newFeature } from '@/components/experience/projectsForm'
 import {
   JOB_LIMITS,
   newAchievement,
@@ -39,6 +41,7 @@ const TYPES = [
 ]
 const EMPLOYMENT_TYPES = ['Full-time', 'Part-time', 'Contract']
 const MODES = ['On-site', 'Remote', 'Hybrid']
+const PROJECT_STATUSES = ['In progress', 'Live / Shipped', 'Archived']
 
 // What differs between the forms that are built. A type missing here has no form yet.
 const FORMS = {
@@ -48,6 +51,8 @@ const FORMS = {
     titleLabel: 'Job title / post',
     titlePlaceholder: 'e.g. Frontend Developer',
     companyPlaceholder: 'e.g. Silvassa Textiles Ltd',
+    linkLabel: 'Company link (URL)',
+    linkPlaceholder: 'https://example.in',
     aboutNumber: '06',
     aboutNote: 'Optional. Tell the story of this job in your own words.',
     aboutPlaceholder:
@@ -59,9 +64,22 @@ const FORMS = {
     titleLabel: 'Post / intern role',
     titlePlaceholder: 'e.g. UI/UX Design Intern',
     companyPlaceholder: 'e.g. DNH Commerce Hub',
+    linkLabel: 'Company link (URL)',
+    linkPlaceholder: 'https://example.in',
     aboutNumber: '05',
     aboutNote: 'Optional. What you learned, in your own words.',
     aboutPlaceholder: 'Reflect on what you learned from the team and the work...',
+  },
+  projects: {
+    intro: 'Record a personal project: the problem, the tech stack and its key features.',
+    basics: 'The main facts: what the project is called and when you worked on it.',
+    titleLabel: 'Project title',
+    titlePlaceholder: 'e.g. Local Business Directory Engine',
+    linkLabel: 'Repository / link (URL)',
+    linkPlaceholder: 'https://github.com/you/project',
+    aboutNumber: '06',
+    aboutNote: 'Optional. Why you started it and what comes next.',
+    aboutPlaceholder: 'Write about why you started this build and what comes next...',
   },
 }
 
@@ -102,6 +120,19 @@ function initial() {
       work: [newWorkItem()],
       certificate: null,
       projects: [newBuiltProject()],
+    },
+    projects: {
+      subtitle: '',
+      status: PROJECT_STATUSES[0],
+      team: '',
+      platform: '',
+      version: '',
+      problem: '',
+      screenshot: null,
+      frontend: [],
+      backend: [],
+      database: [],
+      features: [newFeature()],
     },
   }
 }
@@ -180,7 +211,7 @@ watch(
         <section v-if="!current" class="card p-5">
           <h2 class="t-h2">{{ typeLabel }} form not built yet</h2>
           <p class="text-sm text-muted">
-            Choose Job or Internship. What you typed there is still kept.
+            Choose Job, Internship or Projects. What you typed there is still kept.
           </p>
         </section>
 
@@ -198,12 +229,20 @@ watch(
                 :placeholder="current.titlePlaceholder"
               />
               <BaseField
+                v-if="type !== 'projects'"
                 v-model="form.company"
                 label="Company"
                 icon="corporate_fare"
                 maxlength="80"
                 required
                 :placeholder="current.companyPlaceholder"
+              />
+              <BaseField
+                v-else
+                v-model="form.projects.subtitle"
+                label="Subtitle"
+                maxlength="80"
+                placeholder="e.g. Personal open-source build"
               />
               <BaseField
                 v-if="type === 'job'"
@@ -214,13 +253,13 @@ watch(
               />
               <BaseField
                 v-model="form.link"
-                label="Company link (URL)"
+                :label="current.linkLabel"
                 type="url"
                 icon="link"
-                placeholder="https://example.in"
+                :placeholder="current.linkPlaceholder"
               />
               <BaseField
-                v-if="type === 'internship'"
+                v-if="type !== 'job'"
                 v-model="form.location"
                 label="Location"
                 maxlength="40"
@@ -251,7 +290,7 @@ watch(
                   :options="EMPLOYMENT_TYPES"
                 />
               </template>
-              <template v-else>
+              <template v-else-if="type === 'internship'">
                 <BaseField v-model="form.internship.mode" label="Mode" as="select" :options="MODES" />
                 <BaseField
                   v-model="form.internship.department"
@@ -260,11 +299,38 @@ watch(
                   placeholder="e.g. Design team"
                 />
               </template>
+              <template v-else>
+                <BaseField
+                  v-model="form.projects.status"
+                  label="Status"
+                  as="select"
+                  :options="PROJECT_STATUSES"
+                />
+                <BaseField
+                  v-model="form.projects.team"
+                  label="Team"
+                  maxlength="40"
+                  placeholder="e.g. Solo"
+                />
+                <BaseField
+                  v-model="form.projects.platform"
+                  label="Platform"
+                  maxlength="40"
+                  placeholder="e.g. Web"
+                />
+                <BaseField
+                  v-model="form.projects.version"
+                  label="Version"
+                  maxlength="20"
+                  placeholder="e.g. v0.4"
+                />
+              </template>
             </div>
           </section>
 
           <JobFields v-if="type === 'job'" :form="form.job" />
-          <InternshipFields v-else :form="form.internship" />
+          <InternshipFields v-else-if="type === 'internship'" :form="form.internship" />
+          <ProjectFields v-else :form="form.projects" />
 
           <section class="card">
             <SectionHead
