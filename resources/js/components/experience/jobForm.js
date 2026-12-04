@@ -5,7 +5,6 @@ export const JOB_LIMITS = {
   skills: 10,
   achievements: 3,
   milestones: 6,
-  about: 1200,
 }
 
 // Rows need an id so that moving one keeps its inputs together.

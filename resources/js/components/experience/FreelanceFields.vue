@@ -22,6 +22,8 @@ import ImageAttach from './ImageAttach.vue'
 defineProps({
   form: { type: Object, required: true },
   kind: { type: String, required: true },
+  // Messages by "list.rowId.field", shown after Save is pressed.
+  errors: { type: Object, default: () => ({}) },
 })
 
 const HEADINGS = {
@@ -69,6 +71,7 @@ const HEADINGS = {
           <div class="grid gap-4 md:grid-cols-[18rem_minmax(0,1fr)]">
             <BaseField
               v-model="item.title"
+              :error="errors[`deliverables.${item.id}.title`]"
               label="Deliverable title"
               maxlength="80"
               placeholder="e.g. Primary wordmark and stamp"
@@ -92,6 +95,14 @@ const HEADINGS = {
           >
             <p class="t-micro text-link">Image {{ pad2(index + 1) }}</p>
             <ImageAttach v-model="slot.image" label="Drop or select an image" hide-note />
+            <p
+              v-if="errors[`gallery.${slot.id}.image`]"
+              class="t-micro flex items-center gap-1 text-danger"
+              tabindex="-1"
+              data-invalid
+            >
+              <BaseIcon name="error" :size="14" /> {{ errors[`gallery.${slot.id}.image`] }}
+            </p>
             <BaseField
               v-model="slot.caption"
               :label="`Caption for image ${index + 1}`"
@@ -155,11 +166,15 @@ const HEADINGS = {
             <div class="grid gap-4 md:grid-cols-[minmax(0,1fr)_14rem]">
               <BaseField
                 v-model="item.label"
+                :error="errors[`websiteMetrics.${item.id}.label`]"
                 label="Label"
                 maxlength="40"
                 placeholder="e.g. Mobile load time"
               />
-              <BaseField v-model="item.value" label="Value" maxlength="12" placeholder="e.g. 1.1s" />
+              <BaseField
+                v-model="item.value"
+                :error="errors[`websiteMetrics.${item.id}.value`]"
+                label="Value" maxlength="12" placeholder="e.g. 1.1s" />
             </div>
           </template>
         </RepeatList>
@@ -176,11 +191,15 @@ const HEADINGS = {
           <div class="grid gap-4 md:grid-cols-[minmax(0,1fr)_14rem]">
             <BaseField
               v-model="item.label"
+              :error="errors[`seoMetrics.${item.id}.label`]"
               label="Label"
               maxlength="40"
               placeholder="e.g. Top-3 local rankings"
             />
-            <BaseField v-model="item.value" label="Value" maxlength="12" placeholder="e.g. 14" />
+            <BaseField
+              v-model="item.value"
+              :error="errors[`seoMetrics.${item.id}.value`]"
+              label="Value" maxlength="12" placeholder="e.g. 14" />
             <BaseField
               v-model="item.note"
               class="md:col-span-2"
@@ -203,6 +222,7 @@ const HEADINGS = {
           <div class="grid gap-4 md:grid-cols-[minmax(0,1fr)_14rem]">
             <BaseField
               v-model="item.name"
+              :error="errors[`clients.${item.id}.name`]"
               label="Client name"
               maxlength="80"
               placeholder="e.g. Surat Packaging Co."

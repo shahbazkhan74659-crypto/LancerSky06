@@ -2,13 +2,25 @@
 
 ## Active
 
-**State on 2026-12-04:** **authentication is done** and **the profile is built end to end**. The app shell and Home are built (partly sample data); Browse is frontend only. **The Experience screens are frontend only.** Experiences now have four types; **all four Add forms, the filled Edit forms and the six detail layouts are built, with sample data.** The Job form work was committed and pushed (`a863f36`); the selector and Internship form were committed and pushed afterwards (`b32d251`), at the owner's request. The Projects form was committed and pushed after that (`f7d7313`), at the owner's request. The Freelance forms and the date changes were committed and pushed after that (`8dccdc1`), at the owner's request. The Description section and the detail views were committed and pushed after that (`5f6e6e3`), then two display fixes (`f6d3288`) and the date rules from the review, all at the owner's request. The experiences backend is not started.
+**State on 2026-12-04:** **authentication is done** and **the profile is built end to end**. The app shell and Home are built (partly sample data); Browse is frontend only. **The Experience screens are frontend only.** Experiences now have four types; **all four Add forms, the filled Edit forms and the six detail layouts are built, with sample data.** The Job form work was committed and pushed (`a863f36`); the selector and Internship form were committed and pushed afterwards (`b32d251`), at the owner's request. The Projects form was committed and pushed after that (`f7d7313`), at the owner's request. The Freelance forms and the date changes were committed and pushed after that (`8dccdc1`), at the owner's request. The Description section and the detail views were committed and pushed after that (`5f6e6e3`), then two display fixes (`f6d3288`) and the date rules from the review (`88df97e`), all at the owner's request. The required fields, the 2,000-character About and the Archived end date were committed and pushed after that, at the owner's request. The experiences backend is not started.
 
-- [ ] Owner: check the Internship form and the selector in the browser (switching keeps values, certificate pick and remove, locked selector on the edit page).
-- [ ] Owner: check the Job form, the shorter header and both bottom bars in the browser (dark, light, narrow).
-- [ ] Owner: confirm where video editing goes among the Freelance layouts (assumed Logo and Thumbnail).
+**Next: start the backend for all the Experience pages** (owner, 2026-12-04). The owner has checked all the experience screens. Storage and address are decided at the start of that work.
+
+- [ ] Decide how experiences are stored (one table with `type` and a JSON column plus an image table is recommended).
+- [ ] Decide whether an experience's address uses a name, an id or both.
+- [x] Required fields decided and built in the forms.
+- [x] About: 2,000 characters.
+- [x] Archived projects can have an End date.
+- [x] Limit of 15 experiences stays.
+- [x] Pictures are owner only for now (public later, if needed).
+- [ ] With the backend: cap the number of tags on the server.
+- [x] Owner: check Save and its messages on each form type, and the Archived end date, in the browser. Checked by the owner (2026-12-04).
+
+- [x] Owner: check the Internship form and the selector in the browser (switching keeps values, certificate pick and remove, locked selector on the edit page). Checked by the owner (2026-12-04).
+- [x] Owner: check the Job form, the shorter header and both bottom bars in the browser (dark, light, narrow). Checked by the owner (2026-12-04).
+- [x] Video editing goes with Logo and Thumbnail (owner, 2026-12-04).
 - [x] Job proof link and certificate: no longer an open point; the new Job detail page shows only what the Job form asks for (2026-12-04).
-- [ ] Decide the About length: the forms limit it to 1,200 characters; the earlier detail page decision said no limit (the page itself shows any length).
+- [x] About length: 2,000 characters (owner, 2026-12-04).
 
 - [ ] Owner: answer the three open questions in `PROJECT.md` (public posts, client logins, lead list or publishing first).
 - [x] Owner: choose the design for the signed-in pages (`LancerSky_Frontend`, 2026-12-01).
@@ -23,15 +35,15 @@
 ## Next
 
 - [x] Experience detail page (`experience/:slug`), frontend only with sample data (2026-12-03; not checked in the browser).
-- [ ] Owner: review the detail page in the browser (dark, light, narrow) and say what to refine, including "About this experience".
+- [x] Review of the first detail page: replaced by the six new layouts (2026-12-04); their browser check is listed below.
 - [x] Picture fields on the forms: certificate, screenshots and gallery exist on the types that use them (2026-12-04; nothing is stored).
 - [ ] Decide whether "Delete entry" stays on the view-only detail page ("Add in edit" is gone).
 - [x] Experience list page (`/experience`), frontend only with sample data (2026-12-03; not checked in the browser).
-- [ ] Owner: compare `/experience` with the source page in the browser.
+- [x] Owner: compare `/experience` with the source page in the browser. Checked by the owner (2026-12-04).
 - [x] Add experience page (`/experience/new`), frontend only, Save does nothing (2026-12-03; not checked in the browser).
 - [x] Edit experience page, one static sample address (2026-12-03; not checked in the browser).
-- [ ] With the experiences backend: make the edit address and page dynamic (slug or id to be decided).
-- [ ] Decide the experience fields before the backend (the design has organisation, period, type and location; the planned table does not).
+- [ ] With the experiences backend: the detail and edit pages read real entries (each sample already has its own address).
+- [x] Experience fields decided: the four forms (2026-12-04); how they are stored is listed above.
 
 **Experience types (2026-12-04, owner chooses when):**
 
@@ -41,10 +53,10 @@
 - [x] Create/Edit: the Projects form (2026-12-04; the owner said it needs no changes).
 - [x] Create/Edit: the three Freelance forms with their sub-selector (2026-12-04; not checked in the browser by Claude).
 - [ ] Decide the "Client link" field: keep, rename to "Client or work link", or drop it on Frontend & Website, which also has a live page URL.
-- [ ] Owner: confirm the dates and removed fields are right on every form (the owner mentioned mismatching screens).
+- [x] Owner: confirm the dates and removed fields are right on every form (the owner mentioned mismatching screens). Checked by the owner (2026-12-04).
 - [x] Detail pages for each type from the Stitch designs, with filled Edit forms (2026-12-04; not checked in the browser by Claude).
-- [ ] Owner: check the list, the six detail pages and the six edit pages in the browser (dark, light, narrow).
-- [ ] Decide what an Archived project with no end date should show (it shows "Present" now).
+- [x] Owner: check the list, the six detail pages and the six edit pages in the browser (dark, light, narrow). Checked by the owner (2026-12-04).
+- [x] Archived projects can take an End date (2026-12-04). One left empty still shows "Present".
 - [ ] With the experiences backend: refuse an end date before the start (`after_or_equal:start`); fill a project's end date on the server when it becomes Live / Shipped; connect Profile and Edit profile section 04 (its list still expects the old field names `org`, `period`, `tag`).
 - [ ] Experiences backend: table, model, policy, API, private images, then replace the sample data.
 
@@ -67,7 +79,7 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 - [ ] Owner: get a payment card for a Google Maps billing account; meanwhile use the Google Maps app for all map work.
 - [ ] Replace the sample data on Home with real data (needs the leads and profile backend).
 - [x] Profile backend: profile and profile photo (2026-12-02).
-- [ ] Experiences backend (at most 15, private certificates).
+- [ ] Experiences backend (at most 15, private images; redesign the old plan first, see `ARCHITECTURE.md`).
 - [x] Experience screens: list, add and sample edit (2026-12-03, frontend only).
 - [ ] Make the Experience screens work (create, edit, delete) and save which 3 experiences Profile shows (chosen in section 04 of Edit profile; a flag or position on `experiences` is the proposed storage, limit enforced in Laravel).
 - [x] Profile page (`/profile`) and Edit profile page (`/profile/edit`), connected to the database (2026-12-02). Data & backup and Privacy policy are inert until their pages exist; Share copies a summary.
@@ -138,6 +150,9 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 - Real email through Gmail SMTP.
 
 ### Log
+- 2026-12-04: The owner checked all the experience screens in the browser and declared the next step: the backend for all the Experience pages.
+- 2026-12-04: Docs brought up to date and stale text corrected (owner's request): old experience endpoints, rules and table marked as outdated; router, tests, sample data file and limits corrected. `PHASES.md` and `CLAUDE.md` untouched.
+- 2026-12-04: Required fields on the forms (approved plan): new `utils/experienceValidation.js`; Save shows what is missing and stores nothing. About raised to 2,000 characters; End date open for Archived projects. Components compile, a throwaway build succeeded and the six samples pass the rules; no tests; not seen in a browser by Claude (the owner checked the screens later); committed and pushed.
 - 2026-12-04: Review of whether the list and detail pages are backed by the forms (owner's request): every shown fact comes from a field or is worked out from one, and every field is shown somewhere (checked by reading the code and the sample data, not in a browser). Six gaps were found and handled: a gallery caption without a picture is now shown; "Live build" only with a live URL; a hint under End date, and the career timeline's month became a full date; the End date picker starts at the Start date; a project's End date is locked unless Live / Shipped; Profile is left unconnected until the backend. No tests; committed and pushed.
 - 2026-12-04: Six experience detail views built end to end (approved plan), frontend only: new `components/experience/detail/`, `data/experienceSamples.js`, `data/experienceOptions.js`, `utils/experience.js`; list, router and edit mode updated; old sample entries removed. Components compile, a throwaway production build succeeded and the sample data was checked against the form limits; no tests; committed and pushed.
 - 2026-12-04: "02 Description" (200 characters) added to every experience form; later cards renumbered. Committed and pushed.

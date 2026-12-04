@@ -2,9 +2,9 @@
 // Add an experience (/experience/new) and edit one (/experience/<name>/edit). The type selector
 // switches between the four forms, and Freelance has a second selector for its three layouts.
 // Typed values are kept when switching. Edit mode starts filled from the sample entry and locks
-// both selectors. Frontend only: "Save experience" and "Delete entry" do nothing, and nothing is
-// validated or stored, because there is no experiences table or API yet.
-import { computed, reactive, ref, watch } from 'vue'
+// both selectors. "Save experience" checks the required fields; nothing is stored, and "Delete
+// entry" does nothing, because there is no experiences table or API yet.
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import FreelanceFields from '@/components/experience/FreelanceFields.vue'
@@ -22,7 +22,6 @@ import JobFields from '@/components/experience/JobFields.vue'
 import ProjectFields from '@/components/experience/ProjectFields.vue'
 import { newFeature } from '@/components/experience/projectsForm'
 import {
-  JOB_LIMITS,
   newAchievement,
   newMilestone,
   newResponsibility,
@@ -45,7 +44,8 @@ import {
 } from '@/data/experienceOptions'
 import { experienceSamples } from '@/data/experienceSamples'
 import { useProfileStore } from '@/stores/profile'
-import { pad2 } from '@/utils/format'
+import { validateExperience } from '@/utils/experienceValidation'
+import { pad2, plural } from '@/utils/format'
 
 const props = defineProps({ slug: { type: String, default: '' } })
 
@@ -223,10 +223,10 @@ function initial() {
 }
 const form = reactive(initial())
 
-// A project can have an end date only once it is Live / Shipped. (With the backend the server
-// will fill it in; until then it is typed.)
+// A project still in progress has no end date. (With the backend the server will fill it in
+// when a project becomes Live / Shipped; until then it is typed.)
 const endBlocked = computed(
-  () => type.value === 'projects' && form.projects.status !== 'Live / Shipped',
+  () => type.value === 'projects' && form.projects.status === 'In progress',
 )
 // The date is shared by the types, so a blocked field only shows empty: a date typed for a job
 // is not lost by looking at the Projects form.
@@ -235,10 +235,11 @@ const endDate = computed({
   set: (value) => (form.end = value),
 })
 const endHint = computed(() => {
-  if (endBlocked.value) return 'Available when Status is Live / Shipped.'
-  return type.value === 'projects'
-    ? 'The date it went live.'
-    : 'Leave empty if still ongoing.'
+  if (endBlocked.value) return 'Available when Status is Live / Shipped or Archived.'
+  if (type.value !== 'projects') return 'Leave empty if still ongoing.'
+  return form.projects.status === 'Archived'
+    ? 'The date you stopped working on it.'
+    : 'The date it went live.'
 })
 
 // The form as it was last loaded, to tell whether anything has been typed since. Row ids are
@@ -247,7 +248,27 @@ const snapshot = () => JSON.stringify(form, (key, value) => (key === 'id' ? unde
 const loaded = ref(snapshot())
 const dirty = computed(() => snapshot() !== loaded.value)
 
+// Messages appear only after Save is pressed, then follow what is typed.
+const attempted = ref(false)
+const errors = computed(() =>
+  attempted.value ? validateExperience(form, type.value, kind.value) : {},
+)
+const problems = computed(() => Object.keys(errors.value).length)
+watch([type, kind], () => (attempted.value = false))
+
+const formElement = ref(null)
+
+/** Checks the form and shows the first thing missing. Saving itself needs the backend. */
+async function save() {
+  attempted.value = true
+  await nextTick()
+  const first = formElement.value.querySelector('[aria-invalid="true"], [data-invalid]')
+  first?.focus({ preventScroll: true })
+  first?.scrollIntoView({ block: 'center' })
+}
+
 function revert() {
+  attempted.value = false
   Object.assign(form, initial())
   loaded.value = snapshot()
 }
@@ -264,7 +285,7 @@ watch(
 </script>
 
 <template>
-  <form novalidate @submit.prevent>
+  <form ref="formElement" novalidate @submit.prevent>
     <div class="shell flex flex-col gap-6 py-6">
       <PageStrip>
         <RouterLink :to="{ name: 'experience' }" class="flex items-center gap-1 py-1 hover:text-link"
@@ -327,6 +348,7 @@ watch(
           <div class="grid gap-5 p-5 md:grid-cols-2">
             <BaseField
               v-model="form.title"
+              :error="errors.title"
               :label="current.titleLabel"
               required
               :maxlength="LIMITS.experienceTitle"
@@ -335,6 +357,7 @@ watch(
             <BaseField
               v-if="type !== 'projects'"
               v-model="form.company"
+              :error="errors.company"
               :label="type === 'freelance' ? 'Client' : 'Company'"
               icon="corporate_fare"
               maxlength="80"
@@ -376,7 +399,13 @@ watch(
               maxlength="40"
               placeholder="e.g. Vapi"
             />
-            <BaseField v-model="form.start" label="Start date" type="date" required />
+            <BaseField
+              v-model="form.start"
+              label="Start date"
+              type="date"
+              required
+              :error="errors.start"
+            />
             <BaseField
               v-model="endDate"
               label="End date"
@@ -451,10 +480,13 @@ watch(
             index="02"
             title="Description"
             subtitle="Shown on your experience list card."
-          />
+          >
+            <span class="t-micro text-muted">* Required</span>
+          </SectionHead>
           <div class="p-5">
             <BaseField
               v-model="form.description"
+              :error="errors.description"
               label="Description"
               hide-label
               as="textarea"
@@ -467,10 +499,14 @@ watch(
           </div>
         </section>
 
-        <JobFields v-if="type === 'job'" :form="form.job" />
-        <InternshipFields v-else-if="type === 'internship'" :form="form.internship" />
-        <ProjectFields v-else-if="type === 'projects'" :form="form.projects" />
-        <FreelanceFields v-else :form="form.freelance" :kind="kind" />
+        <JobFields v-if="type === 'job'" :form="form.job" :errors="errors" />
+        <InternshipFields
+          v-else-if="type === 'internship'"
+          :form="form.internship"
+          :errors="errors"
+        />
+        <ProjectFields v-else-if="type === 'projects'" :form="form.projects" :errors="errors" />
+        <FreelanceFields v-else :form="form.freelance" :kind="kind" :errors="errors" />
 
         <section class="card">
           <SectionHead
@@ -486,7 +522,7 @@ watch(
               as="textarea"
               rows="5"
               counter
-              :maxlength="JOB_LIMITS.about"
+              :maxlength="LIMITS.experienceAbout"
               :placeholder="current.aboutPlaceholder"
             />
           </div>
@@ -496,11 +532,17 @@ watch(
 
     <div class="sticky bottom-0 z-20 border-t-2 border-line bg-surface">
       <div class="shell flex flex-wrap items-center justify-between gap-3 py-2">
-        <!-- Saving and deleting need the backend; those buttons do nothing until then. -->
+        <!-- Save only checks the form: storing and deleting need the backend. -->
         <div class="flex flex-wrap items-center gap-4">
           <p v-if="dirty" class="t-label flex items-center gap-2" role="status">
             <span class="size-3 bg-accent" aria-hidden="true" />
             Unsaved changes
+          </p>
+          <p v-if="problems" class="t-label text-danger" role="status">
+            {{ plural(problems, 'field needs attention', 'fields need attention') }}
+          </p>
+          <p v-else-if="attempted" class="t-label text-success" role="status">
+            Nothing is missing. Saving comes with the backend.
           </p>
           <button v-if="slug" type="button" class="t-micro py-1 text-danger underline">
             Delete entry
@@ -508,7 +550,9 @@ watch(
         </div>
         <div class="flex flex-wrap gap-3">
           <BaseButton size="sm" :to="{ name: 'experience' }">Cancel</BaseButton>
-          <BaseButton variant="primary" size="sm" icon="save">Save experience</BaseButton>
+          <BaseButton variant="primary" size="sm" icon="save" @click="save"
+            >Save experience</BaseButton
+          >
         </div>
       </div>
     </div>

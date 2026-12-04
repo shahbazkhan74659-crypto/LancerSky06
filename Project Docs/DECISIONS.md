@@ -189,7 +189,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: Experiences replace the experience level; certificates are private files
 
-- Status: Decided
+- Status: Decided; the field list (name, description, one link, one certificate) was replaced on 2026-12-04 by four types with their own fields (see below). The limit of 15 and owner-only pictures still stand
 - Date: 2026-11-26
 - Context: A Beginner/Intermediate/Expert level says little about a freelancer.
 - Decision (owner): drop `profiles.experience_level`; add an `experiences` table owned by the user, with required name and description, one optional proof-of-work link and one optional certificate image (jpg, jpeg, png, max 2 MB), at most 15 per user. Certificates are owner only for now.
@@ -546,5 +546,15 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Context: A review found that an empty End date reads as "Present", that End could be earlier than Start, that a project's Status could contradict its dates, and that Profile shows no experiences.
 - Decision (owner): keep the empty-means-ongoing rule and explain it with a hint; make the remaining month field a full date; limit the End date picker to the Start date onwards, with no warning message for now; allow a project's End date only when it is Live / Shipped, typed by hand until the server can fill it; leave Profile as it is until the backend.
 - Reasoning: For the picker the owner expects it to be enough. For Profile, Claude pointed out that sample entries on the real Profile would look like the owner's own. No other reasons were given.
-- Consequences: The browser limit is not a guarantee, so the server must check the order. An Archived project cannot hold an end date and therefore shows "Present" (open).
+- Consequences: The browser limit is not a guarantee, so the server must check the order. An Archived project cannot hold an end date and therefore shows "Present".
+- Change (owner, later the same day): Archived projects can have an End date; it is locked only while a project is "In progress".
+
+## Decision: What an experience requires, and other choices before the backend
+
+- Status: Required fields, About length and Archived date built 2026-12-04 (frontend only); storage and address not decided
+- Date: 2026-12-04
+- Context: Eight questions had to be settled before designing the experiences table.
+- Decision (owner): require title, description, start date and company or client (not on Projects), and a main field in a partly filled row; End date, Subtitle, Certificate and Link stay optional. About is 2,000 characters (replaces 1,200, and the earlier "no length limit"). Archived projects can have an End date. The limit stays at 15. Pictures are visible only to their owner for now, possibly public later. A cap on the number of tags waits for the backend. Storage and address are to be decided next.
+- Reasoning: The required set is Claude's proposal (what the list card needs, so an entry can be saved quickly), agreed by the owner.
+- Consequences: Laravel must repeat every rule, since the browser check can be bypassed. A gallery caption without an image is now refused by Save (the detail page can still display one). Public pictures later need a new access rule.
 

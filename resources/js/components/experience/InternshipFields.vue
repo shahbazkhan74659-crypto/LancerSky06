@@ -9,7 +9,11 @@ import TagInput from '@/components/ui/TagInput.vue'
 import ImageAttach from './ImageAttach.vue'
 import { INTERNSHIP_LIMITS, newBuiltProject, newWorkItem } from './internshipForm'
 
-defineProps({ form: { type: Object, required: true } })
+defineProps({
+  form: { type: Object, required: true },
+  // Messages by "list.rowId.field", shown after Save is pressed.
+  errors: { type: Object, default: () => ({}) },
+})
 </script>
 
 <template>
@@ -75,6 +79,7 @@ defineProps({ form: { type: Object, required: true } })
           <div class="grid gap-4 md:grid-cols-[minmax(0,1fr)_14rem]">
             <BaseField
               v-model="item.name"
+              :error="errors[`builtProjects.${item.id}.name`]"
               label="Project name"
               maxlength="80"
               placeholder="e.g. Vapi Trade Directory"

@@ -14,6 +14,7 @@ export const LIMITS = {
   experienceTitle: 100,
   // The short text on an experience list card.
   experienceSummary: 200,
+  experienceAbout: 2000,
   serviceTitle: 80,
   serviceSummary: 140,
   serviceTags: 8,

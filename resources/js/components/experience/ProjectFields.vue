@@ -9,7 +9,11 @@ import TagInput from '@/components/ui/TagInput.vue'
 import ImageAttach from './ImageAttach.vue'
 import { PROJECT_LIMITS, newFeature } from './projectsForm'
 
-defineProps({ form: { type: Object, required: true } })
+defineProps({
+  form: { type: Object, required: true },
+  // Messages by "list.rowId.field", shown after Save is pressed.
+  errors: { type: Object, default: () => ({}) },
+})
 
 const STACK = [
   { key: 'frontend', label: 'Frontend', placeholder: 'e.g. Vue.js, Tailwind CSS...' },
@@ -89,6 +93,7 @@ const STACK = [
           <div class="grid gap-4 md:grid-cols-[18rem_minmax(0,1fr)]">
             <BaseField
               v-model="item.title"
+              :error="errors[`features.${item.id}.title`]"
               label="Feature title"
               maxlength="60"
               placeholder="e.g. Instant town and GIDC index"

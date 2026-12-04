@@ -7,7 +7,11 @@ import SectionHead from '@/components/ui/SectionHead.vue'
 import TagInput from '@/components/ui/TagInput.vue'
 import { JOB_LIMITS, newAchievement, newMilestone, newResponsibility } from './jobForm'
 
-defineProps({ form: { type: Object, required: true } })
+defineProps({
+  form: { type: Object, required: true },
+  // Messages by "list.rowId.field", shown after Save is pressed.
+  errors: { type: Object, default: () => ({}) },
+})
 </script>
 
 <template>
@@ -34,6 +38,7 @@ defineProps({ form: { type: Object, required: true } })
             />
             <BaseField
               v-model="item.text"
+              :error="errors[`responsibilities.${item.id}.text`]"
               label="Responsibility"
               maxlength="160"
               placeholder="Describe a core responsibility or system you owned..."
@@ -89,12 +94,14 @@ defineProps({ form: { type: Object, required: true } })
           <div class="grid gap-4 md:grid-cols-[minmax(0,1fr)_14rem]">
             <BaseField
               v-model="item.label"
+              :error="errors[`achievements.${item.id}.label`]"
               label="What got better?"
               maxlength="40"
               placeholder="e.g. Billing speed"
             />
             <BaseField
               v-model="item.value"
+              :error="errors[`achievements.${item.id}.value`]"
               label="By how much?"
               maxlength="12"
               placeholder="e.g. 42%"
@@ -129,6 +136,7 @@ defineProps({ form: { type: Object, required: true } })
           <div class="grid gap-4 md:grid-cols-2">
             <BaseField
               v-model="item.title"
+              :error="errors[`milestones.${item.id}.title`]"
               label="Milestone title"
               maxlength="80"
               placeholder="e.g. Joined as Junior Frontend Developer"
