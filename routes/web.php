@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\SessionController;
+use App\Http\Controllers\ExperienceController;
+use App\Http\Controllers\ExperienceImageController;
 use App\Http\Controllers\MeController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +33,25 @@ Route::prefix('api')->group(function () {
         // Save is a POST because the form is multipart (the photo file travels with it).
         Route::post('profile', [ProfileController::class, 'update']);
         Route::get('profile/photo', [ProfileController::class, 'photo']);
+
+        // The signed-in user's own experiences. An id is digits only (18 at most, so it
+        // always fits a PHP integer); anything else falls through to the 404 below.
+        Route::controller(ExperienceController::class)->group(function () {
+            Route::get('experiences', 'index');
+            Route::post('experiences', 'store');
+            Route::get('experiences/{experience}', 'show')->where('experience', '[0-9]{1,18}');
+            Route::put('experiences/{experience}', 'update')->where('experience', '[0-9]{1,18}');
+            Route::delete('experiences/{experience}', 'destroy')->where('experience', '[0-9]{1,18}');
+        });
+
+        // Their pictures, private to the owner.
+        Route::controller(ExperienceImageController::class)->group(function () {
+            $ids = ['experience' => '[0-9]{1,18}', 'image' => '[0-9]{1,18}'];
+
+            Route::post('experiences/{experience}/images', 'store')->where('experience', $ids['experience']);
+            Route::get('experiences/{experience}/images/{image}', 'show')->where($ids);
+            Route::delete('experiences/{experience}/images/{image}', 'destroy')->where($ids);
+        });
 
         // Keep this last in the group. An unknown API address answers 401 to
         // guests, like every other locked address, and 404 once signed in.

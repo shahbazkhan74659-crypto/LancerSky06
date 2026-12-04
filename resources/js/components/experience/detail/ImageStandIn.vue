@@ -1,24 +1,18 @@
 <script setup>
-// A drawn stand-in for a stored picture: no experience image is saved yet, so only the file's
-// name and size can be shown.
-import BaseIcon from '@/components/ui/BaseIcon.vue'
-import { formatBytes } from '@/utils/format'
-
+// A stored picture, shown whole in a fixed frame. It opens at full size in a new tab.
 defineProps({
   image: { type: Object, required: true },
   title: { type: String, required: true },
-  icon: { type: String, default: 'image' },
 })
 </script>
 
 <template>
-  <div
-    class="flex aspect-video min-w-0 flex-1 flex-col items-center justify-center gap-2 border-2 border-line bg-raised p-4 text-center"
-    role="img"
-    :aria-label="`Placeholder for ${title}`"
+  <a
+    :href="image.url"
+    target="_blank"
+    rel="noopener"
+    class="flex aspect-video min-w-0 flex-1 items-center justify-center border-2 border-line bg-raised"
   >
-    <BaseIcon :name="icon" :size="40" class="text-link" />
-    <p class="t-h3 break-words">{{ title }}</p>
-    <p class="t-micro break-all text-subtle">{{ image.name }} · {{ formatBytes(image.size) }}</p>
-  </div>
+    <img :src="image.url" :alt="title" class="size-full object-contain" />
+  </a>
 </template>

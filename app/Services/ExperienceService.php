@@ -1,0 +1,71 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\ExperienceType;
+use App\Models\Experience;
+use App\Models\User;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
+
+/**
+ * The work behind saving and deleting experiences. It takes values named like the columns and
+ * does not check them: that is the job of the request that calls it.
+ */
+class ExperienceService
+{
+    public function __construct(private readonly ExperienceImageService $images) {}
+
+    /**
+     * Create an experience for the user.
+     *
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ConflictHttpException (409) when the user already has the most allowed
+     */
+    public function create(User $user, array $data): Experience
+    {
+        return DB::transaction(function () use ($user, $data) {
+            // Locking the user's row makes two saves at once wait for each other, so both
+            // cannot see 14 and make 16. (SQLite ignores the lock.)
+            User::whereKey($user->id)->lockForUpdate()->first();
+
+            if ($user->experiences()->count() >= Experience::MAX_PER_USER) {
+                throw new ConflictHttpException(
+                    'You can have at most '.Experience::MAX_PER_USER.' experiences.'
+                );
+            }
+
+            $experience = $user->experiences()->make(['details' => [], ...$data]);
+
+            // Only freelance work has a layout.
+            if ($experience->type !== ExperienceType::Freelance) {
+                $experience->kind = null;
+            }
+
+            $experience->save();
+
+            return $experience;
+        });
+    }
+
+    /**
+     * Change an experience. Its type and layout are fixed once saved, so they are ignored.
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public function update(Experience $experience, array $data): Experience
+    {
+        $experience->update(Arr::except($data, ['type', 'kind']));
+
+        return $experience;
+    }
+
+    /** Delete an experience. The database removes its picture rows; the files go after. */
+    public function delete(Experience $experience): void
+    {
+        $experience->delete();
+        $this->images->deleteFiles($experience);
+    }
+}

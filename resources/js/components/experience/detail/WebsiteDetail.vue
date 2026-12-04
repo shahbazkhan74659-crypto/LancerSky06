@@ -46,7 +46,7 @@ const hasStack = computed(() => Boolean(work.value.stack?.length || metrics.valu
           >
         </p>
         <div v-if="work.screenshot" class="flex">
-          <ImageStandIn :image="work.screenshot" :title="entry.title" icon="desktop_windows" />
+          <ImageStandIn :image="work.screenshot" :title="entry.title" />
         </div>
       </div>
     </DetailCard>

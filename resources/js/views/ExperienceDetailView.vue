@@ -1,11 +1,10 @@
 <script setup>
-// One experience, read-only (/experience/<name>). The frame is the same for every entry: the
+// One experience, read-only (/experience/<id>-<title>). The frame is the same for every entry: the
 // first card, the Entry record, "About this experience" and the bottom bar. What comes between
-// depends on the type, and for Freelance on its layout. Frontend only: the entries are sample
-// data (data/experienceSamples.js). Print and Edit work; Delete does nothing until the backend
-// exists. Nothing is edited on this page. The town in the top strip comes from the real profile.
-import { computed } from 'vue'
-import { RouterLink } from 'vue-router'
+// depends on the type, and for Freelance on its layout. Nothing is edited here; "Delete entry"
+// asks first. The town in the top strip comes from the profile.
+import { computed, ref, watch } from 'vue'
+import { RouterLink, useRouter } from 'vue-router'
 
 import InternshipDetail from '@/components/experience/detail/InternshipDetail.vue'
 import JobDetail from '@/components/experience/detail/JobDetail.vue'
@@ -16,9 +15,12 @@ import WebsiteDetail from '@/components/experience/detail/WebsiteDetail.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseChip from '@/components/ui/BaseChip.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
+import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import PageStrip from '@/components/ui/PageStrip.vue'
-import { experienceSamples } from '@/data/experienceSamples'
+import { useToast } from '@/composables/useToast'
+import { useExperiencesStore } from '@/stores/experiences'
 import { useProfileStore } from '@/stores/profile'
+import { experienceId } from '@/utils/experienceAddress'
 import { organisation, period, recordRows, speciality, typeLabel } from '@/utils/experience'
 import { displayUrl, pad2 } from '@/utils/format'
 
@@ -36,10 +38,35 @@ const props = defineProps({ slug: { type: String, required: true } })
 const profileStore = useProfileStore()
 const town = computed(() => profileStore.profile?.city ?? '')
 
-const index = computed(() => experienceSamples.findIndex((e) => e.slug === props.slug))
-const entry = computed(() => experienceSamples[index.value])
+// The router has already loaded the list and checked the id.
+const store = useExperiencesStore()
+const router = useRouter()
+const toast = useToast()
+
+const index = computed(() => store.items.findIndex((e) => e.id === experienceId(props.slug)))
+const entry = computed(() => store.items[index.value])
 const number = computed(() => pad2(index.value + 1))
-const total = pad2(experienceSamples.length)
+const total = computed(() => pad2(store.items.length))
+
+// An old or hand-typed title in the address is corrected.
+watch(
+  () => entry.value?.slug,
+  (slug) => {
+    if (slug && slug !== props.slug) router.replace({ name: 'experience-detail', params: { slug } })
+  },
+  { immediate: true },
+)
+
+const confirming = ref(false)
+const deleting = ref(false)
+async function confirmDelete() {
+  deleting.value = true
+  const result = await store.remove(entry.value.id)
+  deleting.value = false
+  if (!result.ok) return toast.error(result.error)
+  toast.success('Experience deleted')
+  router.push({ name: 'experience' })
+}
 
 const layout = computed(
   () => LAYOUTS[entry.value.type === 'freelance' ? entry.value.kind : entry.value.type],
@@ -61,7 +88,6 @@ const print = () => window.print()
       >
       <span aria-hidden="true">/</span><span>Entry #{{ number }}</span>
       <template #end>
-        <BaseChip tone="accent">Sample data</BaseChip>
         <template v-if="town"
           ><span>{{ town }}</span
           ><span class="size-2 bg-success" aria-hidden="true"
@@ -118,7 +144,11 @@ const print = () => window.print()
             >
             <BaseButton @click="print">Print</BaseButton>
           </div>
-          <button type="button" class="t-label px-2 py-2 text-danger hover:underline">
+          <button
+            type="button"
+            class="t-label px-2 py-2 text-danger hover:underline"
+            @click="confirming = true"
+          >
             Delete entry
           </button>
         </div>
@@ -166,5 +196,20 @@ const print = () => window.print()
         <BaseIcon name="print" :size="15" /> Print or save as PDF
       </button>
     </div>
+
+    <ConfirmDialog
+      :open="confirming"
+      :title="`Delete “${entry.title}”?`"
+      message="The entry and its pictures are removed for good."
+      :busy="deleting"
+      @confirm="confirmDelete"
+      @cancel="confirming = false"
+    />
+  </div>
+  <div v-else class="shell py-6">
+    <p v-if="store.status === 'error'" class="t-label text-danger" role="alert">
+      This experience could not be loaded.
+      <button type="button" class="text-link underline" @click="store.load()">Try again</button>
+    </p>
   </div>
 </template>

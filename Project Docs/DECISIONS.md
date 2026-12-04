@@ -551,10 +551,72 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: What an experience requires, and other choices before the backend
 
-- Status: Required fields, About length and Archived date built 2026-12-04 (frontend only); storage and address not decided
+- Status: Built 2026-12-04 (forms and server). Storage and address were decided later that day (see below)
 - Date: 2026-12-04
 - Context: Eight questions had to be settled before designing the experiences table.
 - Decision (owner): require title, description, start date and company or client (not on Projects), and a main field in a partly filled row; End date, Subtitle, Certificate and Link stay optional. About is 2,000 characters (replaces 1,200, and the earlier "no length limit"). Archived projects can have an End date. The limit stays at 15. Pictures are visible only to their owner for now, possibly public later. A cap on the number of tags waits for the backend. Storage and address are to be decided next.
 - Reasoning: The required set is Claude's proposal (what the list card needs, so an entry can be saved quickly), agreed by the owner.
 - Consequences: Laravel must repeat every rule, since the browser check can be bypassed. A gallery caption without an image is now refused by Save (the detail page can still display one). Public pictures later need a new access rule.
 
+## Decision: Experiences are stored in one table with a JSON column, plus an image table
+
+- Status: Built 2026-12-04 (tables, models, API and screens)
+- Date: 2026-12-04
+- Context: Four experience types (three freelance layouts) share some fields and differ in the rest; several carry pictures.
+- Decision (owner, following Claude's recommendation): one `experiences` table with columns for shared and sortable fields and a `details` jsonb column for type-specific ones; one `experience_images` table with a row per picture. `type`, `kind` and `purpose` are plain strings.
+- Reasoning: A wide table would be mostly empty and a table per type would repeat much code. A row per picture allows replacing, deleting and serving one without rewriting `details`, and keeps file paths apart from browser data. Strings need no migration for a new value.
+- Consequences: The database does not check values or the contents of `details`, so Laravel must. Searching inside `details` is harder than on columns. Image files are not removed by the cascade.
+
+## Decision: An experience's address carries its id and its name
+
+- Status: Built 2026-12-04
+- Date: 2026-12-04
+- Context: The sample screens use a name in the address; stored entries need a lasting one.
+- Decision (owner): `/experience/12-billing-console`. Only the id finds the row, among the signed-in user's own experiences; the name is built from the title.
+- Reasoning: Readable, a rename does not break links, and no slug column or duplicate handling is needed.
+- Consequences: An old name can remain in a saved link. Public clean addresses later would need a slug column.
+
+## Decision: Build the experiences backend in small steps
+
+- Status: Done 2026-12-04
+- Date: 2026-12-04
+- Context: The owner is learning PHP and Laravel while building.
+- Decision: (owner) Seven steps: models; controller and handlers; validation; API; pictures; screens; seed data. Pause after each, give learning notes, continue only on the owner's word. Quick checks only, no test files.
+- Reasoning: Each step stays small enough to understand.
+- Consequences: No permanent tests cover experiences.
+
+## Decision: Controllers stay thin; scoped lookups instead of a Policy
+
+- Status: Built 2026-12-04; the screens await the owner's browser test
+- Date: 2026-12-04
+- Context: Every experience and picture belongs to one user.
+- Decision: Work lives in services, rules in Form Requests and `ExperienceRules`; rows are found only through the signed-in user's relation. The API takes and returns the form's shape.
+- Reasoning: Another user's id gives 404 with one line; the screens need no translation layer.
+- Consequences: The limits exist in both Vue and PHP and must change together. The service throws an HTTP 409 itself.
+
+## Decision: Server limits the forms do not have
+
+- Status: Built 2026-12-04; the screens await the owner's browser test
+- Date: 2026-12-04
+- Context: Some tag lists have no limit on the form; "today" depends on the time zone.
+- Decision: Cap unlimited tag lists at 30 of 40 characters (owner). A shipped project without an end date gets today's date in Asia/Kolkata (Claude).
+- Reasoning: Stops oversized requests; the app is for India while Laravel runs on UTC.
+- Consequences: The form does not show the cap; the server message does.
+
+## Decision: Experience pictures are separate requests, redrawn and private
+
+- Status: Built 2026-12-04; the screens await the owner's browser test
+- Date: 2026-12-04
+- Context: Pictures need replacing and serving one at a time.
+- Decision: Save the experience, then send each changed picture. Every upload is redrawn as JPEG (at most 2048 px) by `ImageRedrawer`, shared with the profile photo, and served only to its owner.
+- Reasoning: Simpler validation than one combined request; redrawing drops metadata and anything hidden.
+- Consequences: A picture can fail after the entry is saved; the owner is then kept on the edit page. Stored size differs from the upload. PNG certificates become JPEG.
+
+## Decision: Seed invented experiences into the owner's account
+
+- Status: Done 2026-12-04
+- Date: 2026-12-04
+- Context: Realistic data was wanted for testing.
+- Decision: (owner) Six entries in the owner's own account, not a demo account, with random photos from picsum.photos. The 3 shown on Profile were left for later.
+- Reasoning: The owner's choice, against Claude's recommendation of a separate account.
+- Consequences: Invented work sits in the real account until removed; ids are recorded for that. Photos do not match captions. PHP on this machine has no certificate bundle, so the run used Git's bundle for that command only; certificate checking stayed on.

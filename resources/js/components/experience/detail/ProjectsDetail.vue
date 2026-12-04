@@ -37,7 +37,7 @@ const features = computed(() => filled(project.value.features))
       :class="stack.length ? 'lg:col-span-8' : 'lg:col-span-12'"
     >
       <div class="flex">
-        <ImageStandIn :image="project.screenshot" :title="entry.title" icon="desktop_windows" />
+        <ImageStandIn :image="project.screenshot" :title="entry.title" />
       </div>
     </DetailCard>
     <DetailCard

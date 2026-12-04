@@ -1,8 +1,6 @@
 <script setup>
-// The experience register. Frontend only: the entries are sample data
-// (data/experienceSamples.js), because there is no experiences table or API yet. Add opens the
-// form page; a title or "View" opens the entry's detail page; "Edit" opens its form, filled.
-// Delete does nothing until the backend exists. The town comes from the real profile.
+// The experience register: the signed-in user's own entries. Add opens the form page; a title
+// or "View" opens the entry's detail page; "Edit" opens its form, filled; "Delete" asks first.
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -10,26 +8,44 @@ import {
   DropdownMenuRoot,
   DropdownMenuTrigger,
 } from 'reka-ui'
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseChip from '@/components/ui/BaseChip.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
+import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import PageLink from '@/components/ui/PageLink.vue'
 import PageStrip from '@/components/ui/PageStrip.vue'
 import ProgressBar from '@/components/ui/ProgressBar.vue'
 import { LIMITS } from '@/data/constants'
-import { experienceSamples } from '@/data/experienceSamples'
+import { useToast } from '@/composables/useToast'
+import { useExperiencesStore } from '@/stores/experiences'
 import { useProfileStore } from '@/stores/profile'
 import { organisation, period, typeLabel } from '@/utils/experience'
 import { displayUrl, pad2, plural } from '@/utils/format'
 
 const profileStore = useProfileStore()
-const items = experienceSamples
-const isFull = items.length >= LIMITS.experiencesMax
-const percent = Math.round((items.length / LIMITS.experiencesMax) * 100)
+const store = useExperiencesStore()
+const toast = useToast()
+store.load()
+
+const items = computed(() => store.items)
+const isFull = computed(() => items.value.length >= LIMITS.experiencesMax)
+const percent = computed(() => Math.round((items.value.length / LIMITS.experiencesMax) * 100))
+
+// The entry waiting for "Delete" to be confirmed.
+const pending = ref(null)
+const deleting = ref(false)
+async function confirmDelete() {
+  deleting.value = true
+  const result = await store.remove(pending.value.id)
+  deleting.value = false
+  if (!result.ok) return toast.error(result.error)
+  pending.value = null
+  toast.success('Experience deleted')
+}
 const town = computed(() => profileStore.profile?.city ?? '')
 const print = () => window.print()
 const menuItem =
@@ -44,7 +60,6 @@ const menuItem =
       >
       <span aria-hidden="true">/</span><span>Experience register</span>
       <template #end>
-        <BaseChip tone="accent">Sample data</BaseChip>
         <template v-if="town"
           ><span>{{ town }}</span
           ><span class="size-2 bg-success" aria-hidden="true"
@@ -97,7 +112,21 @@ const menuItem =
     </div>
 
     <EmptyState
-      v-if="!items.length"
+      v-if="store.status === 'error'"
+      icon="cloud_off"
+      eyebrow="Not loaded"
+      title="Your experiences could not be loaded"
+      message="Check your connection and try again."
+    >
+      <BaseButton variant="primary" @click="store.load()">Try again</BaseButton>
+    </EmptyState>
+
+    <p v-else-if="!items.length && store.status !== 'ready'" class="t-label text-muted" role="status">
+      Loading your experiences…
+    </p>
+
+    <EmptyState
+      v-else-if="!items.length"
       icon="folder_off"
       eyebrow="0 entries"
       title="No experience added yet"
@@ -121,7 +150,7 @@ const menuItem =
       <ol class="flex flex-col gap-5">
         <li
           v-for="(item, index) in items"
-          :key="item.slug"
+          :key="item.id"
           class="card flex flex-col gap-4 p-5 md:flex-row"
         >
           <span class="font-display text-4xl leading-none font-bold text-link md:w-20">{{
@@ -184,8 +213,7 @@ const menuItem =
                       <BaseIcon name="edit" :size="18" /> Edit
                     </PageLink>
                   </DropdownMenuItem>
-                  <!-- Deleting needs the backend; this only closes the menu. -->
-                  <DropdownMenuItem :class="[menuItem, 'text-danger!']">
+                  <DropdownMenuItem :class="[menuItem, 'text-danger!']" @select="pending = item">
                     <BaseIcon name="delete" :size="18" /> Delete
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -199,12 +227,21 @@ const menuItem =
       >
         <p class="flex items-center gap-2">
           <BaseIcon name="check_circle" :size="17" class="text-success" />
-          {{ plural(items.length, 'sample entry', 'sample entries') }}
+          {{ plural(items.length, 'entry', 'entries') }}
         </p>
         <button type="button" class="t-micro flex items-center gap-1 py-1 text-link" @click="print">
           <BaseIcon name="print" :size="15" /> Print or save as PDF
         </button>
       </div>
     </template>
+
+    <ConfirmDialog
+      :open="Boolean(pending)"
+      :title="`Delete “${pending?.title ?? ''}”?`"
+      message="The entry and its pictures are removed for good."
+      :busy="deleting"
+      @confirm="confirmDelete"
+      @cancel="pending = null"
+    />
   </div>
 </template>

@@ -3,21 +3,29 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 import { setScreen } from '@/composables/useAuthScreen'
-import { experienceSamples } from '@/data/experienceSamples'
 import AppLayout from '@/layouts/AppLayout.vue'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 import { useAuthStore } from '@/stores/auth'
+import { useExperiencesStore } from '@/stores/experiences'
 import BrowseView from '@/views/BrowseView.vue'
 import ExperienceDetailView from '@/views/ExperienceDetailView.vue'
 import ExperienceFormView from '@/views/ExperienceFormView.vue'
 import ExperienceView from '@/views/ExperienceView.vue'
+import { experienceId } from '@/utils/experienceAddress'
 import HomeView from '@/views/HomeView.vue'
 import ProfileEditView from '@/views/ProfileEditView.vue'
 import ProfileView from '@/views/ProfileView.vue'
 
-// An unknown name goes back to the list.
-const knownExperience = (to) =>
-  experienceSamples.some((entry) => entry.slug === to.params.slug) || { name: 'experience' }
+// An address without a known id goes back to the list. When the list cannot be loaded the page
+// itself says so.
+async function knownExperience(to) {
+  if (!useAuthStore().isSignedIn) return true // the lock below handles it
+  const id = experienceId(to.params.slug)
+  if (id === null) return { name: 'experience' }
+  const store = useExperiencesStore()
+  await store.load()
+  return store.status === 'error' || store.find(id) ? true : { name: 'experience' }
+}
 
 export const routes = [
   { path: '/login', name: 'login', component: AuthLayout },
@@ -44,7 +52,7 @@ export const routes = [
         meta: { nav: 'profile' },
       },
       {
-        // One page and one filled form per sample entry.
+        // :slug is the id and the title, e.g. 12-billing-console.
         path: 'experience/:slug',
         name: 'experience-detail',
         component: ExperienceDetailView,

@@ -2,18 +2,33 @@
 
 ## Active
 
-**State on 2026-12-04:** **authentication is done** and **the profile is built end to end**. The app shell and Home are built (partly sample data); Browse is frontend only. **The Experience screens are frontend only.** Experiences now have four types; **all four Add forms, the filled Edit forms and the six detail layouts are built, with sample data.** The Job form work was committed and pushed (`a863f36`); the selector and Internship form were committed and pushed afterwards (`b32d251`), at the owner's request. The Projects form was committed and pushed after that (`f7d7313`), at the owner's request. The Freelance forms and the date changes were committed and pushed after that (`8dccdc1`), at the owner's request. The Description section and the detail views were committed and pushed after that (`5f6e6e3`), then two display fixes (`f6d3288`) and the date rules from the review (`88df97e`), all at the owner's request. The required fields, the 2,000-character About and the Archived end date were committed and pushed after that, at the owner's request. The experiences backend is not started.
+**State on 2026-12-04 (end of day):** authentication, the profile and **experiences (database, backend, API, pictures and screens)** are built. The app shell and Home are built (partly sample data); Browse is frontend only. The experiences backend work (7 steps) was **committed and pushed** at the owner's request. Both dev servers are stopped.
 
-**Next: start the backend for all the Experience pages** (owner, 2026-12-04). The owner has checked all the experience screens. Storage and address are decided at the start of that work.
+**Next: the owner tests the final state in the browser** (owner, 2026-12-04, on returning home). To start: `php artisan serve` and `npm run dev` (`public/hot` is left over, so without Vite the page loads blank).
 
-- [ ] Decide how experiences are stored (one table with `type` and a JSON column plus an image table is recommended).
-- [ ] Decide whether an experience's address uses a name, an id or both.
+**To test:** add one of each type and each freelance layout; add, replace, remove pictures and change only a caption; edit; delete; leave a required field empty; look at the six seeded entries.
+
+**Waiting on the owner:** the browser test; deleting `experienceSamples.js`; whether to write permanent experience tests; the next feature (the 3 on Profile is the natural one).
+
+- [x] Storage decided and the tables built: `experiences` and `experience_images` (2026-12-04).
+- [x] Address: id and name; only the id finds the row (2026-12-04).
+- [x] Backend Step 1 of 7: models, enums and `User::experiences()` (2026-12-04).
+- [x] Step 2: controller, service and resource, no routes (2026-12-04).
+- [x] Step 3: validation rules per type; tag cap 30 (2026-12-04).
+- [x] Step 4: API routes (2026-12-04). The PHP suite was run after Step 5 (owner): 83 passed; it has no experience tests.
+- [x] Step 5: picture upload and private serving (2026-12-04).
+- [x] Step 6: screens connected to the API (2026-12-04; built, not checked in a browser). The 3 on Profile: later.
+- [ ] Owner: check add, edit, pictures and delete for every type in the browser.
+- [ ] Owner's say-so to delete `resources/js/data/experienceSamples.js` (no longer imported).
+- [x] Step 7: six invented entries and seven random photos seeded into the owner's account (2026-12-04, `ExperienceSeeder`).
+- [ ] Remove the seeded entries when the owner asks (ids in `storage/app/private/seeded-experiences.json`).
+- [ ] PHP has no certificate bundle (`curl.cainfo` is empty in `C:\php\php.ini`), so PHP HTTPS requests fail; set one before any feature needs them.
 - [x] Required fields decided and built in the forms.
 - [x] About: 2,000 characters.
 - [x] Archived projects can have an End date.
 - [x] Limit of 15 experiences stays.
 - [x] Pictures are owner only for now (public later, if needed).
-- [ ] With the backend: cap the number of tags on the server.
+- [x] With the backend: cap the number of tags on the server (30, 2026-12-04).
 - [x] Owner: check Save and its messages on each form type, and the Archived end date, in the browser. Checked by the owner (2026-12-04).
 
 - [x] Owner: check the Internship form and the selector in the browser (switching keeps values, certificate pick and remove, locked selector on the edit page). Checked by the owner (2026-12-04).
@@ -42,7 +57,7 @@
 - [x] Owner: compare `/experience` with the source page in the browser. Checked by the owner (2026-12-04).
 - [x] Add experience page (`/experience/new`), frontend only, Save does nothing (2026-12-03; not checked in the browser).
 - [x] Edit experience page, one static sample address (2026-12-03; not checked in the browser).
-- [ ] With the experiences backend: the detail and edit pages read real entries (each sample already has its own address).
+- [x] With the experiences backend: the detail and edit pages read real entries (2026-12-04).
 - [x] Experience fields decided: the four forms (2026-12-04); how they are stored is listed above.
 
 **Experience types (2026-12-04, owner chooses when):**
@@ -57,8 +72,9 @@
 - [x] Detail pages for each type from the Stitch designs, with filled Edit forms (2026-12-04; not checked in the browser by Claude).
 - [x] Owner: check the list, the six detail pages and the six edit pages in the browser (dark, light, narrow). Checked by the owner (2026-12-04).
 - [x] Archived projects can take an End date (2026-12-04). One left empty still shows "Present".
-- [ ] With the experiences backend: refuse an end date before the start (`after_or_equal:start`); fill a project's end date on the server when it becomes Live / Shipped; connect Profile and Edit profile section 04 (its list still expects the old field names `org`, `period`, `tag`).
-- [ ] Experiences backend: table, model, policy, API, private images, then replace the sample data.
+- [x] Refuse an end date before the start; fill a shipped project's end date on the server (2026-12-04).
+- [ ] Connect Profile and Edit profile section 04 to experiences (its list still expects the old field names `org`, `period`, `tag`; needs a new column).
+- [x] Experiences backend: tables, models, API, private images, sample data replaced (2026-12-04; scoped lookups instead of a Policy).
 
 **Private year (see `PROJECT.md`). Order proposed by Claude, not yet confirmed** (step 1, owner-only sign-in, is done):
 
@@ -79,9 +95,10 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 - [ ] Owner: get a payment card for a Google Maps billing account; meanwhile use the Google Maps app for all map work.
 - [ ] Replace the sample data on Home with real data (needs the leads and profile backend).
 - [x] Profile backend: profile and profile photo (2026-12-02).
-- [ ] Experiences backend (at most 15, private images; redesign the old plan first, see `ARCHITECTURE.md`).
+- [x] Experiences backend (at most 15, private images) (2026-12-04).
 - [x] Experience screens: list, add and sample edit (2026-12-03, frontend only).
-- [ ] Make the Experience screens work (create, edit, delete) and save which 3 experiences Profile shows (chosen in section 04 of Edit profile; a flag or position on `experiences` is the proposed storage, limit enforced in Laravel).
+- [x] Make the Experience screens work (create, edit, delete) (2026-12-04; owner's browser test pending).
+- [ ] Save which 3 experiences Profile shows (section 04 of Edit profile; a flag or position on `experiences` is the proposed storage).
 - [x] Profile page (`/profile`) and Edit profile page (`/profile/edit`), connected to the database (2026-12-02). Data & backup and Privacy policy are inert until their pages exist; Share copies a summary.
 
 **Left for later around authentication** (not blocking):
@@ -98,9 +115,9 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 - [ ] "See all" on Profile's Experience card, once Profile shows real experiences (the Experience page exists).
 - [x] Profile image upload, replace and remove (2026-12-02).
 - [ ] Images or video as proof of work.
-- [ ] Delete certificate files and profile images when an account is deleted (needed once account deletion exists).
+- [ ] Delete experience and profile picture files when an account is deleted (the database cascade does not remove files).
 - [ ] Hosting must provide PHP `gd` and `exif` and allow a 256M memory limit for image uploads.
-- [ ] Owner to decide on known Experiences weak spots to avoid this time: broken or padded images accepted; text cut at a NUL character; unclear messages for files over 2 MB; no rate limit on the experience endpoints; the 15 limit enforced only in Laravel.
+- [ ] Older Experiences weak spots, partly handled by the new backend (uploads are redrawn, broken images refused, size messages given). Still open: no rate limit on the experience endpoints; the 15 limit is enforced only in Laravel; text with a NUL character not checked.
 
 **Account safety and open choices:**
 
@@ -150,6 +167,8 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 - Real email through Gmail SMTP.
 
 ### Log
+- 2026-12-04: Experiences backend built in 7 approved steps (database, models, controller and service, validation, API, pictures, screens, seed), pausing after each. PHP suite passed (83) after Step 5; no experience test files; screens built but not seen in a browser by Claude. Docs brought up to date at the owner's request and dev servers stopped. Then committed and pushed at the owner's request.
+- 2026-12-04: Migrations for `experiences` and `experience_images` written and run on `lancersky06` (approved plan, database only); checked with `php -l`, `migrate --pretend` and `db:table`; no tests; not committed.
 - 2026-12-04: The owner checked all the experience screens in the browser and declared the next step: the backend for all the Experience pages.
 - 2026-12-04: Docs brought up to date and stale text corrected (owner's request): old experience endpoints, rules and table marked as outdated; router, tests, sample data file and limits corrected. `PHASES.md` and `CLAUDE.md` untouched.
 - 2026-12-04: Required fields on the forms (approved plan): new `utils/experienceValidation.js`; Save shows what is missing and stores nothing. About raised to 2,000 characters; End date open for Archived projects. Components compile, a throwaway build succeeded and the six samples pass the rules; no tests; not seen in a browser by Claude (the owner checked the screens later); committed and pushed.

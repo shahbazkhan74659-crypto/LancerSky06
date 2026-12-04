@@ -39,7 +39,6 @@ const projects = computed(() => filled(internship.value.projects))
       </ol>
     </DetailCard>
 
-    <!-- Viewing and downloading need the stored file; those buttons do nothing until then. -->
     <DetailCard
       v-if="internship.certificate"
       title="Certificate"
@@ -47,18 +46,18 @@ const projects = computed(() => filled(internship.value.projects))
       :class="work.length ? 'lg:col-span-4' : 'lg:col-span-12'"
     >
       <div class="flex border-2 border-line bg-well p-2">
-        <ImageStandIn
-          :image="internship.certificate"
-          title="Certificate of completion"
-          icon="verified"
-        />
+        <ImageStandIn :image="internship.certificate" title="Certificate of completion" />
       </div>
       <p class="t-micro break-all text-subtle">
         {{ internship.certificate.name }} · {{ formatBytes(internship.certificate.size) }}
       </p>
       <div class="flex flex-wrap gap-3">
-        <BaseButton size="sm" icon="visibility">View full size</BaseButton>
-        <BaseButton size="sm" icon="download">Download</BaseButton>
+        <BaseButton size="sm" icon="visibility" :href="internship.certificate.url" target="_blank"
+          >View full size</BaseButton
+        >
+        <BaseButton size="sm" icon="download" :href="`${internship.certificate.url}&download=1`"
+          >Download</BaseButton
+        >
       </div>
       <p class="mt-auto flex items-center gap-2 text-sm text-muted">
         <BaseIcon name="lock" :size="16" /> Only you can see this certificate.

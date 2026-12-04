@@ -1,11 +1,11 @@
 <script setup>
-// Add an experience (/experience/new) and edit one (/experience/<name>/edit). The type selector
-// switches between the four forms, and Freelance has a second selector for its three layouts.
-// Typed values are kept when switching. Edit mode starts filled from the sample entry and locks
-// both selectors. "Save experience" checks the required fields; nothing is stored, and "Delete
-// entry" does nothing, because there is no experiences table or API yet.
+// Add an experience (/experience/new) and edit one (/experience/<id>-<title>/edit). The type
+// selector switches between the four forms, and Freelance has a second selector for its three
+// layouts. Typed values are kept when switching. Edit mode starts filled from the stored entry
+// and locks both selectors. Save checks the form, saves the experience, then sends the pictures
+// one by one; the server checks everything again. "Delete entry" asks first.
 import { computed, nextTick, reactive, ref, watch } from 'vue'
-import { RouterLink } from 'vue-router'
+import { RouterLink, useRouter } from 'vue-router'
 
 import FreelanceFields from '@/components/experience/FreelanceFields.vue'
 import {
@@ -30,6 +30,7 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseChip from '@/components/ui/BaseChip.vue'
 import BaseField from '@/components/ui/BaseField.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
+import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import PageStrip from '@/components/ui/PageStrip.vue'
 import SectionHead from '@/components/ui/SectionHead.vue'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
@@ -42,8 +43,11 @@ import {
   PROJECT_STATUSES,
   TYPES,
 } from '@/data/experienceOptions'
-import { experienceSamples } from '@/data/experienceSamples'
+import { useToast } from '@/composables/useToast'
+import { useExperiencesStore } from '@/stores/experiences'
 import { useProfileStore } from '@/stores/profile'
+import { experienceId } from '@/utils/experienceAddress'
+import { formErrors, pictureChanges, pictureSlots, requestBody } from '@/utils/experienceSaving'
 import { validateExperience } from '@/utils/experienceValidation'
 import { pad2, plural } from '@/utils/format'
 
@@ -120,8 +124,12 @@ const FORMS = {
   },
 }
 
-// The entry being edited; none when adding.
-const source = computed(() => experienceSamples.find((entry) => entry.slug === props.slug))
+const store = useExperiencesStore()
+const router = useRouter()
+const toast = useToast()
+
+// The entry being edited; none when adding. The router has loaded the list before this page.
+const source = computed(() => store.find(experienceId(props.slug)))
 
 const type = ref(source.value?.type ?? 'job')
 const kind = ref(source.value?.kind ?? 'logo')
@@ -139,7 +147,7 @@ const typeLabel = computed(() => {
 const profileStore = useProfileStore()
 const author = computed(() => profileStore.profile?.name || '-')
 
-const number = computed(() => pad2(experienceSamples.indexOf(source.value) + 1))
+const number = computed(() => pad2(store.items.indexOf(source.value) + 1))
 
 /** An empty form. */
 function blank() {
@@ -208,17 +216,39 @@ function blank() {
 
 /**
  * The form's starting values: blank when adding. When editing, a copy of the entry laid over the
- * blank form, so typing never changes the sample and the fields it leaves out stay usable.
+ * blank form, so typing never changes the stored entry and the fields it leaves out stay usable.
  */
 function initial() {
   const form = blank()
   if (!source.value) return form
-  for (const [key, value] of Object.entries(structuredClone(source.value))) {
-    if (!(key in form)) continue
-    form[key] = typeof value === 'object' ? { ...form[key], ...value } : value
+  // A deep copy. (structuredClone cannot copy the store's reactive objects.)
+  const entry = JSON.parse(JSON.stringify(source.value))
+  for (const key of Object.keys(form)) {
+    if (typeof form[key] === 'string') form[key] = entry[key] ?? ''
   }
-  const defaults = blank().freelance.serviceType
-  form.freelance.serviceType = { ...defaults, ...form.freelance.serviceType }
+
+  const target = form[entry.type]
+  for (const [key, value] of Object.entries(entry[entry.type])) {
+    if (!(key in target)) continue
+    if (key === 'gallery') {
+      // The form always has its four slots; each stored picture goes back into its own.
+      for (const { position, image, caption } of value) {
+        Object.assign(target.gallery[position], { image, caption })
+      }
+    } else if (key === 'serviceType') {
+      for (const [layout, service] of Object.entries(value)) {
+        if (service) target.serviceType[layout] = service
+      }
+    } else if (Array.isArray(value)) {
+      // An empty list keeps the blank row; a stored row is laid over a blank one.
+      const [empty] = target[key]
+      if (value.length) {
+        target[key] = value.map((row) => (typeof row === 'object' ? { ...empty, ...row } : row))
+      }
+    } else {
+      target[key] = value
+    }
+  }
   return form
 }
 const form = reactive(initial())
@@ -243,32 +273,107 @@ const endHint = computed(() => {
 })
 
 // The form as it was last loaded, to tell whether anything has been typed since. Row ids are
-// left out because new ones are handed out every time.
-const snapshot = () => JSON.stringify(form, (key, value) => (key === 'id' ? undefined : value))
+// left out because new ones are handed out every time. A picked file counts by its name and size.
+const snapshot = () =>
+  JSON.stringify(form, (key, value) => {
+    if (key === 'id') return undefined
+    return value instanceof File ? `${value.name}:${value.size}:${value.lastModified}` : value
+  })
 const loaded = ref(snapshot())
 const dirty = computed(() => snapshot() !== loaded.value)
 
-// Messages appear only after Save is pressed, then follow what is typed.
+// Messages appear only after Save is pressed, then follow what is typed. The server's own
+// messages stay until something is changed.
 const attempted = ref(false)
+const serverErrors = ref({})
+const failure = ref('')
 const errors = computed(() =>
-  attempted.value ? validateExperience(form, type.value, kind.value) : {},
+  attempted.value
+    ? { ...serverErrors.value, ...validateExperience(form, type.value, kind.value) }
+    : {},
 )
 const problems = computed(() => Object.keys(errors.value).length)
-watch([type, kind], () => (attempted.value = false))
+// Listed above the bar, because not every field has its own place for a message.
+const serverMessages = computed(() => [...new Set(Object.values(serverErrors.value))])
+watch([type, kind], () => {
+  attempted.value = false
+  serverErrors.value = {}
+})
+watch(snapshot, () => {
+  serverErrors.value = {}
+  failure.value = ''
+})
 
 const formElement = ref(null)
+const saving = ref(false)
 
-/** Checks the form and shows the first thing missing. Saving itself needs the backend. */
-async function save() {
-  attempted.value = true
+async function showFirstProblem() {
   await nextTick()
   const first = formElement.value.querySelector('[aria-invalid="true"], [data-invalid]')
   first?.focus({ preventScroll: true })
   first?.scrollIntoView({ block: 'center' })
 }
 
+/** Save the experience, then its pictures. */
+async function save() {
+  if (saving.value || (props.slug && !source.value)) return
+  attempted.value = true
+  serverErrors.value = {}
+  failure.value = ''
+  if (problems.value) return showFirstProblem()
+
+  saving.value = true
+  const before = source.value ? pictureSlots(initial(), type.value, kind.value) : []
+  const changes = pictureChanges(before, pictureSlots(form, type.value, kind.value))
+  const result = await store.save(
+    source.value?.id,
+    requestBody(form, type.value, kind.value, endDate.value),
+  )
+  if (!result.ok) {
+    saving.value = false
+    serverErrors.value = formErrors(result.fieldErrors, form, type.value)
+    if (result.status !== 422) failure.value = result.error
+    return showFirstProblem()
+  }
+
+  const refused = []
+  for (const change of changes) {
+    const sent = change.remove
+      ? await store.removePicture(result.id, change.remove)
+      : await store.savePicture(result.id, change)
+    if (!sent.ok) refused.push(sent.fieldErrors.image ?? sent.error)
+  }
+  await store.load()
+  saving.value = false
+
+  const slug = store.find(result.id)?.slug ?? String(result.id)
+  if (!refused.length) {
+    toast.success('Experience saved')
+    return router.push({ name: 'experience-detail', params: { slug } })
+  }
+  // The experience exists now, so go to (or stay on) its edit page: saving the add form again
+  // would make a second one.
+  toast.error(`Saved, but not every picture: ${refused[0]}`)
+  if (slug === props.slug) revert()
+  else router.replace({ name: 'experience-edit', params: { slug } })
+}
+
+const confirming = ref(false)
+const deleting = ref(false)
+async function confirmDelete() {
+  deleting.value = true
+  const result = await store.remove(source.value.id)
+  deleting.value = false
+  if (!result.ok) return toast.error(result.error)
+  confirming.value = false
+  toast.success('Experience deleted')
+  router.push({ name: 'experience' })
+}
+
 function revert() {
   attempted.value = false
+  serverErrors.value = {}
+  failure.value = ''
   Object.assign(form, initial())
   loaded.value = snapshot()
 }
@@ -296,7 +401,6 @@ watch(
         <template #end>
           <span>{{ slug ? 'Edit mode' : 'Add mode' }} · {{ typeLabel }}</span>
           <template v-if="slug">
-            <BaseChip tone="accent">Sample data</BaseChip>
             <RouterLink :to="{ name: 'experience-new' }" class="t-micro py-1 text-link underline"
               >+ Add blank entry</RouterLink
             >
@@ -387,6 +491,7 @@ watch(
             />
             <BaseField
               v-model="form.link"
+              :error="errors.link"
               :label="current.linkLabel"
               type="url"
               icon="link"
@@ -408,6 +513,7 @@ watch(
             />
             <BaseField
               v-model="endDate"
+              :error="errors.end"
               label="End date"
               type="date"
               :min="form.start || undefined"
@@ -531,8 +637,15 @@ watch(
     </div>
 
     <div class="sticky bottom-0 z-20 border-t-2 border-line bg-surface">
+      <div v-if="failure || serverMessages.length" class="shell pt-2" role="alert">
+        <p v-if="failure" class="t-micro text-danger">{{ failure }}</p>
+        <ul v-else class="max-h-20 overflow-y-auto">
+          <li v-for="message in serverMessages" :key="message" class="t-micro text-danger">
+            {{ message }}
+          </li>
+        </ul>
+      </div>
       <div class="shell flex flex-wrap items-center justify-between gap-3 py-2">
-        <!-- Save only checks the form: storing and deleting need the backend. -->
         <div class="flex flex-wrap items-center gap-4">
           <p v-if="dirty" class="t-label flex items-center gap-2" role="status">
             <span class="size-3 bg-accent" aria-hidden="true" />
@@ -541,20 +654,40 @@ watch(
           <p v-if="problems" class="t-label text-danger" role="status">
             {{ plural(problems, 'field needs attention', 'fields need attention') }}
           </p>
-          <p v-else-if="attempted" class="t-label text-success" role="status">
-            Nothing is missing. Saving comes with the backend.
+          <p v-if="slug && !source" class="t-label text-danger" role="alert">
+            This experience could not be loaded.
           </p>
-          <button v-if="slug" type="button" class="t-micro py-1 text-danger underline">
+          <button
+            v-if="source"
+            type="button"
+            class="t-micro py-1 text-danger underline"
+            @click="confirming = true"
+          >
             Delete entry
           </button>
         </div>
         <div class="flex flex-wrap gap-3">
           <BaseButton size="sm" :to="{ name: 'experience' }">Cancel</BaseButton>
-          <BaseButton variant="primary" size="sm" icon="save" @click="save"
+          <BaseButton
+            variant="primary"
+            size="sm"
+            icon="save"
+            :loading="saving"
+            :disabled="Boolean(slug) && !source"
+            @click="save"
             >Save experience</BaseButton
           >
         </div>
       </div>
     </div>
+
+    <ConfirmDialog
+      :open="confirming"
+      :title="`Delete “${source?.title ?? ''}”?`"
+      message="The entry and its pictures are removed for good."
+      :busy="deleting"
+      @confirm="confirmDelete"
+      @cancel="confirming = false"
+    />
   </form>
 </template>
