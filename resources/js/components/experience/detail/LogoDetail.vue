@@ -16,7 +16,9 @@ const props = defineProps({ entry: { type: Object, required: true } })
 
 const work = computed(() => props.entry.freelance)
 const deliverables = computed(() => filled(work.value.deliverables))
-const gallery = computed(() => (work.value.gallery ?? []).filter((slot) => slot.image))
+// A caption typed without a picture is still shown.
+const gallery = computed(() => (work.value.gallery ?? []).filter((s) => s.image || s.caption))
+const images = computed(() => gallery.value.filter((slot) => slot.image).length)
 </script>
 
 <template>
@@ -34,14 +36,20 @@ const gallery = computed(() => (work.value.gallery ?? []).filter((slot) => slot.
     <DetailCard
       v-if="gallery.length"
       title="Work gallery"
-      :meta="plural(gallery.length, 'image', 'images')"
+      :meta="plural(images, 'image', 'images')"
       :class="deliverables.length ? 'lg:col-span-7' : 'lg:col-span-12'"
     >
       <ul class="grid gap-4 sm:grid-cols-2">
         <li v-for="(slot, index) in gallery" :key="slot.id" class="flex min-w-0 flex-col gap-2">
-          <div class="flex">
+          <div v-if="slot.image" class="flex">
             <ImageStandIn :image="slot.image" :title="`Figure ${pad2(index + 1)}`" />
           </div>
+          <p
+            v-else
+            class="flex aspect-video items-center justify-center border-2 border-dashed border-line bg-well p-4 text-center text-sm text-muted"
+          >
+            No image added
+          </p>
           <p v-if="slot.caption" class="text-sm break-words text-muted">{{ slot.caption }}</p>
         </li>
       </ul>

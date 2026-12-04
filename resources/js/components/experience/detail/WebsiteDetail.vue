@@ -27,7 +27,7 @@ const hasStack = computed(() => Boolean(work.value.stack?.length || metrics.valu
     <DetailCard
       v-if="hasPage"
       title="Screenshot"
-      meta="Live build"
+      :meta="work.liveUrl ? 'Live build' : ''"
       :class="hasStack ? 'lg:col-span-8' : 'lg:col-span-12'"
     >
       <!-- A browser frame around the picture, with the live address. -->
