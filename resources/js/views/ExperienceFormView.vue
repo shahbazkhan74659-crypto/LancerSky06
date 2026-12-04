@@ -223,6 +223,24 @@ function initial() {
 }
 const form = reactive(initial())
 
+// A project can have an end date only once it is Live / Shipped. (With the backend the server
+// will fill it in; until then it is typed.)
+const endBlocked = computed(
+  () => type.value === 'projects' && form.projects.status !== 'Live / Shipped',
+)
+// The date is shared by the types, so a blocked field only shows empty: a date typed for a job
+// is not lost by looking at the Projects form.
+const endDate = computed({
+  get: () => (endBlocked.value ? '' : form.end),
+  set: (value) => (form.end = value),
+})
+const endHint = computed(() => {
+  if (endBlocked.value) return 'Available when Status is Live / Shipped.'
+  return type.value === 'projects'
+    ? 'The date it went live.'
+    : 'Leave empty if still ongoing.'
+})
+
 // The form as it was last loaded, to tell whether anything has been typed since. Row ids are
 // left out because new ones are handed out every time.
 const snapshot = () => JSON.stringify(form, (key, value) => (key === 'id' ? undefined : value))
@@ -359,7 +377,15 @@ watch(
               placeholder="e.g. Vapi"
             />
             <BaseField v-model="form.start" label="Start date" type="date" required />
-            <BaseField v-model="form.end" label="End date" type="date" />
+            <BaseField
+              v-model="endDate"
+              label="End date"
+              type="date"
+              :min="form.start || undefined"
+              :disabled="endBlocked"
+              :class="endBlocked && 'opacity-55'"
+              :hint="endHint"
+            />
             <template v-if="type === 'job'">
               <BaseField
                 v-model="form.location"

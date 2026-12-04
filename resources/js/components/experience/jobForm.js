@@ -22,6 +22,6 @@ export const newAchievement = () => ({
 export const newMilestone = () => ({
   id: nextId(),
   title: '',
-  month: '',
+  date: '',
   note: '',
 })

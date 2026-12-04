@@ -133,7 +133,7 @@ defineProps({ form: { type: Object, required: true } })
               maxlength="80"
               placeholder="e.g. Joined as Junior Frontend Developer"
             />
-            <BaseField v-model="item.month" label="Month" type="month" />
+            <BaseField v-model="item.date" label="Date" type="date" />
             <BaseField
               v-model="item.note"
               class="md:col-span-2"

@@ -84,7 +84,7 @@ const months = computed(() => monthsWorked(props.entry))
             class="flex justify-between gap-3"
           >
             <span class="t-micro min-w-0 break-words">{{ pad2(index + 1) }} {{ row.title }}</span>
-            <span class="t-micro shrink-0 text-muted">{{ monthYear(row.month) }}</span>
+            <span class="t-micro shrink-0 text-muted">{{ monthYear(row.date) }}</span>
           </li>
         </ol>
       </div>
@@ -93,7 +93,7 @@ const months = computed(() => monthsWorked(props.entry))
           <span class="absolute top-1 -left-[7px] size-3 bg-primary" aria-hidden="true" />
           <div class="flex flex-wrap items-baseline justify-between gap-2">
             <h3 class="t-h3 break-words">{{ row.title }}</h3>
-            <BaseChip v-if="row.month" tone="accent">{{ monthYear(row.month) }}</BaseChip>
+            <BaseChip v-if="row.date" tone="accent">{{ monthYear(row.date) }}</BaseChip>
           </div>
           <p v-if="row.note" class="mt-1 text-sm break-words text-muted">{{ row.note }}</p>
         </li>

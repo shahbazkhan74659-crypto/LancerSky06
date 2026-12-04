@@ -2,7 +2,7 @@
 
 ## Active
 
-**State on 2026-12-04:** **authentication is done** and **the profile is built end to end**. The app shell and Home are built (partly sample data); Browse is frontend only. **The Experience screens are frontend only.** Experiences now have four types; **all four Add forms, the filled Edit forms and the six detail layouts are built, with sample data.** The Job form work was committed and pushed (`a863f36`); the selector and Internship form were committed and pushed afterwards (`b32d251`), at the owner's request. The Projects form was committed and pushed after that (`f7d7313`), at the owner's request. The Freelance forms and the date changes were committed and pushed after that (`8dccdc1`), at the owner's request. The Description section and the detail views were committed and pushed after that, at the owner's request. The experiences backend is not started.
+**State on 2026-12-04:** **authentication is done** and **the profile is built end to end**. The app shell and Home are built (partly sample data); Browse is frontend only. **The Experience screens are frontend only.** Experiences now have four types; **all four Add forms, the filled Edit forms and the six detail layouts are built, with sample data.** The Job form work was committed and pushed (`a863f36`); the selector and Internship form were committed and pushed afterwards (`b32d251`), at the owner's request. The Projects form was committed and pushed after that (`f7d7313`), at the owner's request. The Freelance forms and the date changes were committed and pushed after that (`8dccdc1`), at the owner's request. The Description section and the detail views were committed and pushed after that (`5f6e6e3`), then two display fixes (`f6d3288`) and the date rules from the review, all at the owner's request. The experiences backend is not started.
 
 - [ ] Owner: check the Internship form and the selector in the browser (switching keeps values, certificate pick and remove, locked selector on the edit page).
 - [ ] Owner: check the Job form, the shorter header and both bottom bars in the browser (dark, light, narrow).
@@ -44,6 +44,8 @@
 - [ ] Owner: confirm the dates and removed fields are right on every form (the owner mentioned mismatching screens).
 - [x] Detail pages for each type from the Stitch designs, with filled Edit forms (2026-12-04; not checked in the browser by Claude).
 - [ ] Owner: check the list, the six detail pages and the six edit pages in the browser (dark, light, narrow).
+- [ ] Decide what an Archived project with no end date should show (it shows "Present" now).
+- [ ] With the experiences backend: refuse an end date before the start (`after_or_equal:start`); fill a project's end date on the server when it becomes Live / Shipped; connect Profile and Edit profile section 04 (its list still expects the old field names `org`, `period`, `tag`).
 - [ ] Experiences backend: table, model, policy, API, private images, then replace the sample data.
 
 **Private year (see `PROJECT.md`). Order proposed by Claude, not yet confirmed** (step 1, owner-only sign-in, is done):
@@ -136,6 +138,7 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 - Real email through Gmail SMTP.
 
 ### Log
+- 2026-12-04: Review of whether the list and detail pages are backed by the forms (owner's request): every shown fact comes from a field or is worked out from one, and every field is shown somewhere (checked by reading the code and the sample data, not in a browser). Six gaps were found and handled: a gallery caption without a picture is now shown; "Live build" only with a live URL; a hint under End date, and the career timeline's month became a full date; the End date picker starts at the Start date; a project's End date is locked unless Live / Shipped; Profile is left unconnected until the backend. No tests; committed and pushed.
 - 2026-12-04: Six experience detail views built end to end (approved plan), frontend only: new `components/experience/detail/`, `data/experienceSamples.js`, `data/experienceOptions.js`, `utils/experience.js`; list, router and edit mode updated; old sample entries removed. Components compile, a throwaway production build succeeded and the sample data was checked against the form limits; no tests; committed and pushed.
 - 2026-12-04: "02 Description" (200 characters) added to every experience form; later cards renumbered. Committed and pushed.
 - 2026-12-04: Owner's changes after the Freelance forms: Service type made a dropdown with every combination; Engagement and Status removed from all Freelance forms; on all four forms "Start month" became "Start date", "End month" was removed, "Ongoing / Present" was removed, then "Expected close date" was added and renamed "End date". Committed and pushed.

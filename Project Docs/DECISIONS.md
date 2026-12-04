@@ -539,3 +539,12 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Reasoning: Owner's choices, following Claude's recommendations.
 - Consequences: Replaces the earlier detail page decisions (screenshot and certificate cards for every entry, the "Added / Not added" checklist). Where a design asked for something no form collects (Engagement, Team size, Job and Freelance Status, completion ticks, a timeline summary) it was left out. A sample entry has the form's shape, which is a likely starting point for the stored data; storage itself is still undecided.
 
+## Decision: Date rules on the experience forms, and Profile waits for the backend
+
+- Status: Built 2026-12-04, frontend only
+- Date: 2026-12-04
+- Context: A review found that an empty End date reads as "Present", that End could be earlier than Start, that a project's Status could contradict its dates, and that Profile shows no experiences.
+- Decision (owner): keep the empty-means-ongoing rule and explain it with a hint; make the remaining month field a full date; limit the End date picker to the Start date onwards, with no warning message for now; allow a project's End date only when it is Live / Shipped, typed by hand until the server can fill it; leave Profile as it is until the backend.
+- Reasoning: For the picker the owner expects it to be enough. For Profile, Claude pointed out that sample entries on the real Profile would look like the owner's own. No other reasons were given.
+- Consequences: The browser limit is not a guarantee, so the server must check the order. An Archived project cannot hold an end date and therefore shows "Present" (open).
+
