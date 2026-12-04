@@ -470,12 +470,12 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: Experiences have four types, each with its own layout and form
 
-- Status: Decided 2026-12-04; the Job, Internship and Projects forms are built (frontend only)
+- Status: Decided 2026-12-04; all four forms are built (frontend only)
 - Date: 2026-12-04
 - Context: One generic experience form and detail page could not describe a job, a freelance project, an internship and a personal project equally well. The owner designed the screens in Stitch (six detail layouts and six Add layouts, kept in the ignored `temp/` folder).
 - Decision (owner): types Job, Freelance, Internship and Projects, chosen with a horizontal selector. Freelance uses three layouts (Logo or Thumbnail design; Frontend design or full website; client's small projects and SEO). The type is locked when editing. While adding, typed values are kept per type when switching. No live preview. Frontend only for now. First pass: the Job form only, with the selector not working.
 - Reasoning: Each kind of experience needs different facts (owner).
-- Consequences: The selector, its lock on Edit and the kept values are built (later on 2026-12-04). Open: where video editing belongs (Claude assumed Logo and Thumbnail, not confirmed). Storage is not decided; options discussed were one table with `type`, shared columns and a JSON `details` column (Claude's recommendation), nullable columns, a table per type, or polymorphic relations.
+- Consequences: The selector, its lock on Edit and the kept values are built (later on 2026-12-04). Video editing belongs with Logo and Thumbnail (confirmed by the owner later on 2026-12-04). Storage is not decided; options discussed were one table with `type`, shared columns and a JSON `details` column (Claude's recommendation), nullable columns, a table per type, or polymorphic relations.
 
 ## Decision: The Job form was simplified after review
 
@@ -511,4 +511,13 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision (owner): keep Status as designed (to be refined later if needed), keep Team, Platform and Version, and put no limit on the number of tech stack tags.
 - Reasoning: Claude recommended keeping Status because "Live" and "Archived" say something the checkbox cannot. The owner gave no further reason.
 - Consequences: Status can contradict the dates (for example "In progress" with an end date). With the backend, the server should cap the number of tags.
+
+## Decision: The Freelance forms, and a Start and End date on every form
+
+- Status: Built 2026-12-04, frontend only
+- Date: 2026-12-04
+- Context: Freelance has three layouts. After seeing them the owner changed several fields.
+- Decision (owner): video editing joins Logo and Thumbnail; no limit on tags; Service type is a dropdown listing every combination of a layout's services; no Engagement and no Status on any Freelance form (the owner first chose to copy Status from the design). On all four forms: a Start date and an End date as full days, and no "Ongoing / Present" checkbox.
+- Reasoning: None given. The owner said they have a plan that these steps move towards.
+- Consequences: Replaces the month fields and the checkbox described in the earlier decisions: "current" can now only be read from an empty End date. The service lists and "Other" are Claude's wording; "Micro-sites" is treated as its own service (not confirmed). One engagement list had been made for the three layouts and is gone with the field.
 

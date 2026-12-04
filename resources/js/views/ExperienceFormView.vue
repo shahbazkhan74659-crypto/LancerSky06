@@ -1,12 +1,21 @@
 <script setup>
 // Add an experience (/experience/new) and edit one (a fixed sample address for now, see the
-// router). The type selector switches between forms; Job, Internship and Projects are built,
-// Freelance is not. Typed values are kept when switching. Frontend only: "Save experience" and
+// router). The type selector switches between the four forms, and Freelance has a second selector
+// for its three layouts. Typed values are kept when switching. Frontend only: "Save experience" and
 // "Delete entry" do nothing, and nothing is validated or stored, because there is no experiences
 // table or API yet. Edit mode starts from the sample entry named by `id`, which is a Job.
 import { computed, reactive, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 
+import FreelanceFields from '@/components/experience/FreelanceFields.vue'
+import {
+  FREELANCE_LIMITS,
+  newClientProject,
+  newDeliverable,
+  newGallerySlot,
+  newMetric,
+  newSeoDeliverable,
+} from '@/components/experience/freelanceForm'
 import InternshipFields from '@/components/experience/InternshipFields.vue'
 import { newBuiltProject, newWorkItem } from '@/components/experience/internshipForm'
 import JobFields from '@/components/experience/JobFields.vue'
@@ -19,7 +28,6 @@ import {
   newResponsibility,
 } from '@/components/experience/jobForm'
 import BaseButton from '@/components/ui/BaseButton.vue'
-import BaseCheckbox from '@/components/ui/BaseCheckbox.vue'
 import BaseChip from '@/components/ui/BaseChip.vue'
 import BaseField from '@/components/ui/BaseField.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
@@ -42,8 +50,57 @@ const TYPES = [
 const EMPLOYMENT_TYPES = ['Full-time', 'Part-time', 'Contract']
 const MODES = ['On-site', 'Remote', 'Hybrid']
 const PROJECT_STATUSES = ['In progress', 'Live / Shipped', 'Archived']
+const KINDS = [
+  { value: 'logo', label: 'Logo, Thumbnail & Video' },
+  { value: 'website', label: 'Frontend & Website' },
+  { value: 'seo', label: 'Client Projects & SEO' },
+]
+// What differs between the three Freelance layouts above their cards.
+const FREELANCE_KINDS = {
+  logo: {
+    intro: 'Record logo, thumbnail or video work: the brief, deliverables and a work gallery.',
+    titlePlaceholder: 'e.g. Brand Identity and Thumbnail Design',
+    companyPlaceholder: 'e.g. Naroli Artisans Guild',
+    services: [
+      'Logo design',
+      'Thumbnail design',
+      'Video editing',
+      'Logo and thumbnail design',
+      'Logo design and video editing',
+      'Thumbnail design and video editing',
+      'Logo, thumbnail and video editing (all)',
+      'Other',
+    ],
+  },
+  website: {
+    intro: 'Record a client website: screenshot, build stack, performance figures and deliverables.',
+    titlePlaceholder: 'e.g. Frontend and Website Building',
+    companyPlaceholder: 'e.g. Daman Coastal Resorts',
+    services: [
+      'Frontend design',
+      'Full website creation',
+      'Frontend design and full website creation (all)',
+      'Other',
+    ],
+  },
+  seo: {
+    intro: 'Record SEO work and small client projects: result figures, firms and deliverables.',
+    titlePlaceholder: 'e.g. Local SEO and Small Client Projects',
+    companyPlaceholder: 'e.g. Vapi Industrial Suppliers',
+    services: [
+      'SEO',
+      "Client's small project",
+      'Micro-sites',
+      "SEO and client's small project",
+      'SEO and micro-sites',
+      "Client's small project and micro-sites",
+      "SEO, client's small project and micro-sites (all)",
+      'Other',
+    ],
+  },
+}
 
-// What differs between the forms that are built. A type missing here has no form yet.
+// What differs between the four forms.
 const FORMS = {
   job: {
     intro: 'Record a job: your responsibilities, results and career milestones.',
@@ -81,11 +138,29 @@ const FORMS = {
     aboutNote: 'Optional. Why you started it and what comes next.',
     aboutPlaceholder: 'Write about why you started this build and what comes next...',
   },
+  freelance: {
+    basics: 'The main facts: the project, the client and when you did the work.',
+    titleLabel: 'Project title',
+    linkLabel: 'Client link (URL)',
+    linkPlaceholder: 'https://example.in',
+    aboutNumber: '07',
+    aboutNote: 'Optional. The story behind this work, in your own words.',
+    aboutPlaceholder: 'Add context on your choices, constraints and the handover...',
+  },
 }
 
 const type = ref('job')
-const current = computed(() => FORMS[type.value])
-const typeLabel = computed(() => TYPES.find((option) => option.value === type.value).label)
+const kind = ref('logo')
+const current = computed(() =>
+  type.value === 'freelance'
+    ? { ...FORMS.freelance, ...FREELANCE_KINDS[kind.value] }
+    : FORMS[type.value],
+)
+const typeLabel = computed(() => {
+  const label = TYPES.find((option) => option.value === type.value).label
+  if (type.value !== 'freelance') return label
+  return `${label} (${KINDS.find((option) => option.value === kind.value).label})`
+})
 
 const profileStore = useProfileStore()
 const author = computed(() => profileStore.profile?.name || '-')
@@ -102,7 +177,6 @@ function initial() {
     link: '',
     start: '',
     end: '',
-    present: false,
     location: source?.location ?? '',
     about: source?.description ?? '',
     job: {
@@ -133,6 +207,27 @@ function initial() {
       backend: [],
       database: [],
       features: [newFeature()],
+    },
+    // One object for the three layouts, so the shared cards carry over between them.
+    freelance: {
+      // One per layout, because each has its own list of services.
+      serviceType: Object.fromEntries(
+        KINDS.map(({ value }) => [value, FREELANCE_KINDS[value].services[0]]),
+      ),
+      revisions: '',
+      brief: '',
+      deliverables: [newDeliverable()],
+      outcome: '',
+      gallery: Array.from({ length: FREELANCE_LIMITS.gallery }, newGallerySlot),
+      services: [],
+      screenshot: null,
+      liveUrl: '',
+      stack: [],
+      websiteMetrics: [newMetric()],
+      seoMetrics: [newMetric()],
+      clients: [newClientProject()],
+      seoDeliverables: [newSeoDeliverable()],
+      seoTags: [],
     },
   }
 }
@@ -186,7 +281,7 @@ watch(
               {{ id ? `Edit experience #${number}` : 'Add experience' }}
             </h1>
             <p class="text-sm text-muted">
-              {{ current?.intro ?? 'This type of experience cannot be recorded yet.' }}
+              {{ current.intro }}
             </p>
           </div>
           <p class="border-l-2 border-line pl-4 text-right">
@@ -203,155 +298,160 @@ watch(
             :disabled="Boolean(id)"
             block
           />
+          <SegmentedControl
+            v-if="type === 'freelance'"
+            v-model="kind"
+            label="Freelance work"
+            :options="KINDS"
+            block
+          />
           <p v-if="id" class="t-micro flex items-center gap-1.5 text-muted">
             <BaseIcon name="lock" :size="14" /> Type cannot be changed after saving
           </p>
         </div>
 
-        <section v-if="!current" class="card p-5">
-          <h2 class="t-h2">{{ typeLabel }} form not built yet</h2>
-          <p class="text-sm text-muted">
-            Choose Job, Internship or Projects. What you typed there is still kept.
-          </p>
-        </section>
-
-        <template v-else>
-          <section class="card">
-            <SectionHead index="01" title="Basics" :subtitle="current.basics">
-              <span class="t-micro text-muted">* Required fields</span>
-            </SectionHead>
-            <div class="grid gap-5 p-5 md:grid-cols-2">
+        <section class="card">
+          <SectionHead index="01" title="Basics" :subtitle="current.basics">
+            <span class="t-micro text-muted">* Required fields</span>
+          </SectionHead>
+          <div class="grid gap-5 p-5 md:grid-cols-2">
+            <BaseField
+              v-model="form.title"
+              :label="current.titleLabel"
+              required
+              :maxlength="LIMITS.experienceTitle"
+              :placeholder="current.titlePlaceholder"
+            />
+            <BaseField
+              v-if="type !== 'projects'"
+              v-model="form.company"
+              :label="type === 'freelance' ? 'Client' : 'Company'"
+              icon="corporate_fare"
+              maxlength="80"
+              required
+              :placeholder="current.companyPlaceholder"
+            />
+            <BaseField
+              v-else
+              v-model="form.projects.subtitle"
+              label="Subtitle"
+              maxlength="80"
+              placeholder="e.g. Personal open-source build"
+            />
+            <BaseField
+              v-if="type === 'job'"
+              v-model="form.job.speciality"
+              label="Speciality"
+              maxlength="60"
+              placeholder="e.g. Vue.js &amp; Billing Systems"
+            />
+            <BaseField
+              v-if="type === 'freelance'"
+              v-model="form.freelance.serviceType[kind]"
+              label="Service type"
+              as="select"
+              :options="current.services"
+            />
+            <BaseField
+              v-model="form.link"
+              :label="current.linkLabel"
+              type="url"
+              icon="link"
+              :placeholder="current.linkPlaceholder"
+            />
+            <BaseField
+              v-if="type !== 'job'"
+              v-model="form.location"
+              label="Location"
+              maxlength="40"
+              placeholder="e.g. Vapi"
+            />
+            <BaseField v-model="form.start" label="Start date" type="date" required />
+            <BaseField v-model="form.end" label="End date" type="date" />
+            <template v-if="type === 'job'">
               <BaseField
-                v-model="form.title"
-                :label="current.titleLabel"
-                required
-                :maxlength="LIMITS.experienceTitle"
-                :placeholder="current.titlePlaceholder"
-              />
-              <BaseField
-                v-if="type !== 'projects'"
-                v-model="form.company"
-                label="Company"
-                icon="corporate_fare"
-                maxlength="80"
-                required
-                :placeholder="current.companyPlaceholder"
-              />
-              <BaseField
-                v-else
-                v-model="form.projects.subtitle"
-                label="Subtitle"
-                maxlength="80"
-                placeholder="e.g. Personal open-source build"
-              />
-              <BaseField
-                v-if="type === 'job'"
-                v-model="form.job.speciality"
-                label="Speciality"
-                maxlength="60"
-                placeholder="e.g. Vue.js &amp; Billing Systems"
-              />
-              <BaseField
-                v-model="form.link"
-                :label="current.linkLabel"
-                type="url"
-                icon="link"
-                :placeholder="current.linkPlaceholder"
-              />
-              <BaseField
-                v-if="type !== 'job'"
                 v-model="form.location"
                 label="Location"
                 maxlength="40"
-                placeholder="e.g. Vapi"
+                placeholder="e.g. Silvassa"
               />
-              <BaseField v-model="form.start" label="Start month" type="month" required />
-              <div class="flex min-w-0 flex-col gap-1.5">
-                <BaseField
-                  v-model="form.end"
-                  label="End month"
-                  type="month"
-                  :disabled="form.present"
-                  :class="form.present && 'opacity-55'"
-                />
-                <BaseCheckbox v-model="form.present" label="Ongoing / Present" />
-              </div>
-              <template v-if="type === 'job'">
-                <BaseField
-                  v-model="form.location"
-                  label="Location"
-                  maxlength="40"
-                  placeholder="e.g. Silvassa"
-                />
-                <BaseField
-                  v-model="form.job.employmentType"
-                  label="Employment type"
-                  as="select"
-                  :options="EMPLOYMENT_TYPES"
-                />
-              </template>
-              <template v-else-if="type === 'internship'">
-                <BaseField v-model="form.internship.mode" label="Mode" as="select" :options="MODES" />
-                <BaseField
-                  v-model="form.internship.department"
-                  label="Department / team"
-                  maxlength="60"
-                  placeholder="e.g. Design team"
-                />
-              </template>
-              <template v-else>
-                <BaseField
-                  v-model="form.projects.status"
-                  label="Status"
-                  as="select"
-                  :options="PROJECT_STATUSES"
-                />
-                <BaseField
-                  v-model="form.projects.team"
-                  label="Team"
-                  maxlength="40"
-                  placeholder="e.g. Solo"
-                />
-                <BaseField
-                  v-model="form.projects.platform"
-                  label="Platform"
-                  maxlength="40"
-                  placeholder="e.g. Web"
-                />
-                <BaseField
-                  v-model="form.projects.version"
-                  label="Version"
-                  maxlength="20"
-                  placeholder="e.g. v0.4"
-                />
-              </template>
-            </div>
-          </section>
-
-          <JobFields v-if="type === 'job'" :form="form.job" />
-          <InternshipFields v-else-if="type === 'internship'" :form="form.internship" />
-          <ProjectFields v-else :form="form.projects" />
-
-          <section class="card">
-            <SectionHead
-              :index="current.aboutNumber"
-              title="About this experience"
-              :subtitle="current.aboutNote"
-            />
-            <div class="p-5">
               <BaseField
-                v-model="form.about"
-                label="About this experience"
-                hide-label
-                as="textarea"
-                rows="5"
-                counter
-                :maxlength="JOB_LIMITS.about"
-                :placeholder="current.aboutPlaceholder"
+                v-model="form.job.employmentType"
+                label="Employment type"
+                as="select"
+                :options="EMPLOYMENT_TYPES"
               />
-            </div>
-          </section>
-        </template>
+            </template>
+            <template v-else-if="type === 'internship'">
+              <BaseField v-model="form.internship.mode" label="Mode" as="select" :options="MODES" />
+              <BaseField
+                v-model="form.internship.department"
+                label="Department / team"
+                maxlength="60"
+                placeholder="e.g. Design team"
+              />
+            </template>
+            <template v-else-if="type === 'projects'">
+              <BaseField
+                v-model="form.projects.status"
+                label="Status"
+                as="select"
+                :options="PROJECT_STATUSES"
+              />
+              <BaseField
+                v-model="form.projects.team"
+                label="Team"
+                maxlength="40"
+                placeholder="e.g. Solo"
+              />
+              <BaseField
+                v-model="form.projects.platform"
+                label="Platform"
+                maxlength="40"
+                placeholder="e.g. Web"
+              />
+              <BaseField
+                v-model="form.projects.version"
+                label="Version"
+                maxlength="20"
+                placeholder="e.g. v0.4"
+              />
+            </template>
+            <template v-else>
+              <BaseField
+                v-model="form.freelance.revisions"
+                label="Revision rounds"
+                maxlength="20"
+                placeholder="e.g. 2 rounds"
+              />
+            </template>
+          </div>
+        </section>
+
+        <JobFields v-if="type === 'job'" :form="form.job" />
+        <InternshipFields v-else-if="type === 'internship'" :form="form.internship" />
+        <ProjectFields v-else-if="type === 'projects'" :form="form.projects" />
+        <FreelanceFields v-else :form="form.freelance" :kind="kind" />
+
+        <section class="card">
+          <SectionHead
+            :index="current.aboutNumber"
+            title="About this experience"
+            :subtitle="current.aboutNote"
+          />
+          <div class="p-5">
+            <BaseField
+              v-model="form.about"
+              label="About this experience"
+              hide-label
+              as="textarea"
+              rows="5"
+              counter
+              :maxlength="JOB_LIMITS.about"
+              :placeholder="current.aboutPlaceholder"
+            />
+          </div>
+        </section>
       </div>
     </div>
 
@@ -369,9 +469,7 @@ watch(
         </div>
         <div class="flex flex-wrap gap-3">
           <BaseButton size="sm" :to="{ name: 'experience' }">Cancel</BaseButton>
-          <BaseButton variant="primary" size="sm" icon="save" :disabled="!current"
-            >Save experience</BaseButton
-          >
+          <BaseButton variant="primary" size="sm" icon="save">Save experience</BaseButton>
         </div>
       </div>
     </div>

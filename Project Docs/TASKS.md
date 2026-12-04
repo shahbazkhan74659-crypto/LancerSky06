@@ -2,7 +2,7 @@
 
 ## Active
 
-**State on 2026-12-04:** **authentication is done** and **the profile is built end to end**. The app shell and Home are built (partly sample data); Browse is frontend only. **The Experience screens are frontend only.** Experiences now have four types; **the Job, Internship and Projects forms are built and the type selector works; the Freelance forms and the per-type detail pages are not built.** The Job form work was committed and pushed (`a863f36`); the selector and Internship form were committed and pushed afterwards (`b32d251`), at the owner's request. The Projects form was committed and pushed after that, at the owner's request. The experiences backend is not started.
+**State on 2026-12-04:** **authentication is done** and **the profile is built end to end**. The app shell and Home are built (partly sample data); Browse is frontend only. **The Experience screens are frontend only.** Experiences now have four types; **all four Add forms are built (Freelance with three layouts); the per-type detail pages are not built.** The Job form work was committed and pushed (`a863f36`); the selector and Internship form were committed and pushed afterwards (`b32d251`), at the owner's request. The Projects form was committed and pushed after that (`f7d7313`), at the owner's request. The Freelance forms and the date changes were committed and pushed after that, at the owner's request. The experiences backend is not started.
 
 - [ ] Owner: check the Internship form and the selector in the browser (switching keeps values, certificate pick and remove, locked selector on the edit page).
 - [ ] Owner: check the Job form, the shorter header and both bottom bars in the browser (dark, light, narrow).
@@ -39,7 +39,9 @@
 - [x] Make the type selector work, keep typed values per type, lock the type on Edit (2026-12-04; not checked in the browser).
 - [x] Create/Edit: the Internship form (2026-12-04; not checked in the browser).
 - [x] Create/Edit: the Projects form (2026-12-04; the owner said it needs no changes).
-- [ ] Create/Edit forms: Freelance (three layouts, with its sub-selector; designs received).
+- [x] Create/Edit: the three Freelance forms with their sub-selector (2026-12-04; not checked in the browser by Claude).
+- [ ] Decide the "Client link" field: keep, rename to "Client or work link", or drop it on Frontend & Website, which also has a live page URL.
+- [ ] Owner: confirm the dates and removed fields are right on every form (the owner mentioned mismatching screens).
 - [ ] Detail pages for each type from the Stitch designs.
 
 **Private year (see `PROJECT.md`). Order proposed by Claude, not yet confirmed** (step 1, owner-only sign-in, is done):
@@ -132,6 +134,8 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 - Real email through Gmail SMTP.
 
 ### Log
+- 2026-12-04: Owner's changes after the Freelance forms: Service type made a dropdown with every combination; Engagement and Status removed from all Freelance forms; on all four forms "Start month" became "Start date", "End month" was removed, "Ongoing / Present" was removed, then "Expected close date" was added and renamed "End date". Committed and pushed.
+- 2026-12-04: Three Freelance forms built (approved plan), frontend only: new `FreelanceFields.vue` and `freelanceForm.js`; `ImageAttach.vue` and `ExperienceFormView.vue` changed. Components compile; no tests; committed and pushed.
 - 2026-12-04: Projects form built (approved plan), frontend only: new `ProjectFields.vue`, `projectsForm.js` and `ImageAttach.vue` (also used by the Internship certificate). The owner said the screen needs no changes. Components compile; no tests; committed and pushed.
 - 2026-12-04: Internship form review changes (owner): "Mentor" replaced by "Department / team" (Claude's choice of replacement); project tags renamed "Tech stack & tool tags" with no limit on the number; a GitHub repo or live site URL added to each project, below the tags. Committed and pushed.
 - 2026-12-04: Type selector made functional and the Internship form built (approved plan), frontend only: new `InternshipFields.vue` and `internshipForm.js`; `SegmentedControl` and `ExperienceFormView.vue` changed. Components compile; no tests; not seen in a browser by Claude; committed and pushed.

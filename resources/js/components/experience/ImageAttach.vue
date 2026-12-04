@@ -8,7 +8,11 @@ import { IMAGE_TYPES } from '@/utils/files'
 import { formatBytes } from '@/utils/format'
 
 const file = defineModel({ type: Object, default: null })
-defineProps({ label: { type: String, required: true } })
+defineProps({
+  label: { type: String, required: true },
+  // For a group of pickers that shares one note.
+  hideNote: Boolean,
+})
 </script>
 
 <template>
@@ -22,7 +26,7 @@ defineProps({ label: { type: String, required: true } })
       </p>
       <BaseButton variant="danger" size="sm" @click="file = null">Remove</BaseButton>
     </div>
-    <p class="flex gap-2 border-l-4 border-primary bg-well p-3 text-[13px] text-muted">
+    <p v-if="!hideNote" class="flex gap-2 border-l-4 border-primary bg-well p-3 text-[13px] text-muted">
       <BaseIcon name="lock" :size="16" /> Private. Only you will see it. Nothing is saved yet.
     </p>
   </div>
