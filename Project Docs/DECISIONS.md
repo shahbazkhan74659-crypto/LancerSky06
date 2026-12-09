@@ -620,3 +620,21 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision: (owner) Six entries in the owner's own account, not a demo account, with random photos from picsum.photos. The 3 shown on Profile were left for later.
 - Reasoning: The owner's choice, against Claude's recommendation of a separate account.
 - Consequences: Invented work sits in the real account until removed; ids are recorded for that. Photos do not match captions. PHP on this machine has no certificate bundle, so the run used Git's bundle for that command only; certificate checking stayed on.
+
+## Decision: Services stay frontend-only, in memory, until the editor and backend are planned
+
+- Status: Done 2026-12-09
+- Date: 2026-12-09
+- Context: The Services list was brought over from `C:\LancerSky_Frontend`, which kept services in the browser's local storage. LancerSky's other new screens were built against the backend.
+- Decision: (owner) Sample data in a Pinia store in memory, with the same method names a later API would need; "Add service" and "Edit" shown disabled; the Service Editor screen and the backend come later.
+- Reasoning: The owner wanted the screens designed first. A store with `byId`, `markUsed` and `remove` lets the API replace its bodies without touching the pages.
+- Consequences: A refresh brings deleted services back; copy counts do not persist; nothing about services is stored on the server.
+
+## Decision: Heavier body text in the light theme, not new colours
+
+- Status: Done 2026-12-09
+- Date: 2026-12-09
+- Context: The owner found small thin text unclear in the light theme on all pages.
+- Decision: Contrast was measured first (all light text colours pass 4.9:1 or better). Only the weight changed: body text 500 and default font smoothing in the light theme (`app.css`).
+- Reasoning: The colours were already accessible; dark-on-light text with antialiasing looks thinner than light-on-dark. A weight change does not alter any colour token or the dark theme.
+- Consequences: Light pages look slightly bolder everywhere. Small text sizes (13px, 12px) are unchanged and may be raised later if the owner still finds it small.

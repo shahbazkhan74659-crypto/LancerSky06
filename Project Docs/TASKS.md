@@ -4,6 +4,15 @@
 
 **State on 2026-12-04 (end of day):** authentication, the profile and **experiences (database, backend, API, pictures and screens)** are built. The app shell and Home are built (partly sample data); Browse is frontend only. The experiences backend work (7 steps) was **committed and pushed** at the owner's request. Both dev servers are stopped.
 
+**Services (2026-12-09, frontend only, not committed, not yet seen in a browser by the owner as a whole):**
+
+- [x] **Services list** (`/services`, `views/ServicesView.vue`), brought over from `C:\LancerSky_Frontend` and redesigned at the owner's requests: header card; numbered cards whose top and bottom bands were shortened, with **one middle section** (a three-line `description` and 4 to 5 `points`; the older problem, deliverable and hook columns no longer show there); the pitch word count and "Copied N times" in the bottom band; service names styled as links like the Experience list; the **Pitch composer** on the right (lead, proposition, live message, Copy complete pitch, Open in WhatsApp). The "Catalogue rules" card was removed. "Add service" and "Edit" are shown **disabled** until the service editor exists. Delete asks first.
+- [x] **Service detail** (`/services/:id`, `views/ServiceDetailView.vue`), our own design (the reference has none): one screen tall from desktop width; left card with number, tags, title, explanation, points, "What you deliver" (full width) and the hook; right blue panel with the **pitch message**, its figures (words, characters, times copied) and Copy pitch. Controls: Copy pitch and Delete service only. An unknown id returns to the list. Business problem was removed from this page (it still feeds "Copy proposition").
+- [x] **Data and parts:** `stores/services.js` (Pinia, **in memory**: a refresh brings deleted services back), `sampleServices` and a WhatsApp number on two sample leads in `data/sample.js`, `components/services/pitch.js` (`fillPitch`), `whatsappHref` in `utils/format.js`, `services` and `service-detail` routes, the Services nav link.
+- [x] **Light theme (all pages):** body text is weight 500 and not thinned by antialiasing (`resources/css/app.css`); dark theme untouched. Text sizes (13px and 12px) were not changed.
+- [x] Tried and **reverted** at the owner's word: an "Attach to composer" button and highlight on the list cards.
+- [ ] Open: owner's visual check of both pages (light and dark, narrow widths); service editor screen; Services backend (database and API); read and wording check of the `description` and `points` text Claude drafted; whether the detail page's footer position (below the screen, as on Browse) is right.
+
 **Pending (2026-12-04):**
 
 - [ ] **Owner's review of the experience screens** (on their own account).

@@ -81,6 +81,14 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  /* Dark text on a light page looks thinner than light text on a dark one, so in the light
+     theme body text is one step heavier and is not thinned by antialiasing. (Headings, labels
+     and chips set their own weight.) */
+  :root:not(.dark) body {
+    font-weight: 500;
+    -webkit-font-smoothing: auto;
+  }
+
   h1,
   h2,
   h3,

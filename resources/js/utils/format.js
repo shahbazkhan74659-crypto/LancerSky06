@@ -17,3 +17,10 @@ export function formatBytes(bytes) {
 export const displayUrl = (url = '') => url.replace(/^https?:\/\//i, '').replace(/\/$/, '')
 
 export const plural = (count, word, many = `${word}s`) => `${count} ${count === 1 ? word : many}`
+
+/** A WhatsApp chat link for an Indian number, with the message ready to send. */
+export function whatsappHref(phone = '', text = '') {
+  let digits = phone.replace(/\D/g, '')
+  if (digits.length === 10) digits = `91${digits}`
+  return `https://wa.me/${digits}${text ? `?text=${encodeURIComponent(text)}` : ''}`
+}
