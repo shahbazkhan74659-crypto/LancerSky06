@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Models\Profile;
 use App\Services\AvatarService;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 /**
  * Saving the signed-in user's own profile (create or update) from Edit profile. The form
@@ -24,6 +25,7 @@ class UpdateProfileRequest extends FormRequest
         $this->merge([
             'skills' => $this->input('skills', []),
             'primary_skills' => $this->input('primary_skills', []),
+            'shown_experiences' => $this->input('shown_experiences', []),
         ]);
     }
 
@@ -46,6 +48,13 @@ class UpdateProfileRequest extends FormRequest
                 "dimensions:max_width={$side},max_height={$side}",
             ],
             'remove_photo' => ['sometimes', 'boolean'],
+            // The experiences Profile shows, in order. Only the user's own rows are accepted.
+            'shown_experiences' => ['array', 'max:'.Profile::MAX_SHOWN_EXPERIENCES],
+            'shown_experiences.*' => [
+                'integer',
+                'distinct',
+                Rule::exists('experiences', 'id')->where('user_id', $this->user()->id),
+            ],
         ];
     }
 

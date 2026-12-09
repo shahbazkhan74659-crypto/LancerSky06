@@ -69,9 +69,9 @@ describe('home page', () => {
     await flushPromises()
 
     expect(router.currentRoute.value.path).toBe('/')
-    // Every real link on the page leads to a built page (Home, Browse) or skips to the content.
+    // Every real link on the page leads to a built page (Home, Browse, Services) or skips to the content.
     const targets = wrapper.findAll('a').map((link) => link.attributes('href'))
-    expect([...new Set(targets)].sort()).toEqual(['#content', '/', '/browse'])
+    expect([...new Set(targets)].sort()).toEqual(['#content', '/', '/browse', '/services'])
   })
 
   it('shows the signed-in email in the account menu and logs out', async () => {

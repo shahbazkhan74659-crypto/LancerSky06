@@ -13,6 +13,7 @@ import {
   serviceFromForm,
   validateService,
 } from '@/components/services/serviceForm'
+import BackLink from '@/components/ui/BackLink.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseChip from '@/components/ui/BaseChip.vue'
 import BaseField from '@/components/ui/BaseField.vue'
@@ -22,6 +23,7 @@ import SectionHead from '@/components/ui/SectionHead.vue'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
 import TagInput from '@/components/ui/TagInput.vue'
 import { useClipboard } from '@/composables/useClipboard'
+import { useGoBack } from '@/composables/useGoBack'
 import { useToast } from '@/composables/useToast'
 import { CLOSED_STAGES, TERRITORY } from '@/data/constants'
 import { sampleLeads } from '@/data/sample'
@@ -34,6 +36,7 @@ const props = defineProps({ id: { type: String, default: '' } })
 const store = useServicesStore()
 const profileStore = useProfileStore()
 const router = useRouter()
+const { goBack } = useGoBack({ to: { name: 'services' }, label: 'Services' })
 const copy = useClipboard()
 const toast = useToast()
 
@@ -95,7 +98,7 @@ function save() {
   const savedId = id ?? store.add(data)
   loaded.value = snapshot()
   toast.success('Service saved')
-  router.push({ name: 'service-detail', params: { id: savedId } })
+  router.replace({ name: 'service-detail', params: { id: savedId } })
 }
 
 // The preview: the pitch as a lead would get it, WhatsApp or plain email.
@@ -113,9 +116,7 @@ const preview = computed(() =>
   <form ref="formElement" novalidate @submit.prevent>
     <div class="shell flex flex-col gap-6 py-6">
       <PageStrip>
-        <RouterLink :to="{ name: 'services' }" class="flex items-center gap-1 py-1 hover:text-link"
-          ><BaseIcon name="arrow_back" :size="15" /> Services</RouterLink
-        >
+        <BackLink :fallback="{ to: { name: 'services' }, label: 'Services' }" />
         <span aria-hidden="true">/</span
         ><span class="text-success">{{ source ? `Editing ${number}` : 'New draft' }}</span>
         <template #end>
@@ -336,11 +337,7 @@ const preview = computed(() =>
           </p>
         </div>
         <div class="flex flex-wrap gap-3">
-          <BaseButton
-            size="sm"
-            :to="source ? { name: 'service-detail', params: { id: source.id } } : { name: 'services' }"
-            >Cancel</BaseButton
-          >
+          <BaseButton size="sm" @click="goBack">Cancel</BaseButton>
           <BaseButton variant="primary" size="sm" icon="save" @click="save"
             >Save service</BaseButton
           >

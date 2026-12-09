@@ -62,6 +62,25 @@ class ExperienceService
         return $experience;
     }
 
+    /**
+     * Choose which experiences the Profile page shows, in order: the first id gets place 1.
+     * An empty list shows none. The ids are not checked here (the request checks that they are
+     * the user's own and at most 3).
+     *
+     * @param  array<int, int>  $ids
+     */
+    public function showOnProfile(User $user, array $ids): void
+    {
+        DB::transaction(function () use ($user, $ids) {
+            // Clear first: the unique index would refuse two rows in one place while swapping.
+            $user->experiences()->update(['profile_position' => null]);
+
+            foreach (array_values($ids) as $index => $id) {
+                $user->experiences()->whereKey($id)->update(['profile_position' => $index + 1]);
+            }
+        });
+    }
+
     /** Delete an experience. The database removes its picture rows; the files go after. */
     public function delete(Experience $experience): void
     {

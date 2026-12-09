@@ -15,6 +15,19 @@
 - [x] Tried and **reverted** at the owner's word: an "Attach to composer" button and highlight on the list cards.
 - [ ] Open: what the Preview button should show; owner's visual check of both pages (light and dark, narrow widths); Services backend (database and API); read and wording check of the `description` and `points` text Claude drafted; whether the detail page's footer position (below the screen, as on Browse) is right.
 
+**Backlinks go to the previous page (2026-12-09, owner's request; frontend only, compiles, not seen in a browser, not committed):**
+
+- [x] `composables/useGoBack.js` and `components/ui/BackLink.vue`: the top backlink on Experience, Experience detail and form, Service detail and form names the page you came from (`meta.label` on each route) and goes back to it; a page opened directly uses its old fixed target. Cancel on the two forms and on Edit profile does the same. After Save or Delete the page is replaced in history (`router.replace`), so Back skips a form just saved or an entry just deleted.
+- [ ] Owner's browser check (Home to Experience and back, Profile to Experience and back, Cancel buttons).
+- [x] The three failing JS tests were fixed at the owner's request (2026-12-09): `profile.test.js` now mocks `/api/experiences` and expects "No primary experience selected yet." with no button; `home.test.js` lists the Services link. JS suite: 27 pass.
+
+**Profile shows the 3 chosen experiences (2026-12-09, migration run on `lancersky06` with the owner's approval; not seen in a browser by Claude; not committed):**
+
+- [x] Backend: migration `add_profile_position_to_experiences_table`, `ExperienceService::showOnProfile`, `shown_experiences` rules in `UpdateProfileRequest`, `ProfileController@update`, `profile_position` in `ExperienceResource`.
+- [x] Frontend: Edit profile section 04 lists the real experiences and saves the choice; Profile's Experience card shows them as a 3-column grid with "See all", or only a centred message (no button) when none is chosen.
+- [x] Migration run on `lancersky06` (owner's approval). The first Save failed with "something is wrong" because the column did not exist yet; this was the cause (read from the Laravel log).
+- [ ] Owner's browser check of picking 3, saving, the Profile cards, "See all" and the empty message. No new backend tests (owner's rule).
+
 **Pending (2026-12-04):**
 
 - [ ] **Owner's review of the experience screens** (on their own account).
@@ -29,7 +42,7 @@ The four fixes are done but **not yet seen in a browser**; waiting for the owner
 
 **To test:** add one of each type and each freelance layout; add, replace, remove pictures and change only a caption; edit; delete; leave a required field empty; look at the six seeded entries.
 
-**Waiting on the owner:** the browser test; deleting `experienceSamples.js`; whether to write permanent experience tests; the next feature (the 3 on Profile is the natural one).
+**Waiting on the owner:** the browser test; deleting `experienceSamples.js`; whether to write permanent experience tests; the browser check of the 3 on Profile and of the new backlinks; the next feature.
 
 - [x] Storage decided and the tables built: `experiences` and `experience_images` (2026-12-04).
 - [x] Address: id and name; only the id finds the row (2026-12-04).
@@ -94,7 +107,7 @@ The four fixes are done but **not yet seen in a browser**; waiting for the owner
 - [x] Owner: check the list, the six detail pages and the six edit pages in the browser (dark, light, narrow). Checked by the owner (2026-12-04).
 - [x] Archived projects can take an End date (2026-12-04). One left empty still shows "Present".
 - [x] Refuse an end date before the start; fill a shipped project's end date on the server (2026-12-04).
-- [ ] Connect Profile and Edit profile section 04 to experiences (its list still expects the old field names `org`, `period`, `tag`; needs a new column).
+- [x] Connect Profile and Edit profile section 04 to experiences (2026-12-09; the old field names were replaced by `organisation`, `period` and `typeLabel` from `utils/experience.js`).
 - [x] Experiences backend: tables, models, API, private images, sample data replaced (2026-12-04; scoped lookups instead of a Policy).
 
 **Private year (see `PROJECT.md`). Order proposed by Claude, not yet confirmed** (step 1, owner-only sign-in, is done):
@@ -119,7 +132,7 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 - [x] Experiences backend (at most 15, private images) (2026-12-04).
 - [x] Experience screens: list, add and sample edit (2026-12-03, frontend only).
 - [x] Make the Experience screens work (create, edit, delete) (2026-12-04; owner's browser test pending).
-- [ ] Save which 3 experiences Profile shows (section 04 of Edit profile; a flag or position on `experiences` is the proposed storage).
+- [x] Save which 3 experiences Profile shows: built 2026-12-09 as `experiences.profile_position` (see above).
 - [x] Profile page (`/profile`) and Edit profile page (`/profile/edit`), connected to the database (2026-12-02). Data & backup and Privacy policy are inert until their pages exist; Share copies a summary.
 
 **Left for later around authentication** (not blocking):
@@ -132,8 +145,8 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 
 - [ ] Real Stats counts on Profile (they show 00 until leads and projects exist).
 - [x] Actions behind "Edit experience" and "Add experience" (they open the Experience screens, 2026-12-03).
-- [ ] Save which 3 experiences Profile shows (section 04 of Edit profile), once experiences exist.
-- [ ] "See all" on Profile's Experience card, once Profile shows real experiences (the Experience page exists).
+- [x] Save which 3 experiences Profile shows (2026-12-09).
+- [x] "See all" on Profile's Experience card (2026-12-09; shown only when at least one is chosen).
 - [x] Profile image upload, replace and remove (2026-12-02).
 - [ ] Images or video as proof of work.
 - [ ] Delete experience and profile picture files when an account is deleted (the database cascade does not remove files).

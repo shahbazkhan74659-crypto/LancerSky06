@@ -53,10 +53,10 @@ export const routes = [
     path: '/',
     component: AppLayout,
     children: [
-      { path: '', name: 'home', component: HomeView, meta: { nav: 'home' } },
-      { path: 'browse', name: 'browse', component: BrowseView, meta: { nav: 'browse' } },
-      { path: 'services', name: 'services', component: ServicesView, meta: { nav: 'services' } },
-      { path: 'services/new', name: 'service-new', component: ServiceFormView, meta: { nav: 'services' } },
+      { path: '', name: 'home', component: HomeView, meta: { nav: 'home', label: 'Home' } },
+      { path: 'browse', name: 'browse', component: BrowseView, meta: { nav: 'browse', label: 'Browse' } },
+      { path: 'services', name: 'services', component: ServicesView, meta: { nav: 'services', label: 'Services' } },
+      { path: 'services/new', name: 'service-new', component: ServiceFormView, meta: { nav: 'services', label: 'New service' } },
       {
         // An unknown id goes back to the list.
         path: 'services/:id',
@@ -64,7 +64,7 @@ export const routes = [
         component: ServiceDetailView,
         props: true,
         beforeEnter: knownService,
-        meta: { nav: 'services' },
+        meta: { nav: 'services', label: 'Service' },
       },
       {
         path: 'services/:id/edit',
@@ -72,23 +72,23 @@ export const routes = [
         component: ServiceFormView,
         props: true,
         beforeEnter: knownService,
-        meta: { nav: 'services' },
+        meta: { nav: 'services', label: 'Edit service' },
       },
       // Profile is in the account menu, not the navigation, so no nav item is highlighted.
-      { path: 'profile', name: 'profile', component: ProfileView, meta: { nav: 'profile' } },
+      { path: 'profile', name: 'profile', component: ProfileView, meta: { nav: 'profile', label: 'Profile' } },
       {
         path: 'profile/edit',
         name: 'profile-edit',
         component: ProfileEditView,
-        meta: { nav: 'profile' },
+        meta: { nav: 'profile', label: 'Edit profile' },
       },
-      { path: 'experience', name: 'experience', component: ExperienceView, meta: { nav: 'profile' } },
+      { path: 'experience', name: 'experience', component: ExperienceView, meta: { nav: 'profile', label: 'Experience' } },
       {
         path: 'experience/new',
         name: 'experience-new',
         component: ExperienceFormView,
         beforeEnter: roomForAnother,
-        meta: { nav: 'profile' },
+        meta: { nav: 'profile', label: 'New entry' },
       },
       {
         // :slug is the id and the title, e.g. 12-billing-console.
@@ -97,7 +97,7 @@ export const routes = [
         component: ExperienceDetailView,
         props: true,
         beforeEnter: knownExperience,
-        meta: { nav: 'profile' },
+        meta: { nav: 'profile', label: 'Entry' },
       },
       {
         path: 'experience/:slug/edit',
@@ -105,7 +105,7 @@ export const routes = [
         component: ExperienceFormView,
         props: true,
         beforeEnter: knownExperience,
-        meta: { nav: 'profile' },
+        meta: { nav: 'profile', label: 'Edit entry' },
       },
     ],
   },

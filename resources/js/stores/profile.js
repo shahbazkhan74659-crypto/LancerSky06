@@ -82,6 +82,7 @@ export const useProfileStore = defineStore('profile', () => {
     for (const [page, api] of Object.entries(TEXT_FIELDS)) body.append(api, fields[page] ?? '')
     for (const skill of fields.skills) body.append('skills[]', skill)
     for (const skill of fields.primarySkills) body.append('primary_skills[]', skill)
+    for (const id of fields.shownExperiences ?? []) body.append('shown_experiences[]', id)
     if (photoFile) body.append('photo', photoFile)
     else if (removePhoto) body.append('remove_photo', '1')
 
@@ -98,8 +99,8 @@ export const useProfileStore = defineStore('profile', () => {
       for (const [name, message] of Object.entries(error.fieldErrors)) {
         // `skills.2` and `primary_skills.0` belong to their list.
         const base = name.split('.')[0]
-        fieldErrors[FORM_FIELD[base] ?? (base === 'primary_skills' ? 'primarySkills' : base)] ??=
-          message
+        const listField = { primary_skills: 'primarySkills', shown_experiences: 'shownExperiences' }
+        fieldErrors[FORM_FIELD[base] ?? listField[base] ?? base] ??= message
       }
       return { ok: false, error, fieldErrors }
     }

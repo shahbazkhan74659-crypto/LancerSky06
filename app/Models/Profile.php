@@ -44,6 +44,9 @@ class Profile extends Model
 
     public const MAX_PRIMARY_SKILLS = 3;
 
+    /** How many experiences the Profile page may show. */
+    public const MAX_SHOWN_EXPERIENCES = 3;
+
     /**
      * What a profile must satisfy, for the Artisan command now and the save endpoint later.
      * `$skills` is the skill list being saved, because a primary skill must be one of them.

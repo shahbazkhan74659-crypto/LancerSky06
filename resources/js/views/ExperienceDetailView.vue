@@ -12,6 +12,7 @@ import LogoDetail from '@/components/experience/detail/LogoDetail.vue'
 import ProjectsDetail from '@/components/experience/detail/ProjectsDetail.vue'
 import SeoDetail from '@/components/experience/detail/SeoDetail.vue'
 import WebsiteDetail from '@/components/experience/detail/WebsiteDetail.vue'
+import BackLink from '@/components/ui/BackLink.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseChip from '@/components/ui/BaseChip.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
@@ -65,7 +66,7 @@ async function confirmDelete() {
   deleting.value = false
   if (!result.ok) return toast.error(result.error)
   toast.success('Experience deleted')
-  router.push({ name: 'experience' })
+  router.replace({ name: 'experience' })
 }
 
 const layout = computed(
@@ -83,9 +84,7 @@ const print = () => window.print()
   <!-- Leaving the page while the router changes entries: there is nothing to show. -->
   <div v-if="entry" class="shell flex flex-col gap-6 py-6">
     <PageStrip>
-      <RouterLink :to="{ name: 'experience' }" class="flex items-center gap-1 py-1 hover:text-link"
-        ><BaseIcon name="arrow_back" :size="15" /> Experience</RouterLink
-      >
+      <BackLink :fallback="{ to: { name: 'experience' }, label: 'Experience' }" />
       <span aria-hidden="true">/</span><span>Entry #{{ number }}</span>
       <template #end>
         <template v-if="town"

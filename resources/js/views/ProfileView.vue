@@ -1,8 +1,8 @@
 <script setup>
 // The owner's profile, read from the database (GET /api/profile through the profile store).
 // The email and the joined date come from the signed-in account. The Stats tiles show 00
-// because no leads or projects exist to count yet, and Experience is empty until the
-// Experience feature exists. Pages that do not exist yet are inert buttons (no `to`).
+// because no leads or projects exist to count yet. The Experience card shows the up to 3
+// experiences chosen on Edit profile (from the experiences store). Pages that do not exist yet are inert buttons (no `to`).
 import { storeToRefs } from 'pinia'
 import { computed, onMounted } from 'vue'
 
@@ -17,13 +17,16 @@ import UserAvatar from '@/components/shell/UserAvatar.vue'
 import { useClipboard } from '@/composables/useClipboard'
 import { AVAILABILITY } from '@/data/constants'
 import { useAuthStore } from '@/stores/auth'
+import { useExperiencesStore } from '@/stores/experiences'
 import { useProfileStore } from '@/stores/profile'
 import { formatDate } from '@/utils/dates'
+import { organisation, period, typeLabel } from '@/utils/experience'
 import { displayUrl, pad2 } from '@/utils/format'
 import { profileCompleteness } from '@/utils/profile'
 
 const auth = useAuthStore()
 const store = useProfileStore()
+const experiences = useExperiencesStore()
 const { status } = storeToRefs(store)
 const copy = useClipboard()
 
@@ -89,7 +92,10 @@ function share() {
   )
 }
 
-onMounted(() => store.load())
+onMounted(() => {
+  store.load()
+  experiences.load()
+})
 </script>
 
 <template>
@@ -261,19 +267,44 @@ onMounted(() => store.load())
           icon="history_edu"
           title="Experience"
           subtitle="Your best projects with businesses, and your current or previous roles."
-        />
-        <div class="flex flex-col gap-4 p-5">
-          <!-- Experiences need their own table and page; until then there is nothing to show. -->
-          <EmptyState
-            icon="folder_off"
-            title="No experience added yet"
-            message="Add projects and roles to show proof of work."
+          ><BaseButton v-if="experiences.shownOnProfile.length" size="sm" :to="{ name: 'experience' }"
+            >See all</BaseButton
+          ></SectionHead
+        >
+        <ul
+          v-if="experiences.shownOnProfile.length"
+          class="grid gap-4 p-5 md:grid-cols-3"
+        >
+          <li
+            v-for="item in experiences.shownOnProfile"
+            :key="item.id"
+            class="flex min-w-0 flex-col gap-2 border-2 border-line bg-well p-4"
           >
-            <BaseButton variant="primary" :to="{ name: 'experience-new' }"
-              >Add experience</BaseButton
-            >
-          </EmptyState>
-        </div>
+            <p class="flex flex-wrap items-center gap-2">
+              <BaseChip tone="success">{{ typeLabel(item) }}</BaseChip
+              ><span class="t-micro text-accent-ink">{{ period(item) }}</span>
+            </p>
+            <h3 class="t-label text-base normal-case">
+              <PageLink
+                :to="{ name: 'experience-detail', params: { slug: item.slug } }"
+                class="text-link underline decoration-2 underline-offset-4"
+                >{{ item.title }}</PageLink
+              >
+            </h3>
+            <p v-if="organisation(item)" class="t-micro text-muted">{{ organisation(item) }}</p>
+            <p class="text-sm text-muted">{{ item.description }}</p>
+          </li>
+        </ul>
+        <p
+          v-else-if="experiences.status === 'ready'"
+          class="px-5 py-12 text-center text-muted"
+        >
+          No primary experience selected yet.
+        </p>
+        <p v-else-if="experiences.status === 'error'" class="px-5 py-12 text-center text-muted">
+          Your experiences could not be loaded.
+        </p>
+        <p v-else class="px-5 py-12 text-center text-muted" role="status">Loading…</p>
       </section>
 
       <aside class="card flex flex-wrap items-center justify-between gap-4 p-4">

@@ -1,8 +1,9 @@
 <script setup>
 // Edit profile. The form starts from the signed-in user's profile row (blank when there is
 // none yet) and "Save profile" creates or updates it on the server, photo included. The photo
-// is previewed in the browser and uploaded with Save. Section 04 (experiences shown on
-// Profile) has nothing to choose from until experiences are stored, so it is empty.
+// is previewed in the browser and uploaded with Save. Section 04 lists the owner's real
+// experiences (from the experiences store); the up to 3 ticked ones are saved with the profile
+// and shown on Profile, in the order they were ticked.
 import {
   CheckboxIndicator,
   CheckboxRoot,
@@ -10,7 +11,7 @@ import {
   RadioGroupRoot,
 } from 'reka-ui'
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseChip from '@/components/ui/BaseChip.vue'
@@ -21,18 +22,21 @@ import FileDrop from '@/components/ui/FileDrop.vue'
 import PageStrip from '@/components/ui/PageStrip.vue'
 import SectionHead from '@/components/ui/SectionHead.vue'
 import TagInput from '@/components/ui/TagInput.vue'
+import { useGoBack } from '@/composables/useGoBack'
 import { useToast } from '@/composables/useToast'
 import { AVAILABILITY, CITIES, LIMITS } from '@/data/constants'
 import { errorText } from '@/stores/auth'
+import { useExperiencesStore } from '@/stores/experiences'
 import { useProfileStore } from '@/stores/profile'
 import { IMAGE_TYPES, imageToDataUrl } from '@/utils/files'
+import { organisation, period, typeLabel } from '@/utils/experience'
 import { initials } from '@/utils/format'
 import { profileCompleteness } from '@/utils/profile'
 
 const route = useRoute()
-const router = useRouter()
 const toast = useToast()
 const store = useProfileStore()
+const experienceStore = useExperiencesStore()
 
 // What an empty form holds. Availability starts as "available", as the table's default does.
 const BLANK = {
@@ -52,12 +56,19 @@ const BLANK = {
   photo: '',
   shownExperiences: [],
 }
-const initial = () => JSON.parse(JSON.stringify({ ...BLANK, ...(store.profile ?? {}) }))
+// The ticked experiences come from the experiences store: the ones Profile shows now.
+const initial = () =>
+  JSON.parse(
+    JSON.stringify({
+      ...BLANK,
+      ...(store.profile ?? {}),
+      shownExperiences: experienceStore.shownOnProfile.map((entry) => entry.id),
+    }),
+  )
 
-// Experiences belong to the Experience page. It shows sample data only and nothing is stored
-// yet, so there is nothing to choose from here.
+// Experiences are created, edited and deleted on the Experience page; here they are only chosen.
 const MAX_SHOWN = LIMITS.experiencesOnProfile
-const experiences = []
+const experiences = computed(() => experienceStore.items)
 
 const start = ref(JSON.stringify(initial()))
 const form = reactive(initial())
@@ -83,7 +94,7 @@ async function refill() {
 
 // The answer from the server replaces the form only while the owner has not edited it.
 watch(
-  () => store.profile,
+  () => [store.profile, experienceStore.items],
   () => {
     if (!dirty.value && !saving.value) refill()
   },
@@ -146,12 +157,9 @@ function removePhoto() {
   photoFile.value = null
 }
 
-// Cancel and Save go back to Profile. When the owner came from there, it is a real "back", so
-// Profile reopens at the place it was left.
-function leave() {
-  if (router.options.history.state.back === '/profile') router.back()
-  else router.push({ name: 'profile' })
-}
+// Cancel and Save go back to the page the owner came from (Profile when this page was opened
+// directly), which reopens at the place it was left.
+const { goBack: leave } = useGoBack({ to: { name: 'profile' }, label: 'Profile' })
 
 async function save() {
   if (saving.value) return
@@ -164,6 +172,7 @@ async function save() {
   })
   saving.value = false
   if (result.ok) {
+    await experienceStore.load() // Profile reads the new places from here
     toast.success('Profile saved')
     leave()
     return
@@ -174,6 +183,7 @@ async function save() {
 
 onMounted(() => {
   store.load()
+  experienceStore.load()
   if (route.hash === '#photo') document.getElementById('photo')?.scrollIntoView()
 })
 </script>
@@ -467,9 +477,9 @@ onMounted(() => {
                   <span class="min-w-0 flex-1">
                     <span class="flex flex-wrap items-center gap-2">
                       <span class="t-label normal-case">{{ item.title }}</span>
-                      <BaseChip v-if="item.tag" tone="primary">{{ item.tag }}</BaseChip>
+                      <BaseChip tone="primary">{{ typeLabel(item) }}</BaseChip>
                     </span>
-                    <span class="t-micro block text-muted">{{ item.org }} · {{ item.period }}</span>
+                    <span class="t-micro block text-muted">{{ [organisation(item), period(item)].filter(Boolean).join(' · ') }}</span>
                     <span class="mt-1 line-clamp-1 block text-[13px] text-muted">{{
                       item.description
                     }}</span>
@@ -477,6 +487,21 @@ onMounted(() => {
                 </label>
               </li>
             </ul>
+            <p
+              v-else-if="experienceStore.status !== 'ready' && experienceStore.status !== 'error'"
+              class="t-label text-muted"
+              role="status"
+            >
+              Loading your experiences…
+            </p>
+            <EmptyState
+              v-else-if="experienceStore.status === 'error'"
+              icon="cloud_off"
+              title="Your experiences could not be loaded"
+              message="Check your connection and try again."
+            >
+              <BaseButton variant="primary" @click="experienceStore.load()">Try again</BaseButton>
+            </EmptyState>
             <EmptyState
               v-else
               icon="folder_off"

@@ -638,3 +638,10 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision: Contrast was measured first (all light text colours pass 4.9:1 or better). Only the weight changed: body text 500 and default font smoothing in the light theme (`app.css`).
 - Reasoning: The colours were already accessible; dark-on-light text with antialiasing looks thinner than light-on-dark. A weight change does not alter any colour token or the dark theme.
 - Consequences: Light pages look slightly bolder everywhere. Small text sizes (13px, 12px) are unchanged and may be raised later if the owner still finds it small.
+
+## Decision: Profile's three experiences are a position column on `experiences`
+
+- Date: 2026-12-09 (owner chose from three options).
+- Decision: A nullable `profile_position` (1 to 3) on `experiences`, unique per user, written when Edit profile is saved.
+- Reasoning: It keeps the order the owner picked, lets the database refuse two entries in one place, and a deleted experience frees its place by itself. A yes/no flag would lose the order; an id list on `profiles` could hold stale ids and needs a profile row.
+- Consequences: Saving the profile rewrites the places in one transaction (clear all, then assign). The Profile page reuses the experiences list instead of a second copy. The limit of 3 is checked in Laravel; the index only stops duplicate places.

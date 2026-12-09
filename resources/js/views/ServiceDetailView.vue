@@ -5,6 +5,7 @@
 import { computed, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 
+import BackLink from '@/components/ui/BackLink.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseChip from '@/components/ui/BaseChip.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
@@ -37,7 +38,7 @@ function confirmDelete() {
   store.remove(entry.value.id)
   confirming.value = false
   toast.success('Service deleted')
-  router.push({ name: 'services' })
+  router.replace({ name: 'services' })
 }
 </script>
 
@@ -50,9 +51,7 @@ function confirmDelete() {
     class="shell flex flex-col gap-4 py-6 lg:min-h-[calc((100dvh-3.25rem)/var(--page-zoom,1))]"
   >
     <PageStrip>
-      <RouterLink :to="{ name: 'services' }" class="flex items-center gap-1 py-1 hover:text-link"
-        ><BaseIcon name="arrow_back" :size="15" /> Services</RouterLink
-      >
+      <BackLink :fallback="{ to: { name: 'services' }, label: 'Services' }" />
       <span aria-hidden="true">/</span><span class="text-success">Service {{ number }}</span>
     </PageStrip>
 

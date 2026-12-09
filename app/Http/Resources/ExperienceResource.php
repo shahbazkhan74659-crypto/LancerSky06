@@ -53,6 +53,8 @@ class ExperienceResource extends JsonResource
             'end' => $this->end_date?->format('Y-m-d') ?? '',
             'description' => $this->description,
             'about' => $this->about ?? '',
+            // 1 to 3 when Profile shows this entry (the order there), otherwise null.
+            'profile_position' => $this->profile_position,
             // An object even when empty, so the browser never receives a list here.
             $this->type->value => (object) $details,
         ];

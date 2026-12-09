@@ -11,6 +11,7 @@ import {
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
+import BackLink from '@/components/ui/BackLink.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseChip from '@/components/ui/BaseChip.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
@@ -55,9 +56,7 @@ const menuItem =
 <template>
   <div class="shell flex flex-col gap-5 py-6">
     <PageStrip>
-      <RouterLink :to="{ name: 'profile' }" class="flex items-center gap-1 py-1 hover:text-link"
-        ><BaseIcon name="arrow_back" :size="15" /> Profile</RouterLink
-      >
+      <BackLink :fallback="{ to: { name: 'profile' }, label: 'Profile' }" />
       <span aria-hidden="true">/</span><span>Experience register</span>
       <template #end>
         <template v-if="town"

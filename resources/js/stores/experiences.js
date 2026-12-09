@@ -1,7 +1,7 @@
 // The signed-in user's experiences, read and saved on the server. An entry here has the shape
 // of the Add / Edit form, which is also what the server sends, plus `slug`, its address.
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 
 import { errorInfo, http } from '@/lib/http'
 import { useAuthStore } from '@/stores/auth'
@@ -80,6 +80,13 @@ export const useExperiencesStore = defineStore('experiences', () => {
     }
   }
 
+  /** The entries Profile shows, in the order the owner chose (place 1 first). */
+  const shownOnProfile = computed(() =>
+    items.value
+      .filter((entry) => entry.profile_position)
+      .sort((a, b) => a.profile_position - b.profile_position),
+  )
+
   const find = (id) => items.value.find((entry) => entry.id === id)
 
   /** Create (no id) or update. { ok: true, id } or { ok: false, error, fieldErrors }. */
@@ -127,5 +134,5 @@ export const useExperiencesStore = defineStore('experiences', () => {
     }
   }
 
-  return { items, status, load, find, save, remove, savePicture, removePicture }
+  return { items, status, shownOnProfile, load, find, save, remove, savePicture, removePicture }
 })

@@ -27,9 +27,12 @@ const SERVER_PROFILE = {
 let wrapper
 
 async function openProfile(answer) {
+  // The page also asks for the experiences (there are none here); everything else is the profile.
   const get = vi.spyOn(http, 'get')
-  if (answer instanceof Error) get.mockRejectedValue(answer)
-  else get.mockResolvedValue({ data: answer })
+  get.mockImplementation((url) => {
+    if (url === '/api/experiences') return Promise.resolve({ data: [] })
+    return answer instanceof Error ? Promise.reject(answer) : Promise.resolve({ data: answer })
+  })
 
   const pinia = createPinia()
   setActivePinia(pinia)
@@ -73,7 +76,10 @@ describe('profile page', () => {
 
     const stats = wrapper.findAll('dl dd.text-4xl').map((item) => item.text())
     expect(stats).toEqual(['00', '00', '00', '00'])
-    expect(wrapper.find('[aria-label="Experience"]').text()).toContain('No experience added yet')
+    const card = wrapper.find('[aria-label="Experience"]')
+    expect(card.text()).toContain('No primary experience selected yet.')
+    // With none chosen there is no button or link in the card.
+    expect(card.findAll('a, button')).toHaveLength(0)
   })
 
   it('says so when no profile has been made yet', async () => {
@@ -90,7 +96,9 @@ describe('profile page', () => {
       '00',
     ])
     expect(wrapper.find('[aria-label="Bio"]').text()).toContain('Nothing to show yet.')
-    expect(wrapper.find('[aria-label="Experience"]').text()).toContain('No experience added yet')
+    expect(wrapper.find('[aria-label="Experience"]').text()).toContain(
+      'No primary experience selected yet.',
+    )
     expect(wrapper.text()).not.toMatch(/sample/i)
     const share = wrapper.find('[aria-label="Share profile: copy summary"]')
     expect(share.attributes('disabled')).toBeDefined()

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\UpdateProfileRequest;
 use App\Http\Resources\ProfileResource;
 use App\Services\AvatarService;
+use App\Services\ExperienceService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Storage;
@@ -35,7 +36,11 @@ class ProfileController extends Controller
     /**
      * Create or update the signed-in user's profile, and replace or remove its photo.
      */
-    public function update(UpdateProfileRequest $request, AvatarService $avatars): ProfileResource
+    public function update(
+        UpdateProfileRequest $request,
+        AvatarService $avatars,
+        ExperienceService $experiences,
+    ): ProfileResource
     {
         $user = $request->user();
         $newPhoto = null;
@@ -53,7 +58,7 @@ class ProfileController extends Controller
         $profile = $user->profile()->first() ?? $user->profile()->make();
         $oldPhoto = $profile->photo_path;
 
-        $profile->fill($request->safe()->except(['photo', 'remove_photo']));
+        $profile->fill($request->safe()->except(['photo', 'remove_photo', 'shown_experiences']));
 
         if ($newPhoto !== null) {
             $profile->photo_path = $newPhoto;
@@ -68,6 +73,8 @@ class ProfileController extends Controller
 
             throw $failure;
         }
+
+        $experiences->showOnProfile($user, $request->validated('shown_experiences', []));
 
         // Only now is the old file unused.
         if ($oldPhoto !== null && $oldPhoto !== $profile->photo_path) {

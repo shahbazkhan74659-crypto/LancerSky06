@@ -26,6 +26,7 @@ import {
   newMilestone,
   newResponsibility,
 } from '@/components/experience/jobForm'
+import BackLink from '@/components/ui/BackLink.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseChip from '@/components/ui/BaseChip.vue'
 import BaseField from '@/components/ui/BaseField.vue'
@@ -43,6 +44,7 @@ import {
   PROJECT_STATUSES,
   TYPES,
 } from '@/data/experienceOptions'
+import { useGoBack } from '@/composables/useGoBack'
 import { useToast } from '@/composables/useToast'
 import { useExperiencesStore } from '@/stores/experiences'
 import { useProfileStore } from '@/stores/profile'
@@ -132,6 +134,7 @@ const FORMS = {
 
 const store = useExperiencesStore()
 const router = useRouter()
+const { goBack } = useGoBack({ to: { name: 'experience' }, label: 'Experience' })
 const toast = useToast()
 
 // The entry being edited; none when adding. The router has loaded the list before this page.
@@ -362,7 +365,7 @@ async function save() {
   const slug = store.find(result.id)?.slug ?? String(result.id)
   if (!refused.length) {
     toast.success('Experience saved')
-    return router.push({ name: 'experience-detail', params: { slug } })
+    return router.replace({ name: 'experience-detail', params: { slug } })
   }
   // The experience exists now, so go to (or stay on) its edit page: saving the add form again
   // would make a second one.
@@ -380,7 +383,7 @@ async function confirmDelete() {
   if (!result.ok) return toast.error(result.error)
   confirming.value = false
   toast.success('Experience deleted')
-  router.push({ name: 'experience' })
+  router.replace({ name: 'experience' })
 }
 
 function revert() {
@@ -418,9 +421,7 @@ watch(
   <form ref="formElement" novalidate @submit.prevent>
     <div class="shell flex flex-col gap-6 py-6">
       <PageStrip>
-        <RouterLink :to="{ name: 'experience' }" class="flex items-center gap-1 py-1 hover:text-link"
-          ><BaseIcon name="arrow_back" :size="15" /> Experience</RouterLink
-        >
+        <BackLink :fallback="{ to: { name: 'experience' }, label: 'Experience' }" />
         <span aria-hidden="true">/</span
         ><span class="text-success">{{ slug ? 'Editing entry' : 'New entry' }}</span>
         <template #end>
@@ -692,7 +693,7 @@ watch(
           </button>
         </div>
         <div class="flex flex-wrap gap-3">
-          <BaseButton size="sm" :to="{ name: 'experience' }">Cancel</BaseButton>
+          <BaseButton size="sm" @click="goBack">Cancel</BaseButton>
           <BaseButton
             variant="primary"
             size="sm"
