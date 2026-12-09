@@ -2,7 +2,7 @@
 
 ## Active
 
-**State on 2026-12-09 (end of day):** authentication, the profile, **experiences** and **services** (database, backend, API and screens) are built; Profile shows the 3 chosen experiences; backlinks go to the previous page. The app shell and Home are built (partly sample data); Browse is frontend only. Committed and pushed up to `07037aa` (the 3 chosen experiences, the backlinks, the test fixes and the services table); **the Services backend (Steps 1 to 7) is not committed.** Dev servers are running (Laravel 8000, Vite 5174).
+**State on 2026-12-09 (end of day):** authentication, the profile, **experiences** and **services** (database, backend, API and screens) are built; Profile shows the 3 chosen experiences; backlinks go to the previous page. The app shell and Home are built (partly sample data); Browse is frontend only. Committed and pushed up to `07037aa` (the 3 chosen experiences, the backlinks, the test fixes and the services table), then the Services backend (Steps 1 to 7) was committed and pushed as `9067ab2`. **The owner checked the Services pages, the Profile cards and the backlinks in the browser and said they are fine (2026-12-09).** Dev servers are running (Laravel 8000, Vite 5174).
 
 **Services screens (2026-12-09; built as frontend only, connected to the server in the backend steps below; not yet seen in a browser by the owner as a whole):**
 
@@ -27,12 +27,12 @@
   - [x] Step 6, written (2026-12-09): `database/seeders/ServiceSeeder.php` and `database/seeders/data/services.json` (the 3 sample services without `problem`, with their copy counts 14, 22 and 9); same validation and handler as the app; refuses a second run; records its ids in `seeded-services.json` on the private disk. Checked on throwaway in-memory SQLite with a fake disk (3 created, counts kept, second run refused). **Run on `lancersky06` with the owner's approval (2026-12-09): 3 services, ids 1 to 3, counts 14, 22 and 9.**
   - [ ] Remove the seeded services when the owner asks (ids in `storage/app/private/seeded-services.json`).
   - [x] Step 7: tests written and run (2026-12-09, owner's request): `tests/Feature/ServiceTest.php` (14 tests: guests refused, own rows only and oldest first, create, empty deliverable and hook, blank rows dropped, 15 rule cases, boundary sizes, read/change/delete, update checked like create, another user's id is 404 for every action even with an invalid body, bad ids, exactly +1 per copy, `uses` and `user_id` ignored from the body, cascade on user delete) and `tests/js/services.test.js` (13 tests: store load, string ids, error and offline handling, save in place, field errors, remove, server-side copy count, account change, and the router guard for a known, unknown and unloadable id). **Results: PHP suite 97 passed (569 assertions); JS suite 40 passed in 6 files; pint passes on the new and Services files.** `ProfileController.php` fails `pint --test` already without today's changes (older style issues; left alone).
-  - [ ] Owner's browser check of the three pages.
+  - [x] Owner's browser check of the three pages: checked and fine (owner, 2026-12-09).
 
 **Backlinks go to the previous page (2026-12-09, owner's request; frontend only, compiles, not seen in a browser, not committed):**
 
 - [x] `composables/useGoBack.js` and `components/ui/BackLink.vue`: the top backlink on Experience, Experience detail and form, Service detail and form names the page you came from (`meta.label` on each route) and goes back to it; a page opened directly uses its old fixed target. Cancel on the two forms and on Edit profile does the same. After Save or Delete the page is replaced in history (`router.replace`), so Back skips a form just saved or an entry just deleted.
-- [ ] Owner's browser check (Home to Experience and back, Profile to Experience and back, Cancel buttons).
+- [x] Owner's browser check of the backlinks and Cancel buttons: checked and fine (owner, 2026-12-09).
 - [x] The three failing JS tests were fixed at the owner's request (2026-12-09): `profile.test.js` now mocks `/api/experiences` and expects "No primary experience selected yet." with no button; `home.test.js` lists the Services link. JS suite: 27 pass.
 
 **Profile shows the 3 chosen experiences (2026-12-09, migration run on `lancersky06` with the owner's approval; not seen in a browser by Claude; not committed):**
@@ -40,7 +40,7 @@
 - [x] Backend: migration `add_profile_position_to_experiences_table`, `ExperienceService::showOnProfile`, `shown_experiences` rules in `UpdateProfileRequest`, `ProfileController@update`, `profile_position` in `ExperienceResource`.
 - [x] Frontend: Edit profile section 04 lists the real experiences and saves the choice; Profile's Experience card shows them as a 3-column grid with "See all", or only a centred message (no button) when none is chosen.
 - [x] Migration run on `lancersky06` (owner's approval). The first Save failed with "something is wrong" because the column did not exist yet; this was the cause (read from the Laravel log).
-- [ ] Owner's browser check of picking 3, saving, the Profile cards, "See all" and the empty message. No new backend tests (owner's rule).
+- [x] Owner's browser check of picking 3, saving, the Profile cards, "See all" and the empty message: checked and fine (owner, 2026-12-09). No new backend tests (owner's rule).
 
 **Pending (2026-12-04):**
 
