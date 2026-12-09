@@ -1,7 +1,7 @@
 <script setup>
 // One service in full on a single screen: explanation, points, deliverable and hook on
 // the left, the pitch message on the right. Controls: copy the pitch, edit and delete the
-// service. Frontend only for now (sample data in memory).
+// service. The service is read from and changed on the server (stores/services.js).
 import { computed, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 
@@ -19,6 +19,7 @@ import { pad2, plural } from '@/utils/format'
 const props = defineProps({ id: { type: String, required: true } })
 
 const store = useServicesStore()
+store.load() // the router has loaded it already; this keeps the copy count fresh
 const router = useRouter()
 const copy = useClipboard()
 const toast = useToast()
@@ -26,16 +27,23 @@ const toast = useToast()
 const TAG_TONES = ['accent', 'success', 'neutral']
 
 const entry = computed(() => store.byId(props.id))
-const number = computed(() => pad2(store.items.findIndex((item) => item.id === props.id) + 1))
+const number = computed(() => pad2(store.indexOf(props.id) + 1))
 const words = computed(() => entry.value.pitch.trim().split(/\s+/).length)
 
 async function copyPitch() {
-  if (await copy(entry.value.pitch, 'Pitch copied')) store.markUsed(entry.value.id)
+  if (!(await copy(entry.value.pitch, 'Pitch copied'))) return
+  // The copy worked even if the count could not be saved.
+  const result = await store.markUsed(entry.value.id)
+  if (!result.ok) toast.error(`The copy was not counted: ${result.error}`)
 }
 
 const confirming = ref(false)
-function confirmDelete() {
-  store.remove(entry.value.id)
+const deleting = ref(false)
+async function confirmDelete() {
+  deleting.value = true
+  const result = await store.remove(entry.value.id)
+  deleting.value = false
+  if (!result.ok) return toast.error(result.error)
   confirming.value = false
   toast.success('Service deleted')
   router.replace({ name: 'services' })
@@ -156,6 +164,7 @@ function confirmDelete() {
       :open="confirming"
       :title="`Delete “${entry.title}”?`"
       message="This service is removed for good."
+      :busy="deleting"
       @confirm="confirmDelete"
       @cancel="confirming = false"
     />

@@ -43,6 +43,16 @@ class User extends Authenticatable
     }
 
     /**
+     * The user's services, oldest first (the order the Services page shows).
+     *
+     * @return HasMany<Service, $this>
+     */
+    public function services(): HasMany
+    {
+        return $this->hasMany(Service::class)->oldest()->oldest('id');
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

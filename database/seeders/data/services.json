@@ -1,0 +1,66 @@
+[
+  {
+    "title": "Single-Page WhatsApp Menu & QR Ordering",
+    "summary": "QR menu with WhatsApp ordering for local restaurants and highway dhabas.",
+    "tags": [
+      "Food & Hospitality",
+      "WhatsApp",
+      "Static web",
+      "QR code"
+    ],
+    "solution": "A fast one-page menu that sends orders to WhatsApp, with table QR stickers and a Gujarati/Hindi toggle. No server to maintain.",
+    "hook": "Stop reprinting menus: go live with a bilingual WhatsApp menu in 48 hours.",
+    "pitch": "Namaste [Client Name],\n\nI noticed [Business Name] in [City/Area]. I build simple digital menus: your customers scan a QR code at the table and send their order straight to your WhatsApp, with no app to download and no monthly commission.\n\nCan I drop by for 5 minutes this week to show you on your phone?\n\nBest regards,\n[Your Name]",
+    "description": "A one-page digital menu that your customers open by scanning a QR code at the table. They pick their dishes and the order lands straight on your WhatsApp, in Gujarati, Hindi or English. Prices change in minutes, with no reprinting and no app to download.",
+    "points": [
+      "Goes live in 48 hours",
+      "Gujarati, Hindi and English toggle",
+      "Orders arrive straight on WhatsApp",
+      "Table QR stickers included",
+      "No server or monthly fee to maintain"
+    ],
+    "uses": 14
+  },
+  {
+    "title": "Local SEO & Google Business Profile",
+    "summary": "Fix map listings and help nearby customers find the business first.",
+    "tags": [
+      "Retail",
+      "Local search",
+      "Maps"
+    ],
+    "solution": "Profile verification help, local keywords, a counter review stand and ready-made WhatsApp review requests.",
+    "hook": "Help local customers find you on the map before they drive to Vapi.",
+    "pitch": "Hello [Client Name],\n\nI searched for [Business Name] in [City/Area] and found the map listing could be doing much more for you. I can verify it, correct the details and help you collect reviews.\n\nMay I send you a short free check of your listing?\n\nRegards,\n[Your Name]",
+    "description": "Many shops lose walk-in customers because their map pin shows an old number, a closed flag or no reviews. We verify and correct the Google Business Profile, add the keywords nearby customers search for, and set up an easy way to collect reviews.",
+    "points": [
+      "Profile verification and correction",
+      "Local keywords for your town",
+      "Counter stand to collect reviews",
+      "Ready-made WhatsApp review requests",
+      "Short monthly check of your listing"
+    ],
+    "uses": 22
+  },
+  {
+    "title": "B2B Product Catalogue & GST Quotations",
+    "summary": "A light online catalogue that produces pro-forma GST quotations.",
+    "tags": [
+      "Manufacturing",
+      "Catalogue",
+      "Laravel"
+    ],
+    "solution": "A searchable online line sheet with instant pro-forma PDF quotations, HSN codes and a share-to-WhatsApp button.",
+    "hook": "Turn your Excel price sheet into enquiries buyers can send in one tap.",
+    "pitch": "Hello [Client Name],\n\n[Business Name] could share its product range as a fast, searchable web catalogue instead of a large PDF, with quotations generated in seconds.\n\nWould you have 10 minutes for a quick preview?\n\nRegards,\n[Your Name]",
+    "description": "A searchable online catalogue that replaces the heavy PDF price list you email to buyers. Buyers find a product in seconds, and a GST pro-forma quotation is made in one tap. The product range can be shared on WhatsApp with a single link.",
+    "points": [
+      "Searchable product line sheet",
+      "Instant pro-forma GST quotation PDF",
+      "HSN codes on every product",
+      "Share to WhatsApp in one tap",
+      "Update prices from an Excel sheet"
+    ],
+    "uses": 9
+  }
+]

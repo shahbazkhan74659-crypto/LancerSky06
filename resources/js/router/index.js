@@ -43,8 +43,15 @@ async function roomForAnother() {
     : { name: 'experience' }
 }
 
-// A service address with an unknown id goes back to the list.
-const knownService = (to) => (useServicesStore().byId(to.params.id) ? true : { name: 'services' })
+// A service address with an unknown id goes back to the list, and so does one opened while the
+// services cannot be loaded (the list then says so and offers to try again; an edit form that
+// could not find its service would otherwise save a new one).
+async function knownService(to) {
+  if (!useAuthStore().isSignedIn) return true // the lock below handles it
+  const store = useServicesStore()
+  await store.load()
+  return store.status === 'ready' && store.byId(to.params.id) ? true : { name: 'services' }
+}
 
 export const routes = [
   { path: '/login', name: 'login', component: AuthLayout },

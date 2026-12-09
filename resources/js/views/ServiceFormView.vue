@@ -1,9 +1,9 @@
 <script setup>
 // Add a service (/services/new) and edit one (/services/<id>/edit). The pitch message has a live
 // preview on the right, with the pitch's variables filled from a sample lead. Errors appear only
-// after Save is pressed, then follow what is typed. Frontend only: Save writes to the in-memory
-// services store.
-import { computed, nextTick, reactive, ref } from 'vue'
+// after Save is pressed, then follow what is typed; what the server refuses shows under the
+// matching field. Save writes to the server through the services store.
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 
 import { PITCH_VARIABLES, fillPitch } from '@/components/services/pitch'
@@ -42,7 +42,7 @@ const toast = useToast()
 
 // The service being edited; none when adding. The router has checked that the id exists.
 const source = computed(() => store.byId(props.id))
-const number = computed(() => String(store.items.indexOf(source.value) + 1).padStart(2, '0'))
+const number = computed(() => String(store.indexOf(props.id) + 1).padStart(2, '0'))
 
 /** The form's starting values: blank (with the least number of key points) or a copy. */
 function initial() {
@@ -69,8 +69,15 @@ const loaded = ref(snapshot())
 const dirty = computed(() => snapshot() !== loaded.value)
 
 const attempted = ref(false)
-const errors = computed(() => (attempted.value ? validateService(form) : {}))
+// What the server refused on the last Save, by field; cleared as soon as the form changes.
+const serverErrors = ref({})
+const errors = computed(() => ({
+  ...(attempted.value ? validateService(form) : {}),
+  ...serverErrors.value,
+}))
 const problems = computed(() => Object.keys(errors.value).length)
+const saving = ref(false)
+watch(form, () => (serverErrors.value = {}), { deep: true })
 
 const formElement = ref(null)
 
@@ -88,17 +95,22 @@ async function showFirstProblem() {
   first?.scrollIntoView({ block: 'center' })
 }
 
-function save() {
+async function save() {
+  if (saving.value) return
   attempted.value = true
   if (problems.value) return showFirstProblem()
 
-  const data = serviceFromForm(form)
-  const id = source.value ? source.value.id : null
-  if (id) store.update(id, data)
-  const savedId = id ?? store.add(data)
+  saving.value = true
+  const result = await store.save(source.value?.id ?? null, serviceFromForm(form))
+  saving.value = false
+  if (!result.ok) {
+    toast.error(result.error)
+    serverErrors.value = result.fieldErrors
+    return showFirstProblem()
+  }
   loaded.value = snapshot()
   toast.success('Service saved')
-  router.replace({ name: 'service-detail', params: { id: savedId } })
+  router.replace({ name: 'service-detail', params: { id: result.id } })
 }
 
 // The preview: the pitch as a lead would get it, WhatsApp or plain email.
@@ -338,7 +350,7 @@ const preview = computed(() =>
         </div>
         <div class="flex flex-wrap gap-3">
           <BaseButton size="sm" @click="goBack">Cancel</BaseButton>
-          <BaseButton variant="primary" size="sm" icon="save" @click="save"
+          <BaseButton variant="primary" size="sm" icon="save" :loading="saving" @click="save"
             >Save service</BaseButton
           >
         </div>

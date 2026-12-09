@@ -1,36 +1,98 @@
-// The service propositions of the Services page. Kept in memory with sample data until the
-// backend exists, so a refresh starts again; the methods are the ones the page needs.
+// The signed-in user's service propositions, read and saved on the server. An entry here has the
+// shape of the Services form (title, summary, tags, description, points, solution, hook, pitch)
+// plus `id` and `uses`, the number of times its pitch was copied. The server sends the list
+// oldest first, which is the order the page shows.
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
 
-import { sampleServices } from '@/data/sample'
+import { errorInfo, http } from '@/lib/http'
+import { useAuthStore } from '@/stores/auth'
+
+const API = '/api/services'
+
+/** A failed call in one shape, and a fresh CSRF cookie when the old one expired. */
+async function failed(failure) {
+  const error = errorInfo(failure)
+  if (error.status === 419) await http.get('/api/me').catch(() => {})
+  const message =
+    error.status === 0
+      ? 'The server could not be reached.'
+      : error.status === 419
+        ? 'Your session was refreshed. Please try again.'
+        : error.message || 'Something went wrong. Please try again.'
+  // `tags.1` and `points.0` belong to their list.
+  const fieldErrors = {}
+  for (const [name, text] of Object.entries(error.fieldErrors)) {
+    fieldErrors[name.split('.')[0]] ??= text
+  }
+  return { ok: false, status: error.status, error: message, fieldErrors }
+}
 
 export const useServicesStore = defineStore('services', () => {
-  const items = ref(sampleServices())
+  /** Oldest first, as the server sends them. */
+  const items = ref([])
+  /** 'idle' before the first load, then 'loading', 'ready' or 'error'. */
+  const status = ref('idle')
+  /** The account the stored entries belong to. */
+  const loadedFor = ref(null)
 
-  const byId = (id) => items.value.find((item) => item.id === id)
-
-  /** One more time this proposition was copied to send. */
-  function markUsed(id) {
-    const item = byId(id)
-    if (item) item.uses = (item.uses ?? 0) + 1
+  /** Never throws. What is already stored stays on screen while it refreshes. */
+  async function load() {
+    const userId = useAuthStore().user?.id ?? null
+    if (loadedFor.value !== userId) items.value = []
+    status.value = 'loading'
+    try {
+      const response = await http.get(API)
+      items.value = response.data
+      loadedFor.value = userId
+      status.value = 'ready'
+    } catch {
+      status.value = 'error'
+    }
   }
 
-  /** A new service goes to the end of the list. Returns its id. */
-  function add(data) {
-    const id = `svc-${Date.now().toString(36)}`
-    items.value.push({ ...data, id, uses: 0 })
-    return id
+  // Ids are numbers from the server but strings in an address, so they are compared as text.
+  const byId = (id) => items.value.find((item) => String(item.id) === String(id))
+
+  /** Position in the list, from 0; -1 when there is no such service. */
+  const indexOf = (id) => items.value.findIndex((item) => String(item.id) === String(id))
+
+  /** Create (no id) or change. { ok: true, id } or { ok: false, error, fieldErrors }. */
+  async function save(id, data) {
+    try {
+      const response = id ? await http.put(`${API}/${id}`, data) : await http.post(API, data)
+      const saved = response.data
+      const at = indexOf(saved.id)
+      if (at === -1) items.value.push(saved)
+      else items.value[at] = saved
+      return { ok: true, id: saved.id }
+    } catch (failure) {
+      return failed(failure)
+    }
   }
 
-  function update(id, data) {
-    const item = byId(id)
-    if (item) Object.assign(item, data)
+  async function remove(id) {
+    try {
+      await http.delete(`${API}/${id}`)
+    } catch (failure) {
+      // Already gone is as good as deleted.
+      if (failure?.response?.status !== 404) return failed(failure)
+    }
+    items.value = items.value.filter((item) => String(item.id) !== String(id))
+    return { ok: true }
   }
 
-  function remove(id) {
-    items.value = items.value.filter((item) => item.id !== id)
+  /** One more time this pitch was copied; the count comes back from the server. */
+  async function markUsed(id) {
+    try {
+      const response = await http.post(`${API}/${id}/use`)
+      const item = byId(id)
+      if (item) item.uses = response.data.uses
+      return { ok: true }
+    } catch (failure) {
+      return failed(failure)
+    }
   }
 
-  return { items, byId, add, update, markUsed, remove }
+  return { items, status, load, byId, indexOf, save, remove, markUsed }
 })

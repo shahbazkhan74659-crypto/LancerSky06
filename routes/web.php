@@ -6,6 +6,7 @@ use App\Http\Controllers\ExperienceController;
 use App\Http\Controllers\ExperienceImageController;
 use App\Http\Controllers\MeController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ServiceController;
 use Illuminate\Support\Facades\Route;
 
 // Everything is locked behind login unless it is listed as public here:
@@ -51,6 +52,17 @@ Route::prefix('api')->group(function () {
             Route::post('experiences/{experience}/images', 'store')->where('experience', $ids['experience']);
             Route::get('experiences/{experience}/images/{image}', 'show')->where($ids);
             Route::delete('experiences/{experience}/images/{image}', 'destroy')->where($ids);
+        });
+
+        // The signed-in user's own services, and the "pitch was copied" count. Ids are digits
+        // only, as for experiences.
+        Route::controller(ServiceController::class)->group(function () {
+            Route::get('services', 'index');
+            Route::post('services', 'store');
+            Route::get('services/{service}', 'show')->where('service', '[0-9]{1,18}');
+            Route::put('services/{service}', 'update')->where('service', '[0-9]{1,18}');
+            Route::delete('services/{service}', 'destroy')->where('service', '[0-9]{1,18}');
+            Route::post('services/{service}/use', 'use')->where('service', '[0-9]{1,18}');
         });
 
         // Keep this last in the group. An unknown API address answers 401 to

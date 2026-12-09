@@ -1,8 +1,8 @@
 <script setup>
 // The services catalogue: private pitch material for reaching local businesses. Each card is one
 // proposition; the Pitch composer on the right fills a proposition's pitch with a lead's details
-// to copy. Nothing is sent from here. Frontend only for now: the data is sample data in memory,
-// and Add / Edit open the service form.
+// to copy. Nothing is sent from here. The services are read from and saved on the server
+// (stores/services.js); Add / Edit open the service form.
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
@@ -22,6 +22,7 @@ import { useServicesStore } from '@/stores/services'
 import { pad2, plural, whatsappHref } from '@/utils/format'
 
 const store = useServicesStore()
+store.load()
 const profileStore = useProfileStore()
 const copy = useClipboard()
 const toast = useToast()
@@ -37,7 +38,7 @@ const leadOptions = [
 const leadId = ref(openLeads[0]?.id ?? '')
 const lead = computed(() => openLeads.find((item) => item.id === leadId.value))
 
-const serviceId = ref(store.items[0]?.id ?? '')
+const serviceId = ref('')
 // The chosen one, or the first when it was deleted.
 const service = computed(() => store.byId(serviceId.value) ?? store.items[0])
 const serviceOptions = computed(() =>
@@ -49,19 +50,29 @@ const pitch = computed(() =>
 )
 const words = (item) => item.pitch.trim().split(/\s+/).length
 
+// Counting a copy is a side note: if the server cannot be reached the copy still worked.
+async function countCopy(id) {
+  const result = await store.markUsed(id)
+  if (!result.ok) toast.error(`The copy was not counted: ${result.error}`)
+}
+
 async function copyProposition(item) {
   const text = `${item.title}\n\nDeliverable: ${item.solution}\n\n${item.hook}`
-  if (await copy(text, 'Proposition copied')) store.markUsed(item.id)
+  if (await copy(text, 'Proposition copied')) await countCopy(item.id)
 }
 
 async function copyPitch() {
-  if (await copy(pitch.value, 'Pitch copied')) store.markUsed(service.value.id)
+  if (await copy(pitch.value, 'Pitch copied')) await countCopy(service.value.id)
 }
 
 // The service waiting for "Delete" to be confirmed.
 const pending = ref(null)
-function confirmDelete() {
-  store.remove(pending.value.id)
+const deleting = ref(false)
+async function confirmDelete() {
+  deleting.value = true
+  const result = await store.remove(pending.value.id)
+  deleting.value = false
+  if (!result.ok) return toast.error(result.error)
   pending.value = null
   toast.success('Service deleted')
 }
@@ -103,7 +114,25 @@ function confirmDelete() {
     </header>
 
     <EmptyState
-      v-if="!store.items.length"
+      v-if="store.status === 'error' && !store.items.length"
+      icon="cloud_off"
+      eyebrow="Not loaded"
+      title="Your services could not be loaded"
+      message="Check your connection and try again."
+    >
+      <BaseButton variant="primary" @click="store.load()">Try again</BaseButton>
+    </EmptyState>
+
+    <p
+      v-else-if="!store.items.length && store.status !== 'ready'"
+      class="t-label text-muted"
+      role="status"
+    >
+      Loading your services…
+    </p>
+
+    <EmptyState
+      v-else-if="!store.items.length"
       icon="folder_off"
       title="No services registered"
       message="Create your first service proposition to compose pitches for local leads."
@@ -243,6 +272,7 @@ function confirmDelete() {
       :open="Boolean(pending)"
       :title="`Delete “${pending?.title ?? ''}”?`"
       message="This service is removed for good."
+      :busy="deleting"
       @confirm="confirmDelete"
       @cancel="pending = null"
     />
