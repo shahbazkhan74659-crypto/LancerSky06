@@ -645,3 +645,10 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision: A nullable `profile_position` (1 to 3) on `experiences`, unique per user, written when Edit profile is saved.
 - Reasoning: It keeps the order the owner picked, lets the database refuse two entries in one place, and a deleted experience frees its place by itself. A yes/no flag would lose the order; an id list on `profiles` could hold stale ids and needs a profile row.
 - Consequences: Saving the profile rewrites the places in one transaction (clear all, then assign). The Profile page reuses the experiences list instead of a second copy. The limit of 3 is checked in Laravel; the index only stops duplicate places.
+
+## Decision: The services table keeps tags and key points as jsonb lists and drops the business problem
+
+- Date: 2026-12-09 (owner confirmed the 12 fields).
+- Decision: `services` has real columns for title, summary, description, solution, hook, pitch and `uses`, and two jsonb columns, `tags` and `points`. There is no `problem` column and no `position` column.
+- Reasoning: Tags and points are only read and written as a whole list and never searched, so jsonb is enough (as `skills` on `profiles`); separate tables would add joins for nothing. The business problem was removed from the form and pages by the owner. The list shows oldest first, which `created_at` already gives.
+- Consequences: Limits (1 to 8 tags, 4 to 6 points of 70 characters) are checked in Laravel, not by the database. Own ordering of services, or searching by tag, would need a column or an index later.

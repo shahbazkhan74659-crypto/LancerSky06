@@ -15,6 +15,11 @@
 - [x] Tried and **reverted** at the owner's word: an "Attach to composer" button and highlight on the list cards.
 - [ ] Open: what the Preview button should show; owner's visual check of both pages (light and dark, narrow widths); Services backend (database and API); read and wording check of the `description` and `points` text Claude drafted; whether the detail page's footer position (below the screen, as on Browse) is right.
 
+**Services table (2026-12-09, owner's request: database only):**
+
+- [x] Table `services` built and migrated on `lancersky06` (12 fields, 13 columns with both timestamps; see `ARCHITECTURE.md`). Checked with `db:table`.
+- [ ] Not started (waiting for the owner): model and `User::services()`, validation, API, connecting the screens (the store is still in memory), seeding. No tests.
+
 **Backlinks go to the previous page (2026-12-09, owner's request; frontend only, compiles, not seen in a browser, not committed):**
 
 - [x] `composables/useGoBack.js` and `components/ui/BackLink.vue`: the top backlink on Experience, Experience detail and form, Service detail and form names the page you came from (`meta.label` on each route) and goes back to it; a page opened directly uses its old fixed target. Cancel on the two forms and on Edit profile does the same. After Save or Delete the page is replaced in history (`router.replace`), so Back skips a form just saved or an entry just deleted.
