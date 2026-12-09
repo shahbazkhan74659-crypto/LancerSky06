@@ -18,6 +18,7 @@ import HomeView from '@/views/HomeView.vue'
 import ProfileEditView from '@/views/ProfileEditView.vue'
 import ProfileView from '@/views/ProfileView.vue'
 import ServiceDetailView from '@/views/ServiceDetailView.vue'
+import ServiceFormView from '@/views/ServiceFormView.vue'
 import ServicesView from '@/views/ServicesView.vue'
 
 // An address without a known id goes back to the list. When the list cannot be loaded the page
@@ -42,6 +43,9 @@ async function roomForAnother() {
     : { name: 'experience' }
 }
 
+// A service address with an unknown id goes back to the list.
+const knownService = (to) => (useServicesStore().byId(to.params.id) ? true : { name: 'services' })
+
 export const routes = [
   { path: '/login', name: 'login', component: AuthLayout },
   {
@@ -52,13 +56,22 @@ export const routes = [
       { path: '', name: 'home', component: HomeView, meta: { nav: 'home' } },
       { path: 'browse', name: 'browse', component: BrowseView, meta: { nav: 'browse' } },
       { path: 'services', name: 'services', component: ServicesView, meta: { nav: 'services' } },
+      { path: 'services/new', name: 'service-new', component: ServiceFormView, meta: { nav: 'services' } },
       {
         // An unknown id goes back to the list.
         path: 'services/:id',
         name: 'service-detail',
         component: ServiceDetailView,
         props: true,
-        beforeEnter: (to) => (useServicesStore().byId(to.params.id) ? true : { name: 'services' }),
+        beforeEnter: knownService,
+        meta: { nav: 'services' },
+      },
+      {
+        path: 'services/:id/edit',
+        name: 'service-edit',
+        component: ServiceFormView,
+        props: true,
+        beforeEnter: knownService,
         meta: { nav: 'services' },
       },
       // Profile is in the account menu, not the navigation, so no nav item is highlighted.
@@ -128,6 +141,8 @@ export function createAppRouter(history = createWebHistory()) {
     if (to.name === 'browse') document.title = 'Browse · LancerSky'
     if (to.name === 'services') document.title = 'Services · LancerSky'
     if (to.name === 'service-detail') document.title = 'Service detail · LancerSky'
+    if (to.name === 'service-new') document.title = 'Add service · LancerSky'
+    if (to.name === 'service-edit') document.title = 'Edit service · LancerSky'
     if (to.name === 'profile') document.title = 'Profile · LancerSky'
     if (to.name === 'profile-edit') document.title = 'Edit profile · LancerSky'
     if (to.name === 'experience') document.title = 'Experience · LancerSky'

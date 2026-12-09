@@ -2,7 +2,7 @@
 // The services catalogue: private pitch material for reaching local businesses. Each card is one
 // proposition; the Pitch composer on the right fills a proposition's pitch with a lead's details
 // to copy. Nothing is sent from here. Frontend only for now: the data is sample data in memory,
-// and the "Add service" and "Edit" buttons wait for the service editor page.
+// and Add / Edit open the service form.
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
@@ -27,7 +27,6 @@ const copy = useClipboard()
 const toast = useToast()
 
 const TAG_TONES = ['accent', 'success', 'neutral']
-const editorSoon = 'The service editor comes later'
 
 // The leads to pitch to: those still open.
 const openLeads = sampleLeads().filter((lead) => !CLOSED_STAGES.includes(lead.status))
@@ -51,7 +50,7 @@ const pitch = computed(() =>
 const words = (item) => item.pitch.trim().split(/\s+/).length
 
 async function copyProposition(item) {
-  const text = `${item.title}\n\nProblem: ${item.problem}\nDeliverable: ${item.solution}\n\n${item.hook}`
+  const text = `${item.title}\n\nDeliverable: ${item.solution}\n\n${item.hook}`
   if (await copy(text, 'Proposition copied')) store.markUsed(item.id)
 }
 
@@ -89,7 +88,7 @@ function confirmDelete() {
             {{ pad2(store.items.length) }}
             {{ store.items.length === 1 ? 'service' : 'services' }} registered
           </p>
-          <BaseButton variant="primary" size="lg" icon="add_box" disabled :title="editorSoon"
+          <BaseButton variant="primary" size="lg" icon="add_box" :to="{ name: 'service-new' }"
             >Add service</BaseButton
           >
         </div>
@@ -109,7 +108,7 @@ function confirmDelete() {
       title="No services registered"
       message="Create your first service proposition to compose pitches for local leads."
     >
-      <BaseButton variant="primary" icon="add" disabled :title="editorSoon"
+      <BaseButton variant="primary" icon="add" :to="{ name: 'service-new' }"
         >Add first service</BaseButton
       >
     </EmptyState>
@@ -162,7 +161,13 @@ function confirmDelete() {
                 @click="copyProposition(item)"
                 >Copy proposition</BaseButton
               >
-              <BaseButton size="sm" icon="tune" disabled :title="editorSoon"
+              <BaseButton size="sm" icon="preview"
+                >Preview<span class="sr-only"> {{ item.title }}</span></BaseButton
+              >
+              <BaseButton
+                size="sm"
+                icon="tune"
+                :to="{ name: 'service-edit', params: { id: item.id } }"
                 >Edit<span class="sr-only"> {{ item.title }}</span></BaseButton
               >
               <BaseButton variant="danger" size="sm" icon="delete" @click="pending = item"

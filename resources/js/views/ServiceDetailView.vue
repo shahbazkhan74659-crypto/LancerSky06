@@ -1,8 +1,7 @@
 <script setup>
 // One service in full on a single screen: explanation, points, deliverable and hook on
-// the left, the pitch message on the right. Two controls only: copy the pitch, and delete the
-// service. Frontend only for now (sample data in memory); an Edit button joins the footer when
-// the service editor page exists.
+// the left, the pitch message on the right. Controls: copy the pitch, edit and delete the
+// service. Frontend only for now (sample data in memory).
 import { computed, ref } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 
@@ -94,7 +93,18 @@ function confirmDelete() {
           &gt; Hook: “{{ entry.hook || entry.summary }}”
         </p>
 
-        <div class="mt-auto border-t-2 border-line px-5 py-2">
+        <div
+          class="mt-auto flex flex-wrap items-center justify-between gap-3 border-t-2 border-line px-5 py-2"
+        >
+          <span class="flex flex-wrap gap-3">
+            <BaseButton
+              size="sm"
+              icon="tune"
+              :to="{ name: 'service-edit', params: { id: entry.id } }"
+              >Edit service</BaseButton
+            >
+            <BaseButton size="sm" icon="preview">Preview</BaseButton>
+          </span>
           <button
             type="button"
             class="t-label px-2 py-2 text-danger hover:underline"
