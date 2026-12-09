@@ -5,7 +5,7 @@ export const NAV_ITEMS = [
   { id: 'services', label: 'Services', icon: 'storefront', to: { name: 'services' } },
   { id: 'leads', label: 'Clients', icon: 'folder_shared' },
   { id: 'blog', label: 'Blog', icon: 'article' },
-  { id: 'planner', label: 'Planner', icon: 'calendar_month' },
+  { id: 'library', label: 'Library', icon: 'menu_book' },
 ]
 
 export const ACCOUNT_ITEMS = [

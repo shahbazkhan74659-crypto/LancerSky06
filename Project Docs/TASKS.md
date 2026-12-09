@@ -89,7 +89,7 @@ The four fixes are done but **not yet seen in a browser**; waiting for the owner
 - [x] Owner: choose the design for the signed-in pages (`LancerSky_Frontend`, 2026-12-01).
 - [ ] Owner: check the last header and scrollbar changes in the browser (not tested).
 - [ ] Owner: check Browse in the browser, especially its height at about 1366 x 768 and when the window is narrowed (not tested).
-- [ ] Owner: say what Blog and Planner mean.
+- [ ] Owner: say what Blog and Library mean ("Planner" was renamed "Library" in the header, 2026-12-09).
 - [ ] Owner: check the profile flow in the browser (save, photo upload and removal, scroll position on Cancel and Save).
 - [ ] Owner: the saved profile row holds old sample facts (territory, stack, billing, response, work type) that the owner says they did not type; cause not found. Clear them on Edit profile, or approve clearing the columns.
 - [ ] Decide whether the Portfolio link is required (the form marks it so, the server does not).
