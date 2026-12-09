@@ -4,6 +4,8 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-09
 
+- **Home (owner's request):** the "Open week planner" button under Follow up next was removed, and from the `xl` width the Pipeline card is now exactly as tall as the Follow up next column (`xl:h-0 xl:min-h-full`; the board scrolls inside the card if it needs more). Frontend only; compiles; not seen in a browser; not committed.
+
 - **Header: "Planner" renamed "Library" (owner's request):** `components/shell/nav.js` (label, id `library`, icon `menu_book`); still an inert item with no page. Docs updated. Frontend only; not committed.
 
 - **End of day summary (2026-12-09), newest work first:** (1) Services backend complete in 7 steps, with tests (PHP 97 and JS 40 pass), seeded with 3 services, **committed and pushed as `9067ab2`; the owner checked the Services pages, the Profile cards and the backlinks in the browser: fine**; (2) `services` table created and committed (`07037aa`); (3) three JS tests fixed; (4) backlinks and Cancel buttons return to the previous page (committed); (5) Profile shows the 3 chosen experiences, migration run on `lancersky06` (committed as `fe799cf`); (6) earlier today: the Services list, detail and form screens and the Preview buttons (committed as `947a16f` and before). Dev servers: Laravel on 8000, Vite on 5174 (the `LancerSky_Frontend` Vite holds 5173), running in the background. Open for the owner: what the Preview button shows; removing seeded data on request; deleting `experienceSamples.js` and the unused `sampleServices()`; `ProfileController.php` fails `pint --test` from before; the older open product questions in `PROJECT.md`. `PHASES.md` untouched.

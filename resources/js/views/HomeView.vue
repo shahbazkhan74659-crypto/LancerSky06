@@ -159,7 +159,9 @@ const queue = followUps.slice(0, 3)
 
     <!-- Pipeline and follow-ups -->
     <section class="grid gap-6 xl:grid-cols-12">
-      <div class="card flex flex-col xl:col-span-8">
+      <!-- From xl the card is as tall as "Follow up next" beside it (h-0 + min-h-full keeps its
+           own content out of the row height); the board scrolls inside if it needs more. -->
+      <div class="card flex flex-col xl:h-0 xl:min-h-full xl:col-span-8">
         <div class="card-head">
           <div>
             <h2 class="t-h2 flex items-center gap-2">
@@ -178,7 +180,7 @@ const queue = followUps.slice(0, 3)
         >
           <BaseButton variant="primary">Explore directory</BaseButton>
         </EmptyState>
-        <div v-else class="scroll-area-x flex flex-1" tabindex="0" role="region" aria-label="Pipeline board">
+        <div v-else class="scroll-area-x flex min-h-0 flex-1" tabindex="0" role="region" aria-label="Pipeline board">
           <div class="grid w-full min-w-[56rem] grid-cols-7 divide-x-2 divide-line">
             <div v-for="column in columns" :key="column.id" class="flex min-w-0 flex-col">
               <div class="h-1.5" :class="BAR[column.tone]" aria-hidden="true" />
@@ -262,7 +264,6 @@ const queue = followUps.slice(0, 3)
           title="All clear"
           message="No follow-ups are scheduled."
         />
-        <BaseButton v-else icon="calendar_month">Open week planner</BaseButton>
       </div>
     </section>
 

@@ -215,6 +215,7 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 - Real email through Gmail SMTP.
 
 ### Log
+- 2026-12-09: Home: the "Open week planner" button removed and the Pipeline card made as tall as Follow up next from the `xl` width (its board scrolls inside if needed), at the owner's request. Frontend only; compiles; not seen in a browser; not committed.
 - 2026-12-09: Services backend built end to end in 7 approved steps, pausing after each (owner: no limit on the number of services). Model and `User::services()`; two Form Requests, `ServiceCatalogue`, `ServiceResource`, `ServiceController`; six routes; the API called by hand on throwaway SQLite (21 requests); the three pages connected through a rewritten `stores/services.js` and an async `knownService` guard; `ServiceSeeder` run on `lancersky06` (3 services, ids 1 to 3); then tests: PHP suite 97 passed, JS suite 40 passed. Not committed. Not seen in a browser.
 - 2026-12-09: `services` table created and migrated on `lancersky06` (owner confirmed the 12 fields; no `problem`, no `position`); committed and pushed (`07037aa`).
 - 2026-12-09: Three failing JS tests fixed at the owner's request after Claude ran the suite unasked (against the owner's rule): `profile.test.js` (mock for `/api/experiences`, new empty message, no button) and `home.test.js` (the Services link).
