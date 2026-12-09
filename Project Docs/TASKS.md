@@ -7,12 +7,12 @@
 **Pending (2026-12-04):**
 
 - [ ] **Owner's review of the experience screens** (on their own account).
-- [ ] Fix 1: a server error message shows twice, under the field and again above the Save bar.
-- [ ] Fix 2: some server messages are stiff (for example "The link field must be a valid URL.").
-- [ ] Fix 3: the edit page keeps an old title in its address (only the detail page corrects it; the id still finds the entry).
-- [ ] Fix 4: at 15 entries `/experience/new` still opens when typed directly; the limit is only reported on Save.
+- [x] Fix 1 (2026-12-09, not committed): the bar above Save lists only server messages no field shows itself (`hasOwnField` in `utils/experienceSaving.js`).
+- [x] Fix 2 (2026-12-09, not committed): friendlier server messages (`messages()` and new `attributes()` in `StoreExperienceRequest`; the 409 reworded in `ExperienceService`).
+- [x] Fix 3 (2026-12-09, not committed): the edit page corrects an old title in its address like the detail page; its reset now watches the id, not the whole address.
+- [x] Fix 4 (2026-12-09, not committed): `experience-new` has a route guard (`roomForAnother`) that sends 15 entries back to the list; "+ Add blank entry" is hidden at the limit.
 
-The four fixes are to be done together with the owner when they are back.
+The four fixes are done but **not yet seen in a browser**; waiting for the owner's check.
 
 **Next: the owner tests the final state in the browser** (owner, 2026-12-04, on returning home). To start: `php artisan serve` and `npm run dev` (`public/hot` is left over, so without Vite the page loads blank).
 

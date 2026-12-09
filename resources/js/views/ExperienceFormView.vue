@@ -47,7 +47,13 @@ import { useToast } from '@/composables/useToast'
 import { useExperiencesStore } from '@/stores/experiences'
 import { useProfileStore } from '@/stores/profile'
 import { experienceId } from '@/utils/experienceAddress'
-import { formErrors, pictureChanges, pictureSlots, requestBody } from '@/utils/experienceSaving'
+import {
+  formErrors,
+  hasOwnField,
+  pictureChanges,
+  pictureSlots,
+  requestBody,
+} from '@/utils/experienceSaving'
 import { validateExperience } from '@/utils/experienceValidation'
 import { pad2, plural } from '@/utils/format'
 
@@ -294,7 +300,14 @@ const errors = computed(() =>
 )
 const problems = computed(() => Object.keys(errors.value).length)
 // Listed above the bar, because not every field has its own place for a message.
-const serverMessages = computed(() => [...new Set(Object.values(serverErrors.value))])
+// Only those no field shows itself, so a message is never seen twice.
+const serverMessages = computed(() => [
+  ...new Set(
+    Object.entries(serverErrors.value)
+      .filter(([key]) => !hasOwnField(key))
+      .map(([, message]) => message),
+  ),
+])
 watch([type, kind], () => {
   attempted.value = false
   serverErrors.value = {}
@@ -378,14 +391,26 @@ function revert() {
   loaded.value = snapshot()
 }
 
-// Vue reuses this component when moving between editing and adding.
+// Vue reuses this component when moving between editing and adding, or between two entries.
+// Only the id counts: the same entry under a corrected address keeps what was typed.
 watch(
-  () => props.slug,
+  () => experienceId(props.slug),
   () => {
     type.value = source.value?.type ?? 'job'
     kind.value = source.value?.kind ?? 'logo'
     revert()
   },
+)
+
+// An old title in the address (the entry was renamed) is corrected, as on the detail page.
+watch(
+  () => source.value?.slug,
+  (slug) => {
+    if (slug && props.slug && slug !== props.slug) {
+      router.replace({ name: 'experience-edit', params: { slug } })
+    }
+  },
+  { immediate: true },
 )
 </script>
 
@@ -400,7 +425,7 @@ watch(
         ><span class="text-success">{{ slug ? 'Editing entry' : 'New entry' }}</span>
         <template #end>
           <span>{{ slug ? 'Edit mode' : 'Add mode' }} · {{ typeLabel }}</span>
-          <template v-if="slug">
+          <template v-if="slug && store.items.length < LIMITS.experiencesMax">
             <RouterLink :to="{ name: 'experience-new' }" class="t-micro py-1 text-link underline"
               >+ Add blank entry</RouterLink
             >

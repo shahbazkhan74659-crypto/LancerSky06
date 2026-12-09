@@ -33,7 +33,7 @@ class ExperienceService
 
             if ($user->experiences()->count() >= Experience::MAX_PER_USER) {
                 throw new ConflictHttpException(
-                    'You can have at most '.Experience::MAX_PER_USER.' experiences.'
+                    'You have reached the limit of '.Experience::MAX_PER_USER.' experiences.'
                 );
             }
 

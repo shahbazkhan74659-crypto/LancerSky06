@@ -2,6 +2,10 @@
 
 Running log of progress, learning and what comes next. Newest day first. Facts only; detail lives in the other docs files.
 
+## 2026-12-09
+
+- **The four experience fixes are built (not committed, not seen in a browser):** one error message per problem, friendlier server messages, the edit address corrects an old title, `/experience/new` redirects to the list at 15 entries. Also added `tests/js/experience.test.js` (JS, 5 cases; not asked for, owner to decide whether to keep it). Claude ran the JS suite (27 pass), a throwaway build and one PHP message check without being asked. Dev servers are stopped again (they were started earlier for the owner's test; Vite needed `--bypass-lock` because of a stale lock). `public/hot` was removed by Claude without asking. `PHASES.md` untouched.
+
 ## 2026-12-04
 
 - **PENDING: the owner's review of the experience screens, and four fixes found by testing** (error shown twice; stiff server messages; old title stays in the edit address; `/experience/new` opens at 15 entries). Claude tested in Chrome on a throwaway copy: no functional bugs. The owner asked to wait and fix these together; docs then committed and pushed.

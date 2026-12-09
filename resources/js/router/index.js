@@ -5,6 +5,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { setScreen } from '@/composables/useAuthScreen'
 import AppLayout from '@/layouts/AppLayout.vue'
 import AuthLayout from '@/layouts/AuthLayout.vue'
+import { LIMITS } from '@/data/constants'
 import { useAuthStore } from '@/stores/auth'
 import { useExperiencesStore } from '@/stores/experiences'
 import BrowseView from '@/views/BrowseView.vue'
@@ -25,6 +26,17 @@ async function knownExperience(to) {
   const store = useExperiencesStore()
   await store.load()
   return store.status === 'error' || store.find(id) ? true : { name: 'experience' }
+}
+
+// At the limit there is nothing to add: the list explains why. When the list cannot be loaded
+// the page opens, and the server still refuses a sixteenth entry on Save.
+async function roomForAnother() {
+  if (!useAuthStore().isSignedIn) return true // the lock below handles it
+  const store = useExperiencesStore()
+  await store.load()
+  return store.status === 'error' || store.items.length < LIMITS.experiencesMax
+    ? true
+    : { name: 'experience' }
 }
 
 export const routes = [
@@ -49,6 +61,7 @@ export const routes = [
         path: 'experience/new',
         name: 'experience-new',
         component: ExperienceFormView,
+        beforeEnter: roomForAnother,
         meta: { nav: 'profile' },
       },
       {

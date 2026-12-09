@@ -17,6 +17,36 @@ class StoreExperienceRequest extends FormRequest
     /** "Today" for a shipped project. The app is for India; the app itself runs on UTC. */
     private const TIMEZONE = 'Asia/Kolkata';
 
+    /** Lists with a size limit, and what to call their entries in a message. */
+    private const LISTS = [
+        'job.responsibilities' => 'responsibilities',
+        'job.achievements' => 'results',
+        'job.milestones' => 'milestones',
+        'job.skills' => 'skills',
+        'internship.work' => 'work items',
+        'internship.projects' => 'projects',
+        'projects.features' => 'features',
+        'projects.frontend' => 'tags',
+        'projects.backend' => 'tags',
+        'projects.database' => 'tags',
+        'freelance.deliverables' => 'deliverables',
+        'freelance.services' => 'tags',
+        'freelance.stack' => 'tags',
+        'freelance.websiteMetrics' => 'figures',
+        'freelance.seoMetrics' => 'figures',
+        'freelance.clients' => 'clients',
+        'freelance.seoDeliverables' => 'deliverables',
+        'freelance.seoTags' => 'tags',
+    ];
+
+    /** Tag lists, where the same tag twice is refused. */
+    private const TAG_LISTS = [
+        'job.skills', 'projects.frontend', 'projects.backend', 'projects.database',
+        'freelance.services', 'freelance.stack', 'freelance.seoTags',
+    ];
+
+    private const LINK_MESSAGE = 'Enter a full web address, starting with http:// or https://.';
+
     public function authorize(): bool
     {
         return true;
@@ -91,7 +121,18 @@ class StoreExperienceRequest extends FormRequest
      */
     public function messages(): array
     {
+        $tooMany = [];
+
+        foreach (self::LISTS as $list => $noun) {
+            $tooMany["{$list}.max"] = "Too many {$noun}. Remove some.";
+        }
+
+        foreach (self::TAG_LISTS as $list) {
+            $tooMany["{$list}.*.distinct"] = 'The same tag is listed twice.';
+        }
+
         return [
+            ...$tooMany,
             'title.required' => 'Enter a title.',
             'company.required' => $this->experienceType() === ExperienceType::Freelance
                 ? 'Enter the client.'
@@ -111,6 +152,44 @@ class StoreExperienceRequest extends FormRequest
             'freelance.seoMetrics.*.label.required' => 'Add a label.',
             'freelance.seoMetrics.*.value.required' => 'Add a value.',
             'freelance.clients.*.name.required' => 'Add the client’s name.',
+
+            'title.max' => 'Keep the title to 100 characters or fewer.',
+            'company.max' => 'Keep this to 80 characters or fewer.',
+            'location.max' => 'Keep the location to 40 characters or fewer.',
+            'description.max' => 'Keep the description to 200 characters or fewer.',
+            'about.max' => 'Keep this to 2,000 characters or fewer.',
+            'link.url' => self::LINK_MESSAGE,
+            'link.max' => 'That link is too long.',
+            'internship.projects.*.url.url' => self::LINK_MESSAGE,
+            'freelance.liveUrl.url' => self::LINK_MESSAGE,
+            'start.date_format' => 'Pick the start date from the calendar.',
+            'end.date_format' => 'Pick the end date from the calendar.',
+        ];
+    }
+
+    /**
+     * Friendly names for the rules whose own message names the field.
+     *
+     * @return array<string, string>
+     */
+    public function attributes(): array
+    {
+        return [
+            'start' => 'start date',
+            'end' => 'end date',
+            'about' => 'about text',
+            'job.responsibilities' => 'responsibilities',
+            'job.achievements' => 'results',
+            'job.milestones' => 'milestones',
+            'job.skills' => 'skills',
+            'internship.work' => 'work items',
+            'internship.projects' => 'projects',
+            'projects.features' => 'features',
+            'freelance.deliverables' => 'deliverables',
+            'freelance.websiteMetrics' => 'figures',
+            'freelance.seoMetrics' => 'figures',
+            'freelance.clients' => 'clients',
+            'freelance.seoDeliverables' => 'deliverables',
         ];
     }
 

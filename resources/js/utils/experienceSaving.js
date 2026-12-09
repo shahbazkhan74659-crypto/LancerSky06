@@ -64,6 +64,17 @@ export function requestBody(form, type, kind, end) {
   }
 }
 
+// The fields that show their own server message (see the `errors[...]` uses in the form
+// components). Any other message has no place of its own and is listed above the Save bar.
+const FIELD_KEYS = /^(title|company|link|start|end|description)$/
+const ROW_FIELD_KEYS =
+  /^(deliverables\.[^.]+\.title|gallery\.[^.]+\.image|(websiteMetrics|seoMetrics)\.[^.]+\.(label|value)|clients\.[^.]+\.name|builtProjects\.[^.]+\.name|responsibilities\.[^.]+\.text|achievements\.[^.]+\.(label|value)|milestones\.[^.]+\.title|features\.[^.]+\.title)$/
+
+/** Whether a field of the form shows the server's message for this error key itself. */
+export function hasOwnField(key) {
+  return FIELD_KEYS.test(key) || ROW_FIELD_KEYS.test(key)
+}
+
 // The server names a row by its position; the form names it by its list and row id.
 const LIST_NAMES = { 'internship.projects': 'builtProjects' }
 
