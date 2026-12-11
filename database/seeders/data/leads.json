@@ -1,0 +1,168 @@
+[
+  {
+    "daysAgo": 120,
+    "followUpIn": null,
+    "lead": {
+      "name": "Naroli Artisans Guild", "category": "Retail", "city": "Naroli", "address": "Naroli Village Market, near the bus stand",
+      "contact": "Meena Gamit", "role": "Coordinator", "phone": "+91 98258 77777", "whatsapp": "+91 98258 77777",
+      "needs": ["Needs a logo"], "value": 85000, "status": "won", "priority": false,
+      "description": "Craft cooperative that needed a brand kit and catalogue site."
+    },
+    "notes": [
+      { "daysAgo": 96, "kind": "Delivery", "body": "Handed over the brand kit and catalogue site. The committee signed off." }
+    ]
+  },
+  {
+    "daysAgo": 60,
+    "followUpIn": 4,
+    "lead": {
+      "name": "Silvassa Textiles Ltd", "category": "Textiles", "city": "Silvassa", "address": "Industrial Sector 4, Silvassa 396230",
+      "contact": "Sunil Singhania", "role": "Operations Head", "phone": "+91 98252 11111", "whatsapp": "+91 98252 11111",
+      "email": "sunil@silvassatextiles.example",
+      "needs": ["E-commerce / billing"], "value": 340000, "status": "won", "priority": false,
+      "description": "Wholesale textile maker moving its catalogue and enquiry handling online.",
+      "followUpNote": "Collect feedback on the milestone 4 staging release."
+    },
+    "notes": [
+      { "daysAgo": 44, "kind": "Meeting", "body": "Agreed the scope in four milestones. Advance received for the first one." },
+      { "daysAgo": 6, "kind": "Call", "body": "Milestone 4 is on staging. They want the enquiry form shortened." }
+    ]
+  },
+  {
+    "daysAgo": 48,
+    "followUpIn": 8,
+    "lead": {
+      "name": "Khanvel Eco Resort", "category": "Tourism", "city": "Khanvel", "address": "Khanvel Riverside Road",
+      "contact": "Anandita Verma", "role": "General Manager", "phone": "+91 98257 66666", "whatsapp": "+91 98257 66666",
+      "email": "gm@khanvelresort.example",
+      "needs": ["Needs a logo", "E-commerce / billing"], "value": 150000, "status": "won", "priority": false,
+      "description": "Resort rebrand with a property management integration."
+    },
+    "notes": [
+      { "daysAgo": 20, "kind": "In person", "body": "Presented two logo directions. They picked the leaf mark." }
+    ]
+  },
+  {
+    "daysAgo": 40,
+    "followUpIn": null,
+    "lead": {
+      "name": "Alok Electro Cables", "category": "Manufacturing", "city": "Bhilad", "address": "Bhilad GIDC, Plot 18",
+      "contact": "Alok Sharma", "role": "Proprietor", "phone": "+91 98260 12121",
+      "needs": ["Needs SEO"], "value": 30000, "status": "lost", "priority": false,
+      "description": "Chose an in-house option."
+    },
+    "notes": [
+      { "daysAgo": 25, "kind": "Call", "body": "Their nephew will handle the website. Check again next year." }
+    ]
+  },
+  {
+    "daysAgo": 34,
+    "followUpIn": 1,
+    "lead": {
+      "name": "GreenEarth Agro Logistics", "category": "Logistics", "city": "Bhilad", "address": "Bhilad Border Depot",
+      "contact": "Karan Mahajan", "role": "Logistics Director", "phone": "+91 98253 22222", "whatsapp": "98250 00222",
+      "email": "karan@greenearth.example",
+      "needs": ["Needs a logo", "E-commerce / billing"], "value": 195000, "status": "talks", "priority": false,
+      "description": "Agricultural haulage company that needs a fleet directory and tracking dashboard.",
+      "persona": "Fleet managers", "scope": "Dashboard", "score": 78,
+      "followUpNote": "Call about the fleet tracking screens and pricing."
+    },
+    "notes": [
+      { "daysAgo": 9, "kind": "Meeting", "body": "Walked through the tracking mock-up. They asked for a driver-wise report." }
+    ]
+  },
+  {
+    "daysAgo": 30,
+    "followUpIn": null,
+    "lead": {
+      "name": "Madhuban Stone Quarry", "category": "Manufacturing", "city": "Khanvel", "address": "Madhuban Dam Road",
+      "phone": "+91 98261 34343",
+      "needs": ["No website"], "value": 0, "status": "not-interested", "priority": false,
+      "description": "No digital work planned."
+    },
+    "notes": []
+  },
+  {
+    "daysAgo": 21,
+    "followUpIn": 3,
+    "lead": {
+      "name": "Khanvel Valley Homestay", "category": "Tourism", "city": "Khanvel", "address": "Khanvel Eco Route",
+      "contact": "Devendra Solanki", "role": "Owner", "phone": "+91 98254 33333", "whatsapp": "+91 98254 33333",
+      "email": "stay@khanvelvalley.example",
+      "needs": ["Social media", "Needs SEO"], "value": 120000, "status": "replied", "priority": false,
+      "description": "Family homestay that wants direct bookings without platform commission.",
+      "followUpNote": "Review the sample booking page together."
+    },
+    "notes": [
+      { "daysAgo": 5, "kind": "WhatsApp", "body": "Replied with photos of the rooms. Interested in a booking page." }
+    ]
+  },
+  {
+    "daysAgo": 15,
+    "followUpIn": 5,
+    "lead": {
+      "name": "Vanguard Polymer Extrusions", "category": "Manufacturing", "city": "Naroli", "address": "Naroli GIDC Gate 4",
+      "contact": "Pooja Chhabra", "role": "Marketing Lead", "phone": "+91 98255 44444",
+      "email": "pooja@vanguardpolymer.example",
+      "needs": ["No website", "Needs a logo"], "value": 60000, "status": "contacted", "priority": false,
+      "description": "Pipe-fitting maker that needs a multi-language export catalogue.",
+      "followUpNote": "Follow up on the catalogue redesign proposal."
+    },
+    "notes": []
+  },
+  {
+    "daysAgo": 12,
+    "followUpIn": -3,
+    "lead": {
+      "name": "Dan Udyog Fast Foods", "category": "Food & Hospitality", "city": "Silvassa", "address": "Silvassa Industrial Estate",
+      "contact": "Irfan Vohra", "role": "Owner", "phone": "+91 98256 55555", "whatsapp": "+91 98256 55555",
+      "needs": ["E-commerce / billing"], "value": 25000, "status": "contacted", "priority": false,
+      "description": "Shift-worker food counter asking about pre-orders and billing.",
+      "followUpNote": "Quotation for the billing setup is with the owner. Call to confirm."
+    },
+    "notes": [
+      { "daysAgo": 7, "kind": "In person", "body": "Left the quotation at the counter. Owner was busy with the lunch shift." }
+    ]
+  },
+  {
+    "daysAgo": 9,
+    "followUpIn": 6,
+    "lead": {
+      "name": "Silvassa Cold Storage", "category": "Logistics", "city": "Silvassa", "address": "Amli Industrial Area, Silvassa",
+      "contact": "Harshad Desai", "role": "Manager", "phone": "+91 98259 88888",
+      "needs": ["No website"], "value": 45000, "status": "contacted", "priority": false,
+      "description": "Cold storage with no website; buyers only reach it by phone."
+    },
+    "notes": []
+  },
+  {
+    "daysAgo": 8,
+    "followUpIn": 2,
+    "lead": {
+      "name": "Sai Motors Workshop", "category": "Local Services", "city": "Silvassa", "address": "Tokarkhada, Silvassa",
+      "contact": "Mahesh Patil", "role": "Owner", "phone": "+91 98250 99999", "whatsapp": "+91 98250 99999",
+      "needs": ["Maps listing"], "value": 12000, "status": "replied", "priority": false,
+      "description": "Two-wheeler workshop whose map listing shows the old address.",
+      "followUpNote": "Send photos of the review stand before visiting."
+    },
+    "notes": []
+  },
+  {
+    "daysAgo": 1,
+    "followUpIn": 0,
+    "lead": {
+      "name": "Shree Sainath Restaurant", "category": "Food & Hospitality", "city": "Naroli", "address": "Naroli Cross Road, near GIDC water works",
+      "contact": "Dinesh Purohit", "role": "Proprietor", "phone": "+91 98251 00000", "whatsapp": "98250 00111",
+      "email": "contact@sainath.example", "social": "instagram.com/sainath.naroli",
+      "needs": ["No website", "Maps listing", "E-commerce / billing"], "value": 18500, "status": "new", "priority": true,
+      "description": "Busy restaurant serving the Naroli industrial zone. The owner is interested in printed QR menus and a simple one-page site for catering orders.",
+      "persona": "Factory staff", "personaNote": "Bulk lunch tiffins and evening dining rushes.",
+      "scope": "QR menu + site", "scopeNote": "Lightweight hosting with no monthly lock-in.",
+      "score": 92, "scoreNote": "The decision-maker is available on the premises.",
+      "followUpNote": "Visit in person after the lunch rush and show the QR menu demo."
+    },
+    "notes": [
+      { "daysAgo": 1, "kind": "Discovery", "body": "Spotted on the Naroli highway. The storefront has no map listing." }
+    ]
+  }
+]

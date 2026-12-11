@@ -2,6 +2,11 @@
 
 ## Active
 
+**Seeded leads (2026-12-11, owner's request; plan approved):**
+
+- [x] `LeadSeeder` written, tried on a throwaway database, then run on `lancersky06`: 12 invented leads with notes and timeline. Not committed.
+- [ ] Remove the seeded leads when the owner asks (ids in `storage/app/private/seeded-leads.json`).
+
 **Home layout fix (2026-12-11, owner's report):**
 
 - [x] With no leads, the pipeline's empty state spilled over the cards below, because the card was forced to the height of the short "Follow up next" column. The height now matches only when there are three follow-ups (`HomeView.vue`). Compiles; not seen in a browser; not committed.
@@ -25,7 +30,9 @@ Waiting on the owner:
 - [x] API checked on a throwaway in-memory database (28 checks passed).
 - [x] Clients list, form and case file, Home's lead sections and the Services composer connected; sample leads deleted (plan approved). Compiles; not seen in a browser; not committed. `tests/js/home.test.js` updated, JS tests not run.
 - [ ] Owner's browser check: add a lead, reload, edit, note, follow-up, delete.
-- [ ] Home's "Add lead", "Open board", pipeline cards and "Open" buttons still do nothing.
+- [x] Home's "Open board" opens the Clients page on the board view (`/leads?view=board`, 2026-12-11; `home.test.js` updated, not run; not committed).
+- [x] Home's "Add lead" opens the form; pipeline cards and the follow-up "Open" buttons open the lead's case file; "+N more" opens the board filtered to that stage (2026-12-11; test updated, not run; not committed).
+- [ ] Home's "Browse leads", "Explore directory" and "View Full History" still do nothing.
 - [ ] Permanent tests for leads, if the owner wants them.
 
 **Clients page (`/leads`, owner's request 2026-12-11, frontend only; plan approved):**

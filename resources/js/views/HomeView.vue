@@ -123,7 +123,9 @@ const queue = computed(() => followUps.value.slice(0, 3))
       <div class="card flex flex-col justify-between gap-4 p-5 lg:col-span-3">
         <h2 class="t-label border-b-2 border-line pb-2">Quick actions</h2>
         <div class="flex flex-col gap-3">
-          <BaseButton variant="primary" size="lg" icon="add_circle" block> Add lead </BaseButton>
+          <BaseButton variant="primary" size="lg" icon="add_circle" :to="{ name: 'lead-new' }" block>
+            Add lead
+          </BaseButton>
           <BaseButton size="lg" icon="manage_search" block> Browse leads </BaseButton>
         </div>
         <p class="t-micro border-t-2 border-line pt-2 text-center text-muted">
@@ -176,7 +178,9 @@ const queue = computed(() => followUps.value.slice(0, 3))
             </h2>
             <p class="text-xs text-muted">Track outreach from first touch to closed deal.</p>
           </div>
-          <BaseButton size="sm" icon-right="arrow_forward"> Open board </BaseButton>
+          <BaseButton size="sm" icon-right="arrow_forward" :to="{ name: 'leads', query: { view: 'board' } }">
+            Open board
+          </BaseButton>
         </div>
         <EmptyState
           v-if="!leads.length"
@@ -204,6 +208,7 @@ const queue = computed(() => followUps.value.slice(0, 3))
               <ul class="flex min-h-56 flex-1 flex-col gap-2 bg-well p-2">
                 <li v-for="lead in column.items.slice(0, 3)" :key="lead.id">
                   <PageLink
+                    :to="{ name: 'lead', params: { id: lead.id } }"
                     class="block w-full border-2 border-line bg-surface p-2 text-left hover:border-primary"
                   >
                     <span class="t-micro block text-accent-ink">{{ lead.code }}</span>
@@ -220,7 +225,11 @@ const queue = computed(() => followUps.value.slice(0, 3))
                   </PageLink>
                 </li>
                 <li v-if="column.items.length > 3">
-                  <PageLink class="t-micro block w-full py-1 text-center text-link underline">
+                  <!-- The rest of this stage: the board, filtered to it. -->
+                  <PageLink
+                    :to="{ name: 'leads', query: { view: 'board', status: column.id } }"
+                    class="t-micro block w-full py-1 text-center text-link underline"
+                  >
                     +{{ column.items.length - 3 }} more
                   </PageLink>
                 </li>
@@ -255,7 +264,7 @@ const queue = computed(() => followUps.value.slice(0, 3))
               <h3 class="t-h3 mt-1 uppercase">{{ lead.name }}</h3>
               <p class="text-[13px] text-muted">{{ lead.category }} · {{ lead.city }}</p>
             </div>
-            <BaseButton size="sm"
+            <BaseButton size="sm" :to="{ name: 'lead', params: { id: lead.id } }"
               >Open<span class="sr-only"> {{ lead.name }}</span></BaseButton
             >
           </div>
