@@ -4,6 +4,8 @@ use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\ExperienceController;
 use App\Http\Controllers\ExperienceImageController;
+use App\Http\Controllers\LeadController;
+use App\Http\Controllers\LeadNoteController;
 use App\Http\Controllers\MeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ServiceController;
@@ -64,6 +66,19 @@ Route::prefix('api')->group(function () {
             Route::delete('services/{service}', 'destroy')->where('service', '[0-9]{1,18}');
             Route::post('services/{service}/use', 'use')->where('service', '[0-9]{1,18}');
         });
+
+        // The signed-in user's own leads and clients. Ids are digits only, as above.
+        Route::controller(LeadController::class)->group(function () {
+            Route::get('leads', 'index');
+            Route::post('leads', 'store');
+            Route::get('leads/{lead}', 'show')->where('lead', '[0-9]{1,18}');
+            Route::put('leads/{lead}', 'update')->where('lead', '[0-9]{1,18}');
+            Route::delete('leads/{lead}', 'destroy')->where('lead', '[0-9]{1,18}');
+            Route::patch('leads/{lead}/status', 'updateStatus')->where('lead', '[0-9]{1,18}');
+            Route::put('leads/{lead}/follow-up', 'scheduleFollowUp')->where('lead', '[0-9]{1,18}');
+            Route::post('leads/{lead}/follow-up/done', 'completeFollowUp')->where('lead', '[0-9]{1,18}');
+        });
+        Route::post('leads/{lead}/notes', [LeadNoteController::class, 'store'])->where('lead', '[0-9]{1,18}');
 
         // Keep this last in the group. An unknown API address answers 401 to
         // guests, like every other locked address, and 404 once signed in.

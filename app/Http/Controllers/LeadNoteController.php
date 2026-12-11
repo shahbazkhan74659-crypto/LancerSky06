@@ -3,7 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreLeadNoteRequest;
-use App\Models\Lead;
+use App\Http\Resources\LeadResource;
 use Illuminate\Support\Facades\DB;
 
 /**
@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 class LeadNoteController extends Controller
 {
     /** Adds a note and answers with the lead, its notes and its timeline. */
-    public function store(StoreLeadNoteRequest $request): Lead
+    public function store(StoreLeadNoteRequest $request): LeadResource
     {
         $lead = $request->lead();
 
@@ -23,6 +23,6 @@ class LeadNoteController extends Controller
             $lead->touch();
         });
 
-        return $lead->load(['notes', 'activities']);
+        return new LeadResource($lead->load(['notes', 'activities']));
     }
 }

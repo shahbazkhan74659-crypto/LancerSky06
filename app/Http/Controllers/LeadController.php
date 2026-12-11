@@ -6,10 +6,11 @@ use App\Http\Requests\ScheduleFollowUpRequest;
 use App\Http\Requests\StoreLeadRequest;
 use App\Http\Requests\UpdateLeadRequest;
 use App\Http\Requests\UpdateLeadStatusRequest;
+use App\Http\Resources\LeadResource;
 use App\Models\Lead;
 use App\Models\User;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 
@@ -32,18 +33,20 @@ class LeadController extends Controller
     ];
 
     /** All of them, newest first, each with its notes and timeline. */
-    public function index(Request $request): Collection
+    public function index(Request $request): AnonymousResourceCollection
     {
-        return $request->user()->leads()->with(['notes', 'activities'])->get();
+        return LeadResource::collection(
+            $request->user()->leads()->with(['notes', 'activities'])->get()
+        );
     }
 
-    public function show(Request $request, int $lead): Lead
+    public function show(Request $request, int $lead): LeadResource
     {
         return $this->withHistory($this->own($request, $lead));
     }
 
     /** Laravel answers 201 for a model that was just created. */
-    public function store(StoreLeadRequest $request): Lead
+    public function store(StoreLeadRequest $request): LeadResource
     {
         $lead = DB::transaction(function () use ($request) {
             // Locking the user's row makes two saves at once take turns, so they cannot
@@ -62,7 +65,7 @@ class LeadController extends Controller
         return $this->withHistory($lead);
     }
 
-    public function update(UpdateLeadRequest $request): Lead
+    public function update(UpdateLeadRequest $request): LeadResource
     {
         $lead = $request->lead();
 
@@ -82,7 +85,7 @@ class LeadController extends Controller
     }
 
     /** The stage buttons of the case file and the dropdown on the board. */
-    public function updateStatus(UpdateLeadStatusRequest $request): Lead
+    public function updateStatus(UpdateLeadStatusRequest $request): LeadResource
     {
         $lead = $request->lead();
         $status = $request->validated('status');
@@ -98,7 +101,7 @@ class LeadController extends Controller
         return $this->withHistory($lead);
     }
 
-    public function scheduleFollowUp(ScheduleFollowUpRequest $request): Lead
+    public function scheduleFollowUp(ScheduleFollowUpRequest $request): LeadResource
     {
         $lead = $request->lead();
 
@@ -114,7 +117,7 @@ class LeadController extends Controller
     }
 
     /** "Mark done": clears the follow-up. With none scheduled there is nothing to do. */
-    public function completeFollowUp(Request $request, int $lead): Lead
+    public function completeFollowUp(Request $request, int $lead): LeadResource
     {
         $lead = $this->own($request, $lead);
 
@@ -142,9 +145,10 @@ class LeadController extends Controller
         return $request->user()->leads()->findOrFail($id);
     }
 
-    private function withHistory(Lead $lead): Lead
+    /** The answer to every request about one lead: the lead with its notes and timeline. */
+    private function withHistory(Lead $lead): LeadResource
     {
-        return $lead->load(['notes', 'activities']);
+        return new LeadResource($lead->load(['notes', 'activities']));
     }
 
     private function log(Lead $lead, string $type, string $text): void
