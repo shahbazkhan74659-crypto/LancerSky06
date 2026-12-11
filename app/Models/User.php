@@ -53,6 +53,16 @@ class User extends Authenticatable
     }
 
     /**
+     * The user's leads and clients, newest first (the order the Clients page shows).
+     *
+     * @return HasMany<Lead, $this>
+     */
+    public function leads(): HasMany
+    {
+        return $this->hasMany(Lead::class)->latest()->latest('id');
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
