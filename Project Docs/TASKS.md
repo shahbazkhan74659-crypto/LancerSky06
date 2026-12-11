@@ -2,6 +2,11 @@
 
 ## Active
 
+**Home layout fix (2026-12-11, owner's report):**
+
+- [x] With no leads, the pipeline's empty state spilled over the cards below, because the card was forced to the height of the short "Follow up next" column. The height now matches only when there are three follow-ups (`HomeView.vue`). Compiles; not seen in a browser; not committed.
+- [ ] Owner's check.
+
 **State on 2026-12-11 (latest):** Clients is built end to end (three screens, database, API) and the sample leads are gone. Committed and pushed up to `e7fac2d` (backend and routes); **connecting the screens is not committed yet.** Dev servers are running (Laravel 8000, Vite 5173).
 
 Waiting on the owner:

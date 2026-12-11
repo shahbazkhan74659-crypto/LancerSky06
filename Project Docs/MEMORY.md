@@ -4,6 +4,7 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-11
 
+- **Latest: Home empty-state layout fixed** (owner sent a screenshot). Cause: the `xl:h-0 xl:min-h-full` height match added on 2026-12-09 assumed a tall follow-ups column, which real data does not give. Compiles; not seen in a browser; not committed. The connected Clients pages are committed and pushed (`3af1f22`).
 ### The whole day, in order (read this first; the step-by-step notes below it are older where they disagree)
 
 1. **Library:** the owner said it will show the images, logos, thumbnails, videos and other work they create or edit, for clients and personal. Recorded only (`4f8af50`).

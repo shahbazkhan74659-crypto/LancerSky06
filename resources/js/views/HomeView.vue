@@ -161,9 +161,14 @@ const queue = computed(() => followUps.value.slice(0, 3))
 
     <!-- Pipeline and follow-ups -->
     <section class="grid gap-6 xl:grid-cols-12">
-      <!-- From xl the card is as tall as "Follow up next" beside it (h-0 + min-h-full keeps its
-           own content out of the row height); the board scrolls inside if it needs more. -->
-      <div class="card flex flex-col xl:h-0 xl:min-h-full xl:col-span-8">
+      <!-- With three follow-ups beside it, from xl the card is exactly as tall as that column
+           (h-0 + min-h-full keeps its own content out of the row height) and the board scrolls
+           inside if it needs more. With fewer, that column is too short for it, so the card
+           takes its own height and the column stretches to match. -->
+      <div
+        class="card flex flex-col xl:col-span-8"
+        :class="leads.length && queue.length === 3 && 'xl:h-0 xl:min-h-full'"
+      >
         <div class="card-head">
           <div>
             <h2 class="t-h2 flex items-center gap-2">
@@ -175,7 +180,7 @@ const queue = computed(() => followUps.value.slice(0, 3))
         </div>
         <EmptyState
           v-if="!leads.length"
-          class="m-4"
+          class="m-4 flex-1 justify-center py-8!"
           icon="filter_none"
           :title="failed ? 'Your leads could not be loaded' : 'No leads in pipeline yet'"
           :message="
@@ -266,6 +271,7 @@ const queue = computed(() => followUps.value.slice(0, 3))
         </article>
         <EmptyState
           v-if="!queue.length"
+          class="flex-1 justify-center py-8!"
           icon="event_available"
           title="All clear"
           message="No follow-ups are scheduled."
