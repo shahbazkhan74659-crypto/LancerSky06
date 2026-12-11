@@ -16,7 +16,9 @@
 - [x] Clicking the selected row again deselects it.
 - [x] The Clients page and its changes were committed and pushed (`79f1a0a`, then `0ab8666`); older "not committed" notes above are from before that.
 - [ ] Owner's check of adding and editing a lead.
-- [ ] Not built: the case file (detail) page for a lead, and the backend. The board names, the folder button and "Open case file" should all open the case file once it exists.
+- [x] Case file page (`/leads/<id>`, owner's request; plan approved): opened from "Open case file", the folder icon and the board names. Then, at the owner's requests, the photo and map became a plain Address card and Edit lead and Delete lead moved to the first card. Compiles; not seen in a browser by Claude; no tests.
+- [ ] Owner's check of the case file page.
+- [ ] Not built: the leads backend. The board names, the folder button and "Open case file" should all open the case file once it exists.
 
 **Library page (owner, 2026-12-11; recorded only, not planned or started):**
 

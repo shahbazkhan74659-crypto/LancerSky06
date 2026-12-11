@@ -1,9 +1,8 @@
 <script setup>
 // The Clients page: every lead and client in one register, as a table with a side panel or as a
-// board by status. Sample data for now (stores/leads.js). The case file page is not built, so
-// the buttons that would open it do nothing yet.
+// board by status. Sample data for now (stores/leads.js).
 import { computed, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { RouterLink, useRoute, useRouter } from 'vue-router'
 
 import FollowUpDialog from '@/components/leads/FollowUpDialog.vue'
 import StatusChip from '@/components/leads/StatusChip.vue'
@@ -13,14 +12,12 @@ import BaseField from '@/components/ui/BaseField.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
-import { useToast } from '@/composables/useToast'
 import { CATEGORIES, CITIES, CLOSED_STAGES, LEAD_STAGES, TERRITORY } from '@/data/constants'
 import { useLeadsStore } from '@/stores/leads'
 import { formatDate, formatDateTime, relativeDay, toISODate } from '@/utils/dates'
 import { formatINR, pad2, telHref } from '@/utils/format'
 
 const store = useLeadsStore()
-const toast = useToast()
 const route = useRoute()
 const router = useRouter()
 const today = toISODate()
@@ -92,9 +89,6 @@ const followUpColor = (lead) => {
 }
 
 const scheduling = ref(false)
-
-// A name on the board opens the case file, like "Open case file". That page is not built yet.
-const openCaseFile = (lead) => toast.info(`The case file of ${lead.name} is not built yet`)
 
 const STAGE_TEXT = {
   primary: 'text-link border-primary/60',
@@ -249,7 +243,7 @@ const STAGE_TEXT = {
               <th class="hidden px-3 py-3 lg:table-cell" scope="col">Service need</th>
               <th class="px-3 py-3" scope="col">Status</th>
               <th class="hidden px-3 py-3 sm:table-cell" scope="col">Follow-up</th>
-              <th class="hidden px-3 py-3 text-right xl:table-cell" scope="col">Actions</th>
+              <th class="px-3 py-3 text-right" scope="col">Actions</th>
             </tr>
           </thead>
           <tbody>
@@ -292,17 +286,16 @@ const STAGE_TEXT = {
               <td class="t-micro hidden px-3 py-4 sm:table-cell" :class="followUpColor(lead)">
                 {{ lead.followUp ? formatDate(lead.followUp) : '—' }}
               </td>
-              <td class="hidden px-3 py-4 text-right xl:table-cell">
-                <!-- Same as "Open case file" in the side card: disabled until that page exists. -->
-                <button
-                  type="button"
-                  class="inline-flex size-9 items-center justify-center border-2 border-line disabled:cursor-not-allowed disabled:opacity-55"
+              <td class="px-3 py-4 text-right">
+                <RouterLink
+                  :to="{ name: 'lead', params: { id: lead.id } }"
+                  class="inline-flex size-9 items-center justify-center border-2 border-line hover:bg-highest"
                   :aria-label="`Open case file of ${lead.name}`"
                   title="Open case file"
-                  disabled
+                  @click.stop
                 >
                   <BaseIcon name="folder_open" :size="17" />
-                </button>
+                </RouterLink>
               </td>
             </tr>
           </tbody>
@@ -390,7 +383,13 @@ const STAGE_TEXT = {
               }}</span>
             </div>
             <div class="grid shrink-0 grid-cols-2 gap-2">
-              <BaseButton variant="primary" size="sm" icon="folder_open" disabled>Open case file</BaseButton>
+              <BaseButton
+                variant="primary"
+                size="sm"
+                icon="folder_open"
+                :to="{ name: 'lead', params: { id: selected.id } }"
+                >Open case file</BaseButton
+              >
               <BaseButton size="sm" icon="edit" :to="{ name: 'lead-edit', params: { id: selected.id } }"
                 >Edit lead</BaseButton
               >
@@ -442,13 +441,12 @@ const STAGE_TEXT = {
                 :key="lead.id"
                 class="flex h-36 shrink-0 flex-col border-2 border-line bg-surface p-2"
               >
-                <button
-                  type="button"
-                  class="t-label line-clamp-2 shrink-0 text-left hover:text-link"
-                  @click="openCaseFile(lead)"
+                <RouterLink
+                  :to="{ name: 'lead', params: { id: lead.id } }"
+                  class="t-label line-clamp-2 shrink-0 hover:text-link"
                 >
                   {{ lead.name }}
-                </button>
+                </RouterLink>
                 <p class="truncate text-xs text-muted" :title="`${lead.city} · ${lead.category}`">
                   {{ lead.city }} · {{ lead.category }}
                 </p>

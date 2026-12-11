@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 300" preserveAspectRatio="xMidYMid slice">
+  <rect width="640" height="300" fill="#0e1c2a"/>
+  <g stroke="#1d3a52" stroke-width="1">
+    <path d="M0 50H640M0 100H640M0 150H640M0 200H640M80 0V300M160 0V300M240 0V300M320 0V300M400 0V300M480 0V300M560 0V300"/>
+  </g>
+  <g fill="none" stroke="#5cc8ff" stroke-width="3">
+    <path d="M150 250V95H490V250"/>
+    <path d="M130 95L165 55H475L510 95Z"/>
+    <path d="M185 250V160H285V250M235 160V250"/>
+    <path d="M320 160H455V220H320ZM387 160V220"/>
+  </g>
+  <rect x="185" y="112" width="270" height="30" fill="#00608f"/>
+  <g fill="#efc52b">
+    <rect x="205" y="123" width="90" height="8"/>
+    <rect x="310" y="123" width="50" height="8"/>
+    <rect x="375" y="123" width="60" height="8"/>
+  </g>
+  <g stroke="#6ff0b7" stroke-width="3" fill="none">
+    <path d="M60 250V190M60 190l-24 22M60 190l24 22M570 250V175M545 175h50"/>
+  </g>
+  <path d="M0 250H640" stroke="#e4eaf3" stroke-width="3"/>
+  <path d="M20 275H90M140 275H210M260 275H330M380 275H450M500 275H570" stroke="#3e5a70" stroke-width="3"/>
+</svg>

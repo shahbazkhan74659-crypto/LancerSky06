@@ -16,6 +16,7 @@ import ExperienceFormView from '@/views/ExperienceFormView.vue'
 import ExperienceView from '@/views/ExperienceView.vue'
 import { experienceId } from '@/utils/experienceAddress'
 import HomeView from '@/views/HomeView.vue'
+import LeadDetailView from '@/views/LeadDetailView.vue'
 import LeadFormView from '@/views/LeadFormView.vue'
 import LeadsView from '@/views/LeadsView.vue'
 import ProfileEditView from '@/views/ProfileEditView.vue'
@@ -56,7 +57,7 @@ async function knownService(to) {
   return store.status === 'ready' && store.byId(to.params.id) ? true : { name: 'services' }
 }
 
-// An edit address with an unknown lead id goes back to the register.
+// A lead address with an unknown id goes back to the register.
 function knownLead(to) {
   if (!useAuthStore().isSignedIn) return true // the lock below handles it
   return useLeadsStore().byId(to.params.id) ? true : { name: 'leads' }
@@ -73,6 +74,14 @@ export const routes = [
       { path: 'browse', name: 'browse', component: BrowseView, meta: { nav: 'browse', label: 'Browse' } },
       { path: 'leads', name: 'leads', component: LeadsView, meta: { nav: 'leads', label: 'Clients' } },
       { path: 'leads/new', name: 'lead-new', component: LeadFormView, meta: { nav: 'leads', label: 'New lead' } },
+      {
+        path: 'leads/:id',
+        name: 'lead',
+        component: LeadDetailView,
+        props: true,
+        beforeEnter: knownLead,
+        meta: { nav: 'leads', label: 'Case file' },
+      },
       {
         path: 'leads/:id/edit',
         name: 'lead-edit',
@@ -168,6 +177,7 @@ export function createAppRouter(history = createWebHistory()) {
     if (to.name === 'browse') document.title = 'Browse · LancerSky'
     if (to.name === 'leads') document.title = 'Clients · LancerSky'
     if (to.name === 'lead-new') document.title = 'Add lead · LancerSky'
+    if (to.name === 'lead') document.title = 'Case file · LancerSky'
     if (to.name === 'lead-edit') document.title = 'Edit lead · LancerSky'
     if (to.name === 'services') document.title = 'Services · LancerSky'
     if (to.name === 'service-detail') document.title = 'Service detail · LancerSky'

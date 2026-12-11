@@ -200,8 +200,23 @@ const LEAD_DETAILS = {
     phone: '+91 98251 00000',
     needs: ['No website', 'Maps listing', 'E-commerce / billing'],
     value: 18500,
-    notes: [{ text: 'Met the owner and handed over a card. Agreed to a demo this afternoon.' }],
-    age: 0,
+    notes: [
+      {
+        id: 'n2',
+        daysAgo: 0,
+        time: '09:30',
+        kind: 'In person',
+        text: 'Met the owner and handed over a card. Agreed to a demo this afternoon.',
+      },
+      {
+        id: 'n1',
+        daysAgo: 1,
+        time: '16:20',
+        kind: 'Discovery',
+        text: 'Spotted on the Naroli highway. The storefront has no map listing.',
+      },
+    ],
+    age: 1,
   },
   'lead-textiles': {
     address: 'Industrial Sector 4, Silvassa 396230',
@@ -453,14 +468,22 @@ export function sampleLeads(today = toISODate()) {
   ]
 
   return leads.map((lead) => {
-    const { age, ...details } = LEAD_DETAILS[lead.id]
+    const { age, notes = [], ...details } = LEAD_DETAILS[lead.id]
+    const createdAt = `${day(-age)}T10:30:00`
     return {
       role: '',
       description: '',
-      notes: [],
       ...lead,
       ...details,
-      updatedAt: `${day(-age)}T10:30:00`,
+      notes: notes.map(({ daysAgo, time, ...note }) => ({
+        ...note,
+        at: `${day(-daysAgo)}T${time}:00`,
+      })),
+      createdAt,
+      updatedAt: createdAt,
+      activity: [
+        { id: `${lead.id}-created`, at: createdAt, type: 'created', text: 'Lead added to your register.' },
+      ],
     }
   })
 }

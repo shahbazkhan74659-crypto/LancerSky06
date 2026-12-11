@@ -3,7 +3,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
-import { CLOSED_STAGES, LEAD_STAGES } from '@/data/constants'
+import { CLOSED_STAGES, LEAD_STAGES, stageById } from '@/data/constants'
 import { sampleLeads } from '@/data/sample'
 
 /** Every field of a lead that the form edits, blank. */
@@ -62,14 +62,31 @@ export const useLeadsStore = defineStore('leads', () => {
     leads.value.filter((lead) => lead.status !== 'won' && !CLOSED_STAGES.includes(lead.status)),
   )
 
-  const touch = (lead) => (lead.updatedAt = new Date().toISOString())
+  let entries = 0
+  const nextId = (kind) => `${kind}-new-${(entries += 1)}`
+
+  /** Records a change on the lead's timeline, newest first. */
+  function log(lead, type, text) {
+    const at = new Date().toISOString()
+    lead.activity.unshift({ id: nextId('act'), at, type, text })
+    lead.updatedAt = at
+  }
+  const logStatus = (lead) => log(lead, 'status', `Marked “${stageById(lead.status).label}”.`)
 
   /** Adds a lead at the top of the register, with the next free LD-000 code. */
   function add(input) {
     const highest = Math.max(0, ...leads.value.map((lead) => Number(lead.code.slice(3))))
     const code = `LD-${String(highest + 1).padStart(3, '0')}`
-    const lead = { ...emptyLead(), ...clean(input), id: `lead-${code}`, code, notes: [] }
-    touch(lead)
+    const lead = {
+      ...emptyLead(),
+      ...clean(input),
+      id: `lead-${code}`,
+      code,
+      createdAt: new Date().toISOString(),
+      notes: [],
+      activity: [],
+    }
+    log(lead, 'created', 'Lead added to your register.')
     leads.value.unshift(lead)
     return lead
   }
@@ -77,8 +94,10 @@ export const useLeadsStore = defineStore('leads', () => {
   function update(id, input) {
     const lead = byId(id)
     if (!lead) return null
+    const before = lead.status
     Object.assign(lead, clean(input))
-    touch(lead)
+    if (lead.status !== before) logStatus(lead)
+    else log(lead, 'updated', 'Details updated.')
     return lead
   }
 
@@ -86,7 +105,7 @@ export const useLeadsStore = defineStore('leads', () => {
     const lead = byId(id)
     if (!lead || lead.status === status) return
     lead.status = status
-    touch(lead)
+    logStatus(lead)
   }
 
   function scheduleFollowUp(id, date, note) {
@@ -94,8 +113,43 @@ export const useLeadsStore = defineStore('leads', () => {
     if (!lead || !date) return
     lead.followUp = date
     lead.followUpNote = note.trim()
-    touch(lead)
+    log(lead, 'followup', 'Follow-up scheduled.')
   }
 
-  return { leads, counts, clients, active, byId, add, update, setStatus, scheduleFollowUp }
+  function completeFollowUp(id) {
+    const lead = byId(id)
+    if (!lead?.followUp) return
+    lead.followUp = null
+    lead.followUpNote = ''
+    log(lead, 'followup-done', 'Follow-up completed.')
+  }
+
+  /** Adds a dated note. Returns false when there is nothing to add. */
+  function addNote(id, text) {
+    const lead = byId(id)
+    if (!lead || !text.trim()) return false
+    const at = new Date().toISOString()
+    lead.notes.unshift({ id: nextId('note'), at, kind: 'Note', text: text.trim() })
+    log(lead, 'note', 'Note added.')
+    return true
+  }
+
+  function remove(id) {
+    leads.value = leads.value.filter((lead) => lead.id !== id)
+  }
+
+  return {
+    leads,
+    counts,
+    clients,
+    active,
+    byId,
+    add,
+    update,
+    setStatus,
+    scheduleFollowUp,
+    completeFollowUp,
+    addNote,
+    remove,
+  }
 })
