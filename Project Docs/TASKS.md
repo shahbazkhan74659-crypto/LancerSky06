@@ -6,8 +6,9 @@
 
 - [x] `leads` table (24 columns).
 - [x] `lead_notes` and `lead_activities` tables.
-- [x] Models `Lead`, `LeadNote`, `LeadActivity` and `User::leads()` (plan approved; checked with `php -l`, `model:show` and `pint`; no tests; not committed).
-- [ ] Next, on the owner's say-so: validation and controller, then routes, then connect the Clients screens.
+- [x] Models `Lead`, `LeadNote`, `LeadActivity` and `User::leads()` (plan approved; checked with `php -l`, `model:show` and `pint`; no tests). Committed and pushed as `97edad2`.
+- [x] Controllers and validation (plan approved; `php -l`, `pint` and class loading only; behaviour not tested; not committed).
+- [ ] Next, on the owner's say-so: routes and an API resource, then connect the Clients screens.
 
 **State on 2026-12-11:** the Clients screens are all built as frontend only (list at `/leads`, add and edit form, case file), committed and pushed up to `ef348ad`. Waiting on the owner: their browser check of the form and case file, and the next feature (the leads backend, or Library).
 
