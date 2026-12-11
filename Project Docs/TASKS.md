@@ -2,6 +2,12 @@
 
 ## Active
 
+**Leads database (2026-12-11, owner's request; built, migrated on `lancersky06`, committed and pushed as `4b9ec76` and `184bb68`):**
+
+- [x] `leads` table (24 columns).
+- [x] `lead_notes` and `lead_activities` tables.
+- [ ] Backend, on the owner's say-so: models and relationships first, then the API, then connect the Clients screens.
+
 **State on 2026-12-11:** the Clients screens are all built as frontend only (list at `/leads`, add and edit form, case file), committed and pushed up to `ef348ad`. Waiting on the owner: their browser check of the form and case file, and the next feature (the leads backend, or Library).
 
 **Clients page (`/leads`, owner's request 2026-12-11, frontend only; plan approved):**
