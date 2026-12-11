@@ -2,6 +2,10 @@
 
 ## Active
 
+**Library page (owner, 2026-12-11; recorded only, not planned or started):**
+
+- [ ] A Library page showing the work the owner creates or edits as a freelancer (images, logos, thumbnails, videos and so on), both for clients and personal edits. What it means is in `PROJECT.md`. Wait for the owner's say-so before planning or building.
+
 **State on 2026-12-09 (end of day):** authentication, the profile, **experiences** and **services** (database, backend, API and screens) are built; Profile shows the 3 chosen experiences; backlinks go to the previous page. The app shell and Home are built (partly sample data); Browse is frontend only. Committed and pushed up to `07037aa` (the 3 chosen experiences, the backlinks, the test fixes and the services table), then the Services backend (Steps 1 to 7) was committed and pushed as `9067ab2`. **The owner checked the Services pages, the Profile cards and the backlinks in the browser and said they are fine (2026-12-09).** Dev servers are running (Laravel 8000, Vite 5174).
 
 **Services screens (2026-12-09; built as frontend only, connected to the server in the backend steps below; not yet seen in a browser by the owner as a whole):**

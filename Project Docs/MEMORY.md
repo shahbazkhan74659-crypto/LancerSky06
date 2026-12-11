@@ -2,6 +2,10 @@
 
 Running log of progress, learning and what comes next. Newest day first. Facts only; detail lives in the other docs files.
 
+## 2026-12-11
+
+- **Library meaning given by the owner:** a page for the images, logos, thumbnails, videos and other work they create or edit, for clients and personal. Recorded in `PROJECT.md` and `TASKS.md` only (owner: "for now just mark it in docs"); nothing built; not committed.
+
 ## 2026-12-09
 
 - **Home (owner's request):** the "Open week planner" button under Follow up next was removed, and from the `xl` width the Pipeline card is now exactly as tall as the Follow up next column (`xl:h-0 xl:min-h-full`; the board scrolls inside the card if it needs more). Frontend only; compiles; not seen in a browser; not committed.

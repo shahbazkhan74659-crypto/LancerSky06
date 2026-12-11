@@ -97,11 +97,12 @@ None of these pages are built (some have inert navigation items since 2026-12-01
 |---|---|---|
 | Projects | A freelancer's lists of completed and ongoing projects (removed from the navigation 2026-12-04; "Projects" is now also one of the experience types) | Not confirmed |
 | Services | Services a freelancer prepares once and reuses when contacting clients | Not confirmed |
+| Library (meaning given 2026-12-11) | The images, logos, thumbnails, videos and other work the owner creates or edits as a freelancer, both for clients and as personal edits | Not confirmed |
 | Groups | Several freelancers uniting to complete one project; a placeholder for now | v3.0 |
 | Notifications (bell icon) | Any notification from the client side, the system or the system admin | Not confirmed (client-side ones need client accounts) |
 | Wallet (icon removed) | An internal money store with a commission; dropped from v1.0 on 2026-11-26 (see `DECISIONS.md`) | Not in v1.0 |
 
-The navigation built on 2026-12-01 also has Blog and Library (Library was called Planner until the owner renamed it on 2026-12-09; no page exists for either). A Browse page was built on 2026-12-02 (frontend only, map placeholder; its sample data was removed the same day, so it shows "no data" messages): a searchable, filterable directory of local businesses with a map area. It is copied from the earlier design; the owner has not yet said what Browse means for the product. **It stays static (no backend) until the owner has a payment card for Google Maps** (see "Map until the owner has a payment card"). The meaning of Clients has not been given yet. (The owner renamed the "Leads" label to "Clients" on 2026-11-27.)
+The navigation built on 2026-12-01 also has Blog and Library (Library was called Planner until the owner renamed it on 2026-12-09; no page exists for either; Library's meaning is in the table above). A Browse page was built on 2026-12-02 (frontend only, map placeholder; its sample data was removed the same day, so it shows "no data" messages): a searchable, filterable directory of local businesses with a map area. It is copied from the earlier design; the owner has not yet said what Browse means for the product. **It stays static (no backend) until the owner has a payment card for Google Maps** (see "Map until the owner has a payment card"). The meaning of Clients has not been given yet. (The owner renamed the "Leads" label to "Clients" on 2026-11-27.)
 
 ## Current Status
 
