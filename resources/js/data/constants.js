@@ -25,13 +25,13 @@ export const LIMITS = {
 
 /** The seven lead stages, in pipeline order. `tone` maps to a BaseChip tone. */
 export const LEAD_STAGES = [
-  { id: 'new', label: 'New', tone: 'primary' },
-  { id: 'contacted', label: 'Contacted', tone: 'violet' },
-  { id: 'replied', label: 'Replied', tone: 'teal' },
-  { id: 'talks', label: 'In Talks', tone: 'accent' },
-  { id: 'won', label: 'Won', tone: 'success' },
-  { id: 'lost', label: 'Lost', tone: 'danger' },
-  { id: 'not-interested', label: 'Not Interested', tone: 'neutral' },
+  { id: 'new', label: 'New', tone: 'primary', hint: 'Untouched' },
+  { id: 'contacted', label: 'Contacted', tone: 'violet', hint: 'Outreach sent' },
+  { id: 'replied', label: 'Replied', tone: 'teal', hint: 'Interest confirmed' },
+  { id: 'talks', label: 'In Talks', tone: 'accent', hint: 'Negotiation' },
+  { id: 'won', label: 'Won', tone: 'success', hint: 'Client' },
+  { id: 'lost', label: 'Lost', tone: 'danger', hint: 'Archived' },
+  { id: 'not-interested', label: 'Not Interested', tone: 'neutral', hint: 'Closed' },
 ]
 export const CLOSED_STAGES = ['lost', 'not-interested']
 export const stageById = (id) => LEAD_STAGES.find((stage) => stage.id === id) ?? LEAD_STAGES[0]

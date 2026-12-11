@@ -4,6 +4,7 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-11
 
+- **Add and edit lead form built** (`/leads/new` and `/leads/<id>/edit`, from `C:\LancerSky_Frontend`, frontend only; plan approved). Edit opens filled; Save returns to `/leads`; data is memory only. Compiles; not seen in a browser; no tests; not committed.
 - **Clients page built at `/leads` (owner: from `C:\LancerSky_Frontend`, frontend only; plan approved):** table, board, filters and follow-up dialog on sample data; details in `ARCHITECTURE.md`. Compiles; no tests; not committed. `PHASES.md` untouched.
 - **Clients page changes the owner then asked for (all done, not committed):** no lead selected by default, with a centred empty state; side card as tall as the screen with equal gaps and no inner scroll (measured in Chrome with the owner's permission; owner: "its fixed now"); eye icon replaced by a folder icon, same action as Open case file; board names clickable, blue on hover, no underline; board shows three cards per column, then the whole board scrolls (not seen in a browser). Next possible step offered, not accepted yet: bring the case file page over from `C:\LancerSky_Frontend`.
 - The owner's account password was changed at their request.

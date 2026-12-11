@@ -1,7 +1,7 @@
 <script setup>
 // The Clients page: every lead and client in one register, as a table with a side panel or as a
-// board by status. Sample data for now (stores/leads.js). The add, edit and detail pages are
-// not built, so their buttons are disabled.
+// board by status. Sample data for now (stores/leads.js). The case file page is not built, so
+// the buttons that would open it do nothing yet.
 import { computed, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
@@ -64,9 +64,12 @@ const filtered = computed(() => {
   )
 })
 
-// The lead in the side panel: the one clicked. None at first, or when it is filtered away.
-const selectedId = ref('')
+// The lead in the side panel: the one clicked, or the one just edited (the form passes its id).
+// None at first, or when it is filtered away.
+const selectedId = ref(router.options.history.state.selected ?? '')
 const selected = computed(() => filtered.value.find((lead) => lead.id === selectedId.value))
+// Clicking the selected row again deselects it.
+const toggleSelected = (id) => (selectedId.value = selectedId.value === id ? '' : id)
 
 const hasFilters = computed(() =>
   ['segment', 'status', 'category', 'city', 'q'].some((key) => route.query[key]),
@@ -119,7 +122,9 @@ const STAGE_TEXT = {
             <span class="text-4xl font-bold text-link">{{ pad2(store.leads.length) }}</span>
             <span class="t-micro pb-1.5 text-muted">Total records</span>
           </p>
-          <BaseButton variant="primary" size="lg" icon="add" disabled>Add lead</BaseButton>
+          <BaseButton variant="primary" size="lg" icon="add" :to="{ name: 'lead-new' }"
+            >Add lead</BaseButton
+          >
         </div>
       </div>
       <div class="flex flex-wrap gap-3 px-5 pb-5 sm:px-6" role="group" aria-label="Record type">
@@ -211,7 +216,9 @@ const STAGE_TEXT = {
       title="No leads in your register yet"
       message="Save a business to keep contact details, follow-up dates and private notes in one place."
     >
-      <BaseButton variant="primary" icon="add" disabled>Add first lead</BaseButton>
+      <BaseButton variant="primary" icon="add" :to="{ name: 'lead-new' }"
+        >Add first lead</BaseButton
+      >
       <BaseButton :to="{ name: 'browse' }">Browse directory</BaseButton>
     </EmptyState>
 
@@ -251,7 +258,7 @@ const STAGE_TEXT = {
               :key="lead.id"
               class="border-b-2 border-line last:border-b-0 hover:bg-raised xl:cursor-pointer"
               :class="selected?.id === lead.id && 'xl:bg-raised xl:shadow-[inset_4px_0_0_var(--primary)]'"
-              @click="selectedId = lead.id"
+              @click="toggleSelected(lead.id)"
             >
               <td class="t-micro px-3 py-4 text-link">#{{ lead.code.slice(3) }}</td>
               <td class="px-3 py-4">
@@ -384,7 +391,9 @@ const STAGE_TEXT = {
             </div>
             <div class="grid shrink-0 grid-cols-2 gap-2">
               <BaseButton variant="primary" size="sm" icon="folder_open" disabled>Open case file</BaseButton>
-              <BaseButton size="sm" icon="edit" disabled>Edit lead</BaseButton>
+              <BaseButton size="sm" icon="edit" :to="{ name: 'lead-edit', params: { id: selected.id } }"
+                >Edit lead</BaseButton
+              >
             </div>
             <BaseButton
               class="shrink-0"

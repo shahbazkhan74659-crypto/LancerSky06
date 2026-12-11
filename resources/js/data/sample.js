@@ -185,6 +185,17 @@ export const sampleDirectory = [
 /** What the Clients page shows about each sample lead, by id. `age` is days since it changed. */
 const LEAD_DETAILS = {
   'lead-sainath': {
+    address: 'Naroli Cross Road, near GIDC water works',
+    email: 'contact@sainath.example',
+    social: 'instagram.com/sainath.naroli',
+    description:
+      'Busy restaurant serving the Naroli industrial zone. The owner is interested in printed QR menus and a simple one-page site for catering orders.',
+    persona: 'Factory staff',
+    personaNote: 'Bulk lunch tiffins and evening dining rushes.',
+    scope: 'QR menu + site',
+    scopeNote: 'Lightweight hosting with no monthly lock-in.',
+    score: 92,
+    scoreNote: 'The decision-maker is available on the premises.',
     role: 'Proprietor',
     phone: '+91 98251 00000',
     needs: ['No website', 'Maps listing', 'E-commerce / billing'],
@@ -193,6 +204,9 @@ const LEAD_DETAILS = {
     age: 0,
   },
   'lead-textiles': {
+    address: 'Industrial Sector 4, Silvassa 396230',
+    email: 'sunil@silvassatextiles.example',
+    description: 'Wholesale textile maker moving its catalogue and enquiry handling online.',
     role: 'Operations Head',
     phone: '+91 98252 11111',
     needs: ['E-commerce / billing'],
@@ -200,6 +214,9 @@ const LEAD_DETAILS = {
     age: 60,
   },
   'lead-greenearth': {
+    address: 'Bhilad Border Depot',
+    email: 'karan@greenearth.example',
+    description: 'Agricultural haulage company that needs a fleet directory and tracking dashboard.',
     role: 'Logistics Director',
     phone: '+91 98253 22222',
     needs: ['Needs a logo', 'E-commerce / billing'],
@@ -207,6 +224,9 @@ const LEAD_DETAILS = {
     age: 34,
   },
   'lead-homestay': {
+    address: 'Khanvel Eco Route',
+    email: 'stay@khanvelvalley.example',
+    description: 'Family homestay that wants direct bookings without platform commission.',
     role: 'Owner',
     phone: '+91 98254 33333',
     needs: ['Social media', 'Needs SEO'],
@@ -214,6 +234,9 @@ const LEAD_DETAILS = {
     age: 21,
   },
   'lead-vanguard': {
+    address: 'Naroli GIDC Gate 4',
+    email: 'pooja@vanguardpolymer.example',
+    description: 'Pipe-fitting maker that needs a multi-language export catalogue.',
     role: 'Marketing Lead',
     phone: '+91 98255 44444',
     needs: ['No website', 'Needs a logo'],
@@ -221,6 +244,8 @@ const LEAD_DETAILS = {
     age: 15,
   },
   'lead-udyog': {
+    address: 'Silvassa Industrial Estate',
+    description: 'Shift-worker food counter asking about pre-orders and billing.',
     role: 'Owner',
     phone: '+91 98256 55555',
     needs: ['E-commerce / billing'],
@@ -228,6 +253,7 @@ const LEAD_DETAILS = {
     age: 12,
   },
   'lead-resort': {
+    email: 'gm@khanvelresort.example',
     role: 'General Manager',
     phone: '+91 98257 66666',
     needs: ['Needs a logo', 'E-commerce / billing'],

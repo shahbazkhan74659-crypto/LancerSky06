@@ -11,7 +11,9 @@
 - [x] Board: names are clickable (blue on hover, no underline; they show a "not built yet" message).
 - [x] Board: three cards fit in a column; with more, the whole board scrolls and the column headings stay. Not seen in a browser.
 - [ ] Owner's browser check of the board changes.
-- [ ] Not built: the case file (detail), add and edit pages for a lead, and the backend. The board names, the folder button and "Open case file" should all open the case file once it exists.
+- [x] Add and edit form (`/leads/new`, `/leads/<id>/edit`, owner's request; plan approved): Add lead and Edit lead are enabled; Edit opens filled. Compiles; not seen in a browser; no tests; not committed.
+- [ ] Owner's check of adding and editing a lead.
+- [ ] Not built: the case file (detail) page for a lead, and the backend. The board names, the folder button and "Open case file" should all open the case file once it exists.
 
 **Library page (owner, 2026-12-11; recorded only, not planned or started):**
 

@@ -8,6 +8,7 @@ import AuthLayout from '@/layouts/AuthLayout.vue'
 import { LIMITS } from '@/data/constants'
 import { useAuthStore } from '@/stores/auth'
 import { useExperiencesStore } from '@/stores/experiences'
+import { useLeadsStore } from '@/stores/leads'
 import { useServicesStore } from '@/stores/services'
 import BrowseView from '@/views/BrowseView.vue'
 import ExperienceDetailView from '@/views/ExperienceDetailView.vue'
@@ -15,6 +16,7 @@ import ExperienceFormView from '@/views/ExperienceFormView.vue'
 import ExperienceView from '@/views/ExperienceView.vue'
 import { experienceId } from '@/utils/experienceAddress'
 import HomeView from '@/views/HomeView.vue'
+import LeadFormView from '@/views/LeadFormView.vue'
 import LeadsView from '@/views/LeadsView.vue'
 import ProfileEditView from '@/views/ProfileEditView.vue'
 import ProfileView from '@/views/ProfileView.vue'
@@ -54,6 +56,12 @@ async function knownService(to) {
   return store.status === 'ready' && store.byId(to.params.id) ? true : { name: 'services' }
 }
 
+// An edit address with an unknown lead id goes back to the register.
+function knownLead(to) {
+  if (!useAuthStore().isSignedIn) return true // the lock below handles it
+  return useLeadsStore().byId(to.params.id) ? true : { name: 'leads' }
+}
+
 export const routes = [
   { path: '/login', name: 'login', component: AuthLayout },
   {
@@ -64,6 +72,15 @@ export const routes = [
       { path: '', name: 'home', component: HomeView, meta: { nav: 'home', label: 'Home' } },
       { path: 'browse', name: 'browse', component: BrowseView, meta: { nav: 'browse', label: 'Browse' } },
       { path: 'leads', name: 'leads', component: LeadsView, meta: { nav: 'leads', label: 'Clients' } },
+      { path: 'leads/new', name: 'lead-new', component: LeadFormView, meta: { nav: 'leads', label: 'New lead' } },
+      {
+        path: 'leads/:id/edit',
+        name: 'lead-edit',
+        component: LeadFormView,
+        props: true,
+        beforeEnter: knownLead,
+        meta: { nav: 'leads', label: 'Edit lead' },
+      },
       { path: 'services', name: 'services', component: ServicesView, meta: { nav: 'services', label: 'Services' } },
       { path: 'services/new', name: 'service-new', component: ServiceFormView, meta: { nav: 'services', label: 'New service' } },
       {
@@ -150,6 +167,8 @@ export function createAppRouter(history = createWebHistory()) {
     }
     if (to.name === 'browse') document.title = 'Browse · LancerSky'
     if (to.name === 'leads') document.title = 'Clients · LancerSky'
+    if (to.name === 'lead-new') document.title = 'Add lead · LancerSky'
+    if (to.name === 'lead-edit') document.title = 'Edit lead · LancerSky'
     if (to.name === 'services') document.title = 'Services · LancerSky'
     if (to.name === 'service-detail') document.title = 'Service detail · LancerSky'
     if (to.name === 'service-new') document.title = 'Add service · LancerSky'
