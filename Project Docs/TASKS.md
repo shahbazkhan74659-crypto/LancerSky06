@@ -2,6 +2,8 @@
 
 ## Active
 
+**State on 2026-12-11:** the Clients screens are all built as frontend only (list at `/leads`, add and edit form, case file), committed and pushed up to `ef348ad`. Waiting on the owner: their browser check of the form and case file, and the next feature (the leads backend, or Library).
+
 **Clients page (`/leads`, owner's request 2026-12-11, frontend only; plan approved):**
 
 - [x] The register from `C:\LancerSky_Frontend` re-written here: table with side panel, board, filters, follow-up dialog; sample data in memory. `tests/js/home.test.js` was updated for the new header link (tests not run). Not committed.
