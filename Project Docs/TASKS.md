@@ -11,7 +11,10 @@
 - [x] Board: names are clickable (blue on hover, no underline; they show a "not built yet" message).
 - [x] Board: three cards fit in a column; with more, the whole board scrolls and the column headings stay. Not seen in a browser.
 - [ ] Owner's browser check of the board changes.
-- [x] Add and edit form (`/leads/new`, `/leads/<id>/edit`, owner's request; plan approved): Add lead and Edit lead are enabled; Edit opens filled. Compiles; not seen in a browser; no tests; not committed.
+- [x] Add and edit form (`/leads/new`, `/leads/<id>/edit`, owner's request; plan approved): Add lead and Edit lead are enabled; Edit opens filled. Compiles; not seen in a browser; no tests. Committed and pushed as `0ab8666`.
+- [x] After Update lead record, the Clients page opens with that lead still selected.
+- [x] Clicking the selected row again deselects it.
+- [x] The Clients page and its changes were committed and pushed (`79f1a0a`, then `0ab8666`); older "not committed" notes above are from before that.
 - [ ] Owner's check of adding and editing a lead.
 - [ ] Not built: the case file (detail) page for a lead, and the backend. The board names, the folder button and "Open case file" should all open the case file once it exists.
 
