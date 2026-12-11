@@ -2,6 +2,10 @@
 
 ## Active
 
+**PENDING: end-to-end backend testing of Clients (marked by the owner, 2026-12-11):**
+
+- [ ] Test the Clients feature end to end: screens, API and database together. So far only a one-off API script on a throwaway database has passed (28 checks, before the screens were connected). There are no permanent lead tests, the PHP and JS suites have not been run since these changes, and `tests/js/home.test.js` was edited without being run.
+
 **Seeded leads (2026-12-11, owner's request; plan approved):**
 
 - [x] `LeadSeeder` written, tried on a throwaway database, then run on `lancersky06`: 12 invented leads with notes and timeline. Not committed.

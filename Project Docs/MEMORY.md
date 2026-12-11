@@ -4,6 +4,7 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-11
 
+- **PENDING (owner): end-to-end backend testing of Clients.** Details in `TASKS.md`. Dev servers are stopped; everything up to `7ebdc27` is committed and pushed.
 - **Latest: Home's lead buttons are connected** ("Add lead", "Open board", pipeline cards, follow-up "Open", "+N more"); `home.test.js` updated to match, not run; compiles; not seen in a browser by Claude. Still inert: "Browse leads", "Explore directory", "View Full History". The seeder, these links and the docs are not committed; the last commit is `4748e40`.
 - **Latest: 12 sample leads seeded into the owner's account** (`php artisan db:seed --class=LeadSeeder`; ids 1 to 12 in `storage/app/private/seeded-leads.json`), for development; remove only when asked. Seeder and docs not committed.
 - **Latest: Home empty-state layout fixed** (owner sent a screenshot). Cause: the `xl:h-0 xl:min-h-full` height match added on 2026-12-09 assumed a tall follow-ups column, which real data does not give. Compiles; not seen in a browser; not committed. The connected Clients pages are committed and pushed (`3af1f22`).
