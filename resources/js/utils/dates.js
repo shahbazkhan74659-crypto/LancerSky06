@@ -34,6 +34,15 @@ export function formatDate(value, options = { day: '2-digit', month: 'short', ye
 
 export const formatDayMonth = (value) => formatDate(value, { day: '2-digit', month: 'short' })
 
+export const formatDateTime = (value) =>
+  formatDate(value, {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+
 export function relativeDay(value, today = toISODate()) {
   if (!value) return 'Not scheduled'
   const diff = daysBetween(today, value)

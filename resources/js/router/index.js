@@ -15,6 +15,7 @@ import ExperienceFormView from '@/views/ExperienceFormView.vue'
 import ExperienceView from '@/views/ExperienceView.vue'
 import { experienceId } from '@/utils/experienceAddress'
 import HomeView from '@/views/HomeView.vue'
+import LeadsView from '@/views/LeadsView.vue'
 import ProfileEditView from '@/views/ProfileEditView.vue'
 import ProfileView from '@/views/ProfileView.vue'
 import ServiceDetailView from '@/views/ServiceDetailView.vue'
@@ -62,6 +63,7 @@ export const routes = [
     children: [
       { path: '', name: 'home', component: HomeView, meta: { nav: 'home', label: 'Home' } },
       { path: 'browse', name: 'browse', component: BrowseView, meta: { nav: 'browse', label: 'Browse' } },
+      { path: 'leads', name: 'leads', component: LeadsView, meta: { nav: 'leads', label: 'Clients' } },
       { path: 'services', name: 'services', component: ServicesView, meta: { nav: 'services', label: 'Services' } },
       { path: 'services/new', name: 'service-new', component: ServiceFormView, meta: { nav: 'services', label: 'New service' } },
       {
@@ -128,6 +130,7 @@ export function createAppRouter(history = createWebHistory()) {
     scrollBehavior(to, from, savedPosition) {
       if (savedPosition) return savedPosition
       if (to.hash) return false // the page scrolls to its own anchor
+      if (to.name === 'leads' && from.name === 'leads') return false // a filter changed
       return { top: 0, left: 0 }
     },
   })
@@ -146,6 +149,7 @@ export function createAppRouter(history = createWebHistory()) {
       document.title = 'Home · LancerSky'
     }
     if (to.name === 'browse') document.title = 'Browse · LancerSky'
+    if (to.name === 'leads') document.title = 'Clients · LancerSky'
     if (to.name === 'services') document.title = 'Services · LancerSky'
     if (to.name === 'service-detail') document.title = 'Service detail · LancerSky'
     if (to.name === 'service-new') document.title = 'Add service · LancerSky'

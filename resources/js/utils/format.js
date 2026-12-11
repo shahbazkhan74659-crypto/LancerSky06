@@ -1,5 +1,16 @@
 export const pad2 = (n) => String(n).padStart(2, '0')
 
+const inr = new Intl.NumberFormat('en-IN', {
+  style: 'currency',
+  currency: 'INR',
+  maximumFractionDigits: 0,
+})
+/** Rupees with Indian grouping, e.g. ₹3,40,000. */
+export const formatINR = (value) => inr.format(Number(value) || 0)
+
+/** A phone number as a link that starts a call. */
+export const telHref = (phone = '') => `tel:${phone.replace(/[^0-9+]/g, '')}`
+
 export function initials(name = '') {
   const parts = name.trim().split(/\s+/).filter(Boolean)
   if (!parts.length) return '?'

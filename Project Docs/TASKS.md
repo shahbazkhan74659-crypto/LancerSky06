@@ -2,6 +2,17 @@
 
 ## Active
 
+**Clients page (`/leads`, owner's request 2026-12-11, frontend only; plan approved):**
+
+- [x] The register from `C:\LancerSky_Frontend` re-written here: table with side panel, board, filters, follow-up dialog; sample data in memory. `tests/js/home.test.js` was updated for the new header link (tests not run). Not committed.
+- [x] No lead selected when the page opens; the side card shows a centred "No record selected".
+- [x] The side card fills the screen under the header with equal gaps above and below, with no scrolling inside (checked in Chrome; the owner confirmed it is fixed).
+- [x] Table Actions: the eye button became a folder button, the same action as "Open case file" (disabled until that page exists).
+- [x] Board: names are clickable (blue on hover, no underline; they show a "not built yet" message).
+- [x] Board: three cards fit in a column; with more, the whole board scrolls and the column headings stay. Not seen in a browser.
+- [ ] Owner's browser check of the board changes.
+- [ ] Not built: the case file (detail), add and edit pages for a lead, and the backend. The board names, the folder button and "Open case file" should all open the case file once it exists.
+
 **Library page (owner, 2026-12-11; recorded only, not planned or started):**
 
 - [ ] A Library page showing the work the owner creates or edits as a freelancer (images, logos, thumbnails, videos and so on), both for clients and personal edits. What it means is in `PROJECT.md`. Wait for the owner's say-so before planning or building.

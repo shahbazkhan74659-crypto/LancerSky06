@@ -182,11 +182,90 @@ export const sampleDirectory = [
   },
 ]
 
+/** What the Clients page shows about each sample lead, by id. `age` is days since it changed. */
+const LEAD_DETAILS = {
+  'lead-sainath': {
+    role: 'Proprietor',
+    phone: '+91 98251 00000',
+    needs: ['No website', 'Maps listing', 'E-commerce / billing'],
+    value: 18500,
+    notes: [{ text: 'Met the owner and handed over a card. Agreed to a demo this afternoon.' }],
+    age: 0,
+  },
+  'lead-textiles': {
+    role: 'Operations Head',
+    phone: '+91 98252 11111',
+    needs: ['E-commerce / billing'],
+    value: 340000,
+    age: 60,
+  },
+  'lead-greenearth': {
+    role: 'Logistics Director',
+    phone: '+91 98253 22222',
+    needs: ['Needs a logo', 'E-commerce / billing'],
+    value: 195000,
+    age: 34,
+  },
+  'lead-homestay': {
+    role: 'Owner',
+    phone: '+91 98254 33333',
+    needs: ['Social media', 'Needs SEO'],
+    value: 120000,
+    age: 21,
+  },
+  'lead-vanguard': {
+    role: 'Marketing Lead',
+    phone: '+91 98255 44444',
+    needs: ['No website', 'Needs a logo'],
+    value: 60000,
+    age: 15,
+  },
+  'lead-udyog': {
+    role: 'Owner',
+    phone: '+91 98256 55555',
+    needs: ['E-commerce / billing'],
+    value: 25000,
+    age: 12,
+  },
+  'lead-resort': {
+    role: 'General Manager',
+    phone: '+91 98257 66666',
+    needs: ['Needs a logo', 'E-commerce / billing'],
+    value: 150000,
+    description: 'Resort rebrand with a property management integration.',
+    age: 48,
+  },
+  'lead-artisans': {
+    role: 'Coordinator',
+    phone: '+91 98258 77777',
+    needs: ['Needs a logo'],
+    value: 85000,
+    description: 'Craft cooperative that needed a brand kit and catalogue site.',
+    age: 120,
+  },
+  'lead-coldstore': { phone: '+91 98259 88888', needs: ['No website'], value: 45000, age: 9 },
+  'lead-motors': { phone: '+91 98250 99999', needs: ['Maps listing'], value: 12000, age: 8 },
+  'lead-alok': {
+    phone: '+91 98260 12121',
+    needs: ['Needs SEO'],
+    value: 30000,
+    description: 'Chose an in-house option.',
+    age: 40,
+  },
+  'lead-quarry': {
+    phone: '+91 98261 34343',
+    needs: ['No website'],
+    value: 0,
+    description: 'No digital work planned.',
+    age: 30,
+  },
+}
+
 /** Follow-up dates are counted from `today`, so the sample never goes stale. */
 export function sampleLeads(today = toISODate()) {
   const day = (offset) => addDays(today, offset)
 
-  return [
+  const leads = [
     {
       id: 'lead-sainath',
       code: 'LD-001',
@@ -346,6 +425,18 @@ export function sampleLeads(today = toISODate()) {
       followUpNote: '',
     },
   ]
+
+  return leads.map((lead) => {
+    const { age, ...details } = LEAD_DETAILS[lead.id]
+    return {
+      role: '',
+      description: '',
+      notes: [],
+      ...lead,
+      ...details,
+      updatedAt: `${day(-age)}T10:30:00`,
+    }
+  })
 }
 
 /** The service propositions of the Services page (frontend only until the backend exists). */

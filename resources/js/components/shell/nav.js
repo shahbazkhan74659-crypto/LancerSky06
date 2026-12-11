@@ -3,7 +3,7 @@ export const NAV_ITEMS = [
   { id: 'home', label: 'Home', icon: 'home', to: { name: 'home' } },
   { id: 'browse', label: 'Browse', icon: 'travel_explore', to: { name: 'browse' } },
   { id: 'services', label: 'Services', icon: 'storefront', to: { name: 'services' } },
-  { id: 'leads', label: 'Clients', icon: 'folder_shared' },
+  { id: 'leads', label: 'Clients', icon: 'folder_shared', to: { name: 'leads' } },
   { id: 'blog', label: 'Blog', icon: 'article' },
   { id: 'library', label: 'Library', icon: 'menu_book' },
 ]
