@@ -666,3 +666,18 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision: `leads` holds one row per lead, owned by a user, with `needs` and `assessment` as jsonb. Notes and the timeline are their own tables, `lead_notes` and `lead_activities`, without a `user_id`. The `LD-001` code is a per-user `number`, unique with `user_id`.
 - Reasoning: The six assessment fields are optional and never filtered, so one jsonb column (24 columns) is simpler than six (29). Notes and history are lists that keep growing, so they get rows of their own instead of a jsonb column. Ownership follows from the lead.
 - Consequences: Allowed values are checked in Laravel, not by the database. Every read of a note or entry must go through the signed-in user's lead. The planned directory `leads` table of the commercial v1.0 needs a different name.
+
+## Decision: The leads API answers every change with the whole lead, and only the server writes the timeline
+
+- Date: 2026-12-11 (owner approved the plans).
+- Decision: Status, follow-up and notes have their own endpoints. Every change returns the whole lead with its notes and timeline. `lead_activities` has no controller: the server adds the entry as part of each change. The API takes the form's field names and `LeadResource` gives them back the same way.
+- Reasoning: Replacing one stored lead keeps every screen in step with no second request. A timeline the browser could write could be faked. Matching names keep the screens simple.
+- Consequences: The list sends every lead with its history, which is fine for one freelancer; paging would be needed for thousands. The allowed categories, towns and needs are written twice (`StoreLeadRequest` and `constants.js`) and must be changed together.
+
+## Decision: The sample leads are removed everywhere; Home's other sample data stays
+
+- Date: 2026-12-11 (owner chose).
+- Decision: The Clients pages, Home's lead sections and the Services composer use only real leads. Nothing is seeded, so the register starts empty. Home's projects, tasks, activity, current clients, directory count and the notification badge stay as sample data.
+- Reasoning: Those have no backend yet.
+- Consequences: Home mixes real and sample content until those features are built.
+

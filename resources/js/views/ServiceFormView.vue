@@ -1,6 +1,6 @@
 <script setup>
 // Add a service (/services/new) and edit one (/services/<id>/edit). The pitch message has a live
-// preview on the right, with the pitch's variables filled from a sample lead. Errors appear only
+// preview on the right, with the pitch's variables filled from the newest open lead. Errors appear only
 // after Save is pressed, then follow what is typed; what the server refuses shows under the
 // matching field. Save writes to the server through the services store.
 import { computed, nextTick, reactive, ref, watch } from 'vue'
@@ -25,8 +25,8 @@ import TagInput from '@/components/ui/TagInput.vue'
 import { useClipboard } from '@/composables/useClipboard'
 import { useGoBack } from '@/composables/useGoBack'
 import { useToast } from '@/composables/useToast'
-import { CLOSED_STAGES, TERRITORY } from '@/data/constants'
-import { sampleLeads } from '@/data/sample'
+import { TERRITORY } from '@/data/constants'
+import { useLeadsStore } from '@/stores/leads'
 import { useProfileStore } from '@/stores/profile'
 import { useServicesStore } from '@/stores/services'
 import { plural } from '@/utils/format'
@@ -115,8 +115,10 @@ async function save() {
 
 // The preview: the pitch as a lead would get it, WhatsApp or plain email.
 const channel = ref('whatsapp')
-const lead = sampleLeads().find((item) => !CLOSED_STAGES.includes(item.status))
-const message = computed(() => fillPitch(form.pitch, lead, profileStore.profile))
+const leads = useLeadsStore()
+leads.load()
+const lead = computed(() => leads.open[0])
+const message = computed(() => fillPitch(form.pitch, lead.value, profileStore.profile))
 const preview = computed(() =>
   channel.value === 'email'
     ? `Subject: ${form.title.trim() || 'Proposal'}\n\n${message.value}`
@@ -304,7 +306,7 @@ const preview = computed(() =>
                 class="t-micro flex items-center justify-between gap-2 border-b-2 border-line bg-raised px-3 py-2"
               >
                 <span>{{ channel === 'email' ? 'Email draft' : 'WhatsApp message' }}</span>
-                <span class="text-muted">{{ lead?.name ?? 'Sample lead' }}</span>
+                <span class="text-muted">{{ lead?.name ?? 'No lead yet' }}</span>
               </p>
               <p
                 class="m-3 min-h-48 border-2 border-line bg-surface p-4 font-display text-sm whitespace-pre-line shadow-primary"

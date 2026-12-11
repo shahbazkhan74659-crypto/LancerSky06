@@ -15,8 +15,8 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import { useClipboard } from '@/composables/useClipboard'
 import { useToast } from '@/composables/useToast'
-import { CLOSED_STAGES, TERRITORY } from '@/data/constants'
-import { sampleLeads } from '@/data/sample'
+import { TERRITORY } from '@/data/constants'
+import { useLeadsStore } from '@/stores/leads'
 import { useProfileStore } from '@/stores/profile'
 import { useServicesStore } from '@/stores/services'
 import { pad2, plural, whatsappHref } from '@/utils/format'
@@ -30,13 +30,18 @@ const toast = useToast()
 const TAG_TONES = ['accent', 'success', 'neutral']
 
 // The leads to pitch to: those still open.
-const openLeads = sampleLeads().filter((lead) => !CLOSED_STAGES.includes(lead.status))
-const leadOptions = [
+const leads = useLeadsStore()
+leads.load()
+const leadOptions = computed(() => [
   { value: '', label: 'No specific lead' },
-  ...openLeads.map((lead) => ({ value: lead.id, label: `${lead.name} (${lead.city})` })),
-]
-const leadId = ref(openLeads[0]?.id ?? '')
-const lead = computed(() => openLeads.find((item) => item.id === leadId.value))
+  ...leads.open.map((item) => ({ value: item.id, label: `${item.name} (${item.city})` })),
+])
+// null until one is picked, which means the first; '' is "No specific lead".
+const leadId = ref(null)
+const lead = computed(() => {
+  if (leadId.value === '') return undefined
+  return leads.open.find((item) => item.id === leadId.value) ?? leads.open[0]
+})
 
 const serviceId = ref('')
 // The chosen one, or the first when it was deleted.
@@ -223,10 +228,11 @@ async function confirmDelete() {
           </div>
           <div class="flex flex-col gap-4 p-4">
             <BaseField
-              v-model="leadId"
+              :model-value="lead?.id ?? ''"
               label="Step 1: Select lead"
               as="select"
               :options="leadOptions"
+              @update:model-value="leadId = $event"
             />
             <BaseField
               :model-value="service.id"

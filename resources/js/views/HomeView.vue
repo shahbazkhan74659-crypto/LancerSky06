@@ -14,39 +14,39 @@ import { useProfileStore } from '@/stores/profile'
 import { daysBetween, formatDate, formatDayMonth, relativeDay } from '@/utils/dates'
 import { pad2, plural } from '@/utils/format'
 
-// The leads, projects and tasks are sample data for now (see data/sample.js); the name and
-// town come from the signed-in user's real profile.
+// The leads, name and town are the signed-in user's own; the projects, tasks, activity and
+// current clients are still sample data (see data/sample.js).
 const profile = computed(() => useProfileStore().profile)
-const { today, leads, directory, counts, followUps, overdue, isOverdue, clients, projects, tasks, activity } =
+const { today, leads, directory, counts, failed, followUps, overdue, isOverdue, clients, projects, tasks, activity } =
   useHomeData()
 
 const now = new Date()
 const dayOfYear = daysBetween(`${now.getFullYear()}-01-01`, today) + 1
 const daysInYear = daysBetween(`${now.getFullYear()}-01-01`, `${now.getFullYear() + 1}-01-01`)
 
-const metrics = [
+const metrics = computed(() => [
   {
     label: 'Saved leads',
     note: 'Everything in your register',
     unit: 'Records',
-    value: leads.length,
+    value: leads.value.length,
     color: 'text-link',
   },
   {
     label: 'Contacted',
     note: 'Waiting on a first reply',
     unit: 'In outreach',
-    value: counts.contacted,
+    value: counts.value.contacted,
     color: 'text-accent-ink',
   },
   {
     label: 'Won',
     note: 'Closed client deals',
     unit: 'Clients',
-    value: counts.won,
+    value: counts.value.won,
     color: 'text-success',
   },
-]
+])
 
 const BAR = {
   primary: 'bg-primary',
@@ -57,12 +57,14 @@ const BAR = {
   danger: 'bg-danger',
   neutral: 'bg-subtle',
 }
-const columns = LEAD_STAGES.map((stage) => ({
-  ...stage,
-  items: leads.filter((lead) => lead.status === stage.id),
-}))
+const columns = computed(() =>
+  LEAD_STAGES.map((stage) => ({
+    ...stage,
+    items: leads.value.filter((lead) => lead.status === stage.id),
+  })),
+)
 
-const queue = followUps.slice(0, 3)
+const queue = computed(() => followUps.value.slice(0, 3))
 </script>
 
 <template>
@@ -175,8 +177,12 @@ const queue = followUps.slice(0, 3)
           v-if="!leads.length"
           class="m-4"
           icon="filter_none"
-          title="No leads in pipeline yet"
-          message="Save a business from the directory to start tracking calls, visits and notes."
+          :title="failed ? 'Your leads could not be loaded' : 'No leads in pipeline yet'"
+          :message="
+            failed
+              ? 'Check your connection and reload the page.'
+              : 'Save a business from the directory to start tracking calls, visits and notes.'
+          "
         >
           <BaseButton variant="primary">Explore directory</BaseButton>
         </EmptyState>

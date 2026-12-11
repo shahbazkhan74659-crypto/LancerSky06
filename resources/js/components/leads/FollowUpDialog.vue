@@ -10,7 +10,7 @@ import { useLeadsStore } from '@/stores/leads'
 import { toISODate } from '@/utils/dates'
 
 const open = defineModel('open', { type: Boolean, default: false })
-const props = defineProps({ leadId: { type: String, default: '' } })
+const props = defineProps({ leadId: { type: [String, Number], default: '' } })
 
 const store = useLeadsStore()
 const toast = useToast()
@@ -30,14 +30,21 @@ watch(open, (isOpen) => {
   error.value = ''
 })
 
-function submit() {
-  if (!date.value) error.value = 'Choose a date.'
-  else if (date.value < today) error.value = 'Choose today or a later date.'
-  else {
-    store.scheduleFollowUp(props.leadId, date.value, note.value)
-    open.value = false
-    toast.success('Follow-up scheduled')
+const saving = ref(false)
+async function submit() {
+  if (saving.value) return
+  if (!date.value) return (error.value = 'Choose a date.')
+  if (date.value < today) return (error.value = 'Choose today or a later date.')
+
+  saving.value = true
+  const result = await store.scheduleFollowUp(props.leadId, date.value, note.value)
+  saving.value = false
+  if (!result.ok) {
+    error.value = result.fieldErrors?.date ?? ''
+    return toast.error(result.error)
   }
+  open.value = false
+  toast.success('Follow-up scheduled')
 }
 </script>
 
@@ -64,7 +71,9 @@ function submit() {
       />
       <div class="flex flex-wrap justify-end gap-3">
         <BaseButton variant="ghost" @click="open = false">Cancel</BaseButton>
-        <BaseButton type="submit" variant="primary" icon="save">Save follow-up</BaseButton>
+        <BaseButton type="submit" variant="primary" icon="save" :loading="saving"
+          >Save follow-up</BaseButton
+        >
       </div>
     </form>
   </BaseDialog>

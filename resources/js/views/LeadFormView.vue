@@ -1,8 +1,8 @@
 <script setup>
 // Add a lead (/leads/new) and edit one (/leads/<id>/edit). Errors appear only after Save is
-// pressed, then follow what is typed. Save writes to the leads store, which is memory only for
-// now, so the page says that a reload loses it.
-import { computed, nextTick, reactive, ref } from 'vue'
+// pressed, then follow what is typed; what the server refuses shows under the matching field.
+// Save writes to the server through the leads store.
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import BackLink from '@/components/ui/BackLink.vue'
@@ -67,7 +67,12 @@ function validate() {
 }
 
 const attempted = ref(false)
-const errors = computed(() => (attempted.value ? validate() : {}))
+// What the server refused on the last Save, by field; cleared as soon as the form changes.
+const serverErrors = ref({})
+const errors = computed(() => ({
+  ...(attempted.value ? validate() : {}),
+  ...serverErrors.value,
+}))
 const problems = computed(() => Object.keys(errors.value).length)
 
 function toggleNeed(need) {
@@ -79,22 +84,34 @@ function toggleNeed(need) {
 const formElement = ref(null)
 const assessment = ref(null)
 
+watch(form, () => (serverErrors.value = {}), { deep: true })
+
+async function showFirstProblem() {
+  if (errors.value.score) assessment.value.open = true // its field is inside a closed box
+  await nextTick()
+  const first = formElement.value.querySelector('[aria-invalid="true"]')
+  first?.focus({ preventScroll: true })
+  first?.scrollIntoView({ block: 'center' })
+}
+
+const saving = ref(false)
 async function save() {
+  if (saving.value) return
   attempted.value = true
-  if (problems.value) {
-    if (errors.value.score) assessment.value.open = true // its field is inside a closed box
-    await nextTick()
-    const first = formElement.value.querySelector('[aria-invalid="true"]')
-    first?.focus({ preventScroll: true })
-    first?.scrollIntoView({ block: 'center' })
-    return
+  if (problems.value) return showFirstProblem()
+
+  saving.value = true
+  const result = await store.save(props.id || null, { ...form })
+  saving.value = false
+  if (!result.ok) {
+    toast.error(result.error)
+    serverErrors.value = result.fieldErrors
+    return showFirstProblem()
   }
-  if (source.value) store.update(props.id, form)
-  else store.add(form)
   loaded.value = JSON.stringify(form)
   toast.success(props.id ? 'Lead updated' : 'Lead added to your register')
   // After an edit the register opens with that lead still selected.
-  router.replace({ name: 'leads', state: source.value ? { selected: props.id } : {} })
+  router.replace({ name: 'leads', state: props.id ? { selected: props.id } : {} })
 }
 </script>
 
@@ -363,11 +380,10 @@ async function save() {
           <p v-if="problems" class="t-label text-danger" role="status">
             {{ plural(problems, 'field needs attention', 'fields need attention') }}
           </p>
-          <p class="t-micro text-muted">Sample data for now: lost on reload</p>
         </div>
         <div class="flex flex-wrap gap-3">
           <BaseButton size="sm" @click="goBack">Cancel</BaseButton>
-          <BaseButton type="submit" variant="primary" size="sm" icon="save">
+          <BaseButton type="submit" variant="primary" size="sm" icon="save" :loading="saving">
             {{ source ? 'Update lead record' : 'Save lead record' }}
           </BaseButton>
         </div>

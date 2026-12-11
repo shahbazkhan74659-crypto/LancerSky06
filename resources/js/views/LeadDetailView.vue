@@ -1,7 +1,7 @@
 <script setup>
 // The case file of one lead (/leads/<id>): who they are, what they need, how to reach them, the
-// next follow-up, private notes and a timeline. Sample data for now (stores/leads.js), so
-// changes are lost on a reload.
+// next follow-up, private notes and a timeline. Read from and saved on the server
+// (stores/leads.js); the timeline is written by the server.
 import { computed, ref } from 'vue'
 import { useRouter } from 'vue-router'
 
@@ -73,32 +73,37 @@ const lastFollowUp = computed(() =>
 )
 const overdue = computed(() => daysBetween(toISODate(), lead.value.followUp) < 0)
 
+// True while a change is on its way to the server, so a second click does not repeat it.
+const busy = ref(false)
+async function change(request, message) {
+  if (busy.value) return false
+  busy.value = true
+  const result = await request()
+  busy.value = false
+  if (result.ok) toast.success(message)
+  else toast.error(result.fieldErrors?.body ?? result.error)
+  return result.ok
+}
+
 const note = ref('')
-function addNote() {
-  if (!store.addNote(props.id, note.value)) return
-  note.value = ''
-  toast.success('Note added')
+async function addNote() {
+  if (!note.value.trim()) return
+  if (await change(() => store.addNote(props.id, note.value), 'Note added')) note.value = ''
 }
 
 function setStatus(status) {
   if (status === lead.value.status) return
-  store.setStatus(props.id, status)
-  toast.success('Status updated')
+  change(() => store.setStatus(props.id, status), 'Status updated')
 }
 
 const scheduling = ref(false)
-function complete() {
-  store.completeFollowUp(props.id)
-  toast.success('Follow-up marked done')
-}
+const complete = () => change(() => store.completeFollowUp(props.id), 'Follow-up marked done')
 
 const deleting = ref(false)
 async function remove() {
+  if (!(await change(() => store.remove(props.id), 'Lead deleted'))) return
   deleting.value = false
-  // Leave first, so the page never shows a lead that is gone.
-  await router.replace({ name: 'leads' })
-  store.remove(props.id)
-  toast.success('Lead deleted')
+  router.replace({ name: 'leads' })
 }
 </script>
 
@@ -248,7 +253,7 @@ async function remove() {
                 maxlength="500"
                 placeholder="Record a visit, call outcome or proposal detail…"
               />
-              <BaseButton type="submit" variant="primary" icon="add" :disabled="!note.trim()"
+              <BaseButton type="submit" variant="primary" icon="add" :disabled="!note.trim() || busy"
                 >Add note</BaseButton
               >
             </form>
@@ -397,6 +402,7 @@ async function remove() {
       :title="`Delete “${lead.name}”?`"
       message="The lead and its notes are removed."
       confirm-label="Delete lead"
+      :busy="busy"
       @confirm="remove"
       @cancel="deleting = false"
     />

@@ -4,6 +4,24 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-11
 
+### The whole day, in order (read this first; the step-by-step notes below it are older where they disagree)
+
+1. **Library:** the owner said it will show the images, logos, thumbnails, videos and other work they create or edit, for clients and personal. Recorded only (`4f8af50`).
+2. **Servers and account:** started both dev servers; confirmed login is rate limited on the server (5 a minute per email and IP, 20 per 15 minutes per IP; behind a proxy `trustProxies` will be needed); reset the owner's account password at their request (they should set a stronger one before hosting).
+3. **Clients list (`/leads`)** brought over from `C:\LancerSky_Frontend`, frontend first (`79f1a0a`). The owner then refined it: no lead selected by default, with a centred empty card; the side card as tall as the screen with equal gaps and no inner scroll (measured in Chrome with permission; the owner's screen is 1366 wide); a folder icon instead of the eye; board names clickable, blue on hover, no underline; three cards per board column, then the whole board scrolls.
+4. **Add and edit form** (`0ab8666`): one page for both; after Update the lead stays selected; clicking a selected row deselects it.
+5. **Case file** (`ef348ad`): the owner did not want the photo or map, only the address as text (`storefront.svg` kept, unused, for a later map); Edit and Delete moved to the first card.
+6. **Database** (`4b9ec76`, `184bb68`): `leads` (24 columns), `lead_notes` (6), `lead_activities` (5), migrated on `lancersky06`.
+7. **Backend, one layer at a time:** models (`97edad2`), controllers and validation (`fdaecc8`), routes and API resources (`e7fac2d`).
+8. **Connected end to end** (not committed yet): the API was first checked with a one-off script on a throwaway in-memory database (28 checks passed), then the three screens, Home's lead sections and the Services composer were connected and all sample leads deleted. A missing icon (`cloud_off`) was added.
+
+**The process:** the owner asks for one layer at a time ("only migration", "only model"); larger steps get a short plan they approve first; screens are frontend first, then database, then backend, then connected; commits, pushes and docs updates happen when the owner says so. Dev servers are stopped during larger implementations and restarted after.
+
+**Where things stand:** compiles; the connected screens have not been seen in a browser; JS and PHP test suites not run since these changes; no permanent lead tests. Learning questions were given at each backend step and are not yet answered.
+
+### Step-by-step log
+
+- **Leads are connected end to end** (plan approved; owner chose to remove all sample leads, keeping Home's other samples). API checked on a throwaway database first (28 passed). The register starts empty. Compiles; not seen in a browser; JS and PHP suites not run; not committed (routes and resources are, `e7fac2d`). Next: the owner's browser check. Learning notes given: the path of a request (route, Form Request, controller, model, resource).
 - **Lead routes and API resources built** (9 routes, 3 resources; the controllers now answer with them); no request made yet, no tests; not committed (controllers and validation are, `fdaecc8`). Offered and not yet answered: test the API on a throwaway database. Then connect the Clients screens. Learning questions given, not yet answered: which method handles PATCH, why use a resource, `whenLoaded`.
 - **Lead controllers and validation built** (2 controllers, 5 Form Requests, 1 trait); no routes, resource or tests; not committed (the models are, `97edad2`). Next: routes and an API resource, then connect the screens. Learning questions given, not yet answered: why `own()` searches the user's leads, the status code of failed validation, `isDirty` before `save()`.
 - **Lead models built** (`Lead`, `LeadNote`, `LeadActivity`, `User::leads()`); no controller, validation or routes yet; not committed. Next: validation and controller, on the owner's say-so. Learning questions given, not yet answered: what `$user->leads` returns when empty, `$lead->notes` against `$lead->notes()`, creating a note through the relationship.

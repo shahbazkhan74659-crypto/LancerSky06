@@ -1,10 +1,15 @@
-// The leads shown on the Clients page. Sample data held in memory, so changes are lost on a
-// reload; when the leads API exists, this file is what changes.
+// The signed-in user's leads and clients, read and saved on the server. A lead here has the
+// names of the lead form plus `id`, `code`, `notes`, `activity`, `createdAt` and `updatedAt`.
+// The server sends the list newest first, which is the order the page shows. Every change is
+// answered with the whole lead, which replaces the stored one.
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
-import { CLOSED_STAGES, LEAD_STAGES, stageById } from '@/data/constants'
-import { sampleLeads } from '@/data/sample'
+import { CLOSED_STAGES, LEAD_STAGES } from '@/data/constants'
+import { errorInfo, http } from '@/lib/http'
+import { useAuthStore } from '@/stores/auth'
+
+const API = '/api/leads'
 
 /** Every field of a lead that the form edits, blank. */
 export const emptyLead = () => ({
@@ -34,23 +39,51 @@ export const emptyLead = () => ({
   scoreNote: '',
 })
 
-/** What was typed, tidied: text trimmed, the value and score as numbers, no date as null. */
-function clean(input) {
-  const lead = { ...input }
-  for (const [key, value] of Object.entries(lead)) {
-    if (typeof value === 'string') lead[key] = value.trim()
+/** A failed call in one shape, and a fresh CSRF cookie when the old one expired. */
+async function failed(failure) {
+  const error = errorInfo(failure)
+  if (error.status === 419) await http.get('/api/me').catch(() => {})
+  const message =
+    error.status === 0
+      ? 'The server could not be reached.'
+      : error.status === 419
+        ? 'Your session was refreshed. Please try again.'
+        : error.status === 404
+          ? 'This lead no longer exists.'
+          : error.message || 'Something went wrong. Please try again.'
+  // `needs.1` belongs to its list.
+  const fieldErrors = {}
+  for (const [name, text] of Object.entries(error.fieldErrors)) {
+    fieldErrors[name.split('.')[0]] ??= text
   }
-  lead.value = Number(String(lead.value).replace(/\D/g, '')) || 0
-  lead.score = lead.score === '' || lead.score === null ? null : Number(lead.score)
-  lead.followUp = lead.followUp || null
-  lead.needs = [...lead.needs]
-  return lead
+  return { ok: false, status: error.status, error: message, fieldErrors }
 }
 
 export const useLeadsStore = defineStore('leads', () => {
-  const leads = ref(sampleLeads())
+  /** Newest first, as the server sends them. */
+  const leads = ref([])
+  /** 'idle' before the first load, then 'loading', 'ready' or 'error'. */
+  const status = ref('idle')
+  /** The account the stored leads belong to. */
+  const loadedFor = ref(null)
 
-  const byId = (id) => leads.value.find((lead) => lead.id === id)
+  /** Never throws. What is already stored stays on screen while it refreshes. */
+  async function load() {
+    const userId = useAuthStore().user?.id ?? null
+    if (loadedFor.value !== userId) leads.value = []
+    status.value = 'loading'
+    try {
+      const response = await http.get(API)
+      leads.value = response.data
+      loadedFor.value = userId
+      status.value = 'ready'
+    } catch {
+      status.value = 'error'
+    }
+  }
+
+  // Ids are numbers from the server but strings in an address, so they are compared as text.
+  const byId = (id) => leads.value.find((lead) => String(lead.id) === String(id))
 
   const counts = computed(() => {
     const result = Object.fromEntries(LEAD_STAGES.map((stage) => [stage.id, 0]))
@@ -58,94 +91,58 @@ export const useLeadsStore = defineStore('leads', () => {
     return result
   })
   const clients = computed(() => leads.value.filter((lead) => lead.status === 'won'))
-  const active = computed(() =>
-    leads.value.filter((lead) => lead.status !== 'won' && !CLOSED_STAGES.includes(lead.status)),
-  )
+  /** Not lost or declined: the ones worth contacting, clients included. */
+  const open = computed(() => leads.value.filter((lead) => !CLOSED_STAGES.includes(lead.status)))
+  /** Still being worked on: open and not yet won. */
+  const active = computed(() => open.value.filter((lead) => lead.status !== 'won'))
 
-  let entries = 0
-  const nextId = (kind) => `${kind}-new-${(entries += 1)}`
-
-  /** Records a change on the lead's timeline, newest first. */
-  function log(lead, type, text) {
-    const at = new Date().toISOString()
-    lead.activity.unshift({ id: nextId('act'), at, type, text })
-    lead.updatedAt = at
-  }
-  const logStatus = (lead) => log(lead, 'status', `Marked “${stageById(lead.status).label}”.`)
-
-  /** Adds a lead at the top of the register, with the next free LD-000 code. */
-  function add(input) {
-    const highest = Math.max(0, ...leads.value.map((lead) => Number(lead.code.slice(3))))
-    const code = `LD-${String(highest + 1).padStart(3, '0')}`
-    const lead = {
-      ...emptyLead(),
-      ...clean(input),
-      id: `lead-${code}`,
-      code,
-      createdAt: new Date().toISOString(),
-      notes: [],
-      activity: [],
+  /** Runs one request that answers with a lead. { ok: true, id } or { ok: false, … }. */
+  async function send(request) {
+    try {
+      const saved = (await request()).data
+      const at = leads.value.findIndex((lead) => lead.id === saved.id)
+      if (at === -1) leads.value.unshift(saved)
+      else leads.value[at] = saved
+      return { ok: true, id: saved.id }
+    } catch (failure) {
+      return failed(failure)
     }
-    log(lead, 'created', 'Lead added to your register.')
-    leads.value.unshift(lead)
-    return lead
   }
 
-  function update(id, input) {
-    const lead = byId(id)
-    if (!lead) return null
-    const before = lead.status
-    Object.assign(lead, clean(input))
-    if (lead.status !== before) logStatus(lead)
-    else log(lead, 'updated', 'Details updated.')
-    return lead
-  }
+  /** Create (no id) or change, from the form's values. */
+  const save = (id, data) =>
+    send(() => (id ? http.put(`${API}/${id}`, data) : http.post(API, data)))
 
-  function setStatus(id, status) {
-    const lead = byId(id)
-    if (!lead || lead.status === status) return
-    lead.status = status
-    logStatus(lead)
-  }
+  const setStatus = (id, value) => send(() => http.patch(`${API}/${id}/status`, { status: value }))
 
-  function scheduleFollowUp(id, date, note) {
-    const lead = byId(id)
-    if (!lead || !date) return
-    lead.followUp = date
-    lead.followUpNote = note.trim()
-    log(lead, 'followup', 'Follow-up scheduled.')
-  }
+  const scheduleFollowUp = (id, date, note) =>
+    send(() => http.put(`${API}/${id}/follow-up`, { date, note }))
 
-  function completeFollowUp(id) {
-    const lead = byId(id)
-    if (!lead?.followUp) return
-    lead.followUp = null
-    lead.followUpNote = ''
-    log(lead, 'followup-done', 'Follow-up completed.')
-  }
+  const completeFollowUp = (id) => send(() => http.post(`${API}/${id}/follow-up/done`))
 
-  /** Adds a dated note. Returns false when there is nothing to add. */
-  function addNote(id, text) {
-    const lead = byId(id)
-    if (!lead || !text.trim()) return false
-    const at = new Date().toISOString()
-    lead.notes.unshift({ id: nextId('note'), at, kind: 'Note', text: text.trim() })
-    log(lead, 'note', 'Note added.')
-    return true
-  }
+  const addNote = (id, body) => send(() => http.post(`${API}/${id}/notes`, { body }))
 
-  function remove(id) {
-    leads.value = leads.value.filter((lead) => lead.id !== id)
+  async function remove(id) {
+    try {
+      await http.delete(`${API}/${id}`)
+    } catch (failure) {
+      // Already gone is as good as deleted.
+      if (failure?.response?.status !== 404) return failed(failure)
+    }
+    leads.value = leads.value.filter((lead) => String(lead.id) !== String(id))
+    return { ok: true }
   }
 
   return {
     leads,
+    status,
+    load,
+    byId,
     counts,
     clients,
+    open,
     active,
-    byId,
-    add,
-    update,
+    save,
     setStatus,
     scheduleFollowUp,
     completeFollowUp,

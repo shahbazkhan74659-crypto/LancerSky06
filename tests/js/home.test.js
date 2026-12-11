@@ -3,7 +3,6 @@ import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryHistory, RouterView } from 'vue-router'
 
-import { useHomeData } from '@/composables/useHomeData'
 import { http } from '@/lib/http'
 import { createAppRouter } from '@/router'
 import { useAuthStore } from '@/stores/auth'
@@ -11,7 +10,22 @@ import { useProfileStore } from '@/stores/profile'
 
 let wrapper
 
+const lead = (id, status, followUp = null) => ({
+  id,
+  code: `LD-00${id}`,
+  name: `Lead ${id}`,
+  category: 'Retail',
+  city: 'Naroli',
+  status,
+  priority: false,
+  followUp,
+  followUpNote: '',
+})
+
 async function openHome() {
+  vi.spyOn(http, 'get').mockResolvedValue({
+    data: [lead(1, 'contacted', '2000-01-01'), lead(2, 'won'), lead(3, 'new', '2999-01-01')],
+  })
   const pinia = createPinia()
   setActivePinia(pinia)
   useAuthStore().user = { id: 1, email: 'owner@example.com' }
@@ -46,15 +60,13 @@ describe('home page', () => {
     expect(document.title).toBe('Home · LancerSky')
   })
 
-  it('counts the sample leads', async () => {
-    const { leads, counts, followUps, overdue, clients } = useHomeData()
+  it('counts the leads from the server', async () => {
     await openHome()
 
     const totals = wrapper.find('[aria-label="Lead totals"]').findAll('.text-5xl')
-    expect(totals.map((total) => total.text())).toEqual(['12', '03', '03'])
-    expect([leads.length, counts.contacted, counts.won]).toEqual([12, 3, 3])
-    expect([followUps.length, overdue.length]).toEqual([9, 1])
-    expect(clients).toHaveLength(3)
+    expect(totals.map((total) => total.text())).toEqual(['03', '01', '01'])
+    expect(wrapper.text()).toContain('2 follow-ups scheduled')
+    expect(wrapper.text()).toContain('1 overdue')
     expect(wrapper.text()).toContain('Current Clients')
     expect(wrapper.text()).toContain('My running projects')
     expect(wrapper.findAll('[aria-label="Running projects"] li')).toHaveLength(8)

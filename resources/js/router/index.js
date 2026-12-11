@@ -57,10 +57,13 @@ async function knownService(to) {
   return store.status === 'ready' && store.byId(to.params.id) ? true : { name: 'services' }
 }
 
-// A lead address with an unknown id goes back to the register.
-function knownLead(to) {
+// A lead address with an unknown id goes back to the register, and so does one opened while the
+// leads cannot be loaded (the register then says so and offers to try again).
+async function knownLead(to) {
   if (!useAuthStore().isSignedIn) return true // the lock below handles it
-  return useLeadsStore().byId(to.params.id) ? true : { name: 'leads' }
+  const store = useLeadsStore()
+  await store.load()
+  return store.status === 'ready' && store.byId(to.params.id) ? true : { name: 'leads' }
 }
 
 export const routes = [

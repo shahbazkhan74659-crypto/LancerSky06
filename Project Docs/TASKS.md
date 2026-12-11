@@ -2,34 +2,41 @@
 
 ## Active
 
+**State on 2026-12-11 (latest):** Clients is built end to end (three screens, database, API) and the sample leads are gone. Committed and pushed up to `e7fac2d` (backend and routes); **connecting the screens is not committed yet.** Dev servers are running (Laravel 8000, Vite 5173).
+
+Waiting on the owner:
+
+- Browser check of the connected Clients pages (see below).
+- Whether to commit and push.
+- Next feature: Home's inert lead buttons, permanent lead tests, or Library.
+
 **Leads database (2026-12-11, owner's request; built, migrated on `lancersky06`, committed and pushed as `4b9ec76` and `184bb68`):**
 
 - [x] `leads` table (24 columns).
 - [x] `lead_notes` and `lead_activities` tables.
 - [x] Models `Lead`, `LeadNote`, `LeadActivity` and `User::leads()` (plan approved; checked with `php -l`, `model:show` and `pint`; no tests). Committed and pushed as `97edad2`.
 - [x] Controllers and validation (plan approved; `php -l`, `pint` and class loading only; behaviour not tested). Committed and pushed as `fdaecc8`.
-- [x] Routes and API resources (plan approved; checked with `route:list` and `pint`; no request has been made; not committed).
-- [ ] Next, on the owner's say-so: try the API on a throwaway database, then connect the Clients screens.
-
-**State on 2026-12-11:** the Clients screens are all built as frontend only (list at `/leads`, add and edit form, case file), committed and pushed up to `ef348ad`. Waiting on the owner: their browser check of the form and case file, and the next feature (the leads backend, or Library).
+- [x] Routes and API resources (plan approved; checked with `route:list` and `pint`). Committed and pushed as `e7fac2d`.
+- [x] API checked on a throwaway in-memory database (28 checks passed).
+- [x] Clients list, form and case file, Home's lead sections and the Services composer connected; sample leads deleted (plan approved). Compiles; not seen in a browser; not committed. `tests/js/home.test.js` updated, JS tests not run.
+- [ ] Owner's browser check: add a lead, reload, edit, note, follow-up, delete.
+- [ ] Home's "Add lead", "Open board", pipeline cards and "Open" buttons still do nothing.
+- [ ] Permanent tests for leads, if the owner wants them.
 
 **Clients page (`/leads`, owner's request 2026-12-11, frontend only; plan approved):**
 
-- [x] The register from `C:\LancerSky_Frontend` re-written here: table with side panel, board, filters, follow-up dialog; sample data in memory. `tests/js/home.test.js` was updated for the new header link (tests not run). Not committed.
+- [x] The register from `C:\LancerSky_Frontend` re-written here: table with side panel, board, filters, follow-up dialog; first on sample data (connected to the server later the same day). `tests/js/home.test.js` was updated for the new header link. Committed as `79f1a0a`.
 - [x] No lead selected when the page opens; the side card shows a centred "No record selected".
 - [x] The side card fills the screen under the header with equal gaps above and below, with no scrolling inside (checked in Chrome; the owner confirmed it is fixed).
-- [x] Table Actions: the eye button became a folder button, the same action as "Open case file" (disabled until that page exists).
-- [x] Board: names are clickable (blue on hover, no underline; they show a "not built yet" message).
-- [x] Board: three cards fit in a column; with more, the whole board scrolls and the column headings stay. Not seen in a browser.
-- [ ] Owner's browser check of the board changes.
+- [x] Table Actions: the eye button became a folder button that opens the case file, like "Open case file".
+- [x] Board: names are clickable (blue on hover, no underline) and open the case file.
+- [x] Board: three cards fit in a column; with more, the whole board scrolls and the column headings stay.
 - [x] Add and edit form (`/leads/new`, `/leads/<id>/edit`, owner's request; plan approved): Add lead and Edit lead are enabled; Edit opens filled. Compiles; not seen in a browser; no tests. Committed and pushed as `0ab8666`.
 - [x] After Update lead record, the Clients page opens with that lead still selected.
 - [x] Clicking the selected row again deselects it.
-- [x] The Clients page and its changes were committed and pushed (`79f1a0a`, then `0ab8666`); older "not committed" notes above are from before that.
-- [ ] Owner's check of adding and editing a lead.
-- [x] Case file page (`/leads/<id>`, owner's request; plan approved): opened from "Open case file", the folder icon and the board names. Then, at the owner's requests, the photo and map became a plain Address card and Edit lead and Delete lead moved to the first card. Compiles; not seen in a browser by Claude; no tests.
-- [ ] Owner's check of the case file page.
-- [ ] Not built: the leads backend. The board names, the folder button and "Open case file" should all open the case file once it exists.
+- [x] The Clients page and its changes were committed and pushed (`79f1a0a`, then `0ab8666`).
+- [x] Case file page (`/leads/<id>`, owner's request; plan approved): opened from "Open case file", the folder icon and the board names. Then, at the owner's requests, the photo and map became a plain Address card and Edit lead and Delete lead moved to the first card. Committed as `ef348ad`.
+- [x] The leads backend (see "Leads database" above). The owner's one browser check of the connected pages covers the board, form and case file.
 
 **Library page (owner, 2026-12-11; recorded only, not planned or started):**
 

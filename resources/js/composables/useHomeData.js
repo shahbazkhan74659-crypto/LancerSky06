@@ -1,20 +1,26 @@
-// Everything the Home page shows about leads. It reads the sample data for now;
-// when the leads API exists, only this file has to change.
-import { CLOSED_STAGES, LEAD_STAGES } from '@/data/constants'
-import { sampleActivity, sampleClients, sampleDirectory, sampleLeads, sampleProjects, sampleTasks } from '@/data/sample'
+// Everything the Home page shows. The leads are the signed-in user's own, from the server;
+// the rest is still sample data.
+import { computed } from 'vue'
+
+import { CLOSED_STAGES } from '@/data/constants'
+import { sampleActivity, sampleClients, sampleDirectory, sampleProjects, sampleTasks } from '@/data/sample'
+import { useLeadsStore } from '@/stores/leads'
 import { daysBetween, toISODate } from '@/utils/dates'
 
 export function useHomeData() {
   const today = toISODate()
-  const leads = sampleLeads(today)
-
-  const counts = Object.fromEntries(LEAD_STAGES.map((stage) => [stage.id, 0]))
-  leads.forEach((lead) => (counts[lead.status] += 1))
+  const store = useLeadsStore()
+  store.load()
+  const leads = computed(() => store.leads)
+  const counts = computed(() => store.counts)
+  const failed = computed(() => store.status === 'error')
 
   /** Open leads with a scheduled follow-up, soonest first. */
-  const followUps = leads
-    .filter((lead) => lead.followUp && !CLOSED_STAGES.includes(lead.status))
-    .sort((a, b) => a.followUp.localeCompare(b.followUp))
+  const followUps = computed(() =>
+    store.leads
+      .filter((lead) => lead.followUp && !CLOSED_STAGES.includes(lead.status))
+      .sort((a, b) => a.followUp.localeCompare(b.followUp)),
+  )
 
   const isOverdue = (lead) => daysBetween(today, lead.followUp) < 0
 
@@ -26,8 +32,9 @@ export function useHomeData() {
     leads,
     directory: sampleDirectory,
     counts,
+    failed,
     followUps,
-    overdue: followUps.filter(isOverdue),
+    overdue: computed(() => followUps.value.filter(isOverdue)),
     isOverdue,
     clients,
     projects: sampleProjects,

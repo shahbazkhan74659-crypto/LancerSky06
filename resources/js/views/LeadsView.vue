@@ -1,6 +1,6 @@
 <script setup>
 // The Clients page: every lead and client in one register, as a table with a side panel or as a
-// board by status. Sample data for now (stores/leads.js).
+// board by status. The leads are read from and saved on the server (stores/leads.js).
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
@@ -12,12 +12,15 @@ import BaseField from '@/components/ui/BaseField.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
+import { useToast } from '@/composables/useToast'
 import { CATEGORIES, CITIES, CLOSED_STAGES, LEAD_STAGES, TERRITORY } from '@/data/constants'
 import { useLeadsStore } from '@/stores/leads'
 import { formatDate, formatDateTime, relativeDay, toISODate } from '@/utils/dates'
 import { formatINR, pad2, telHref } from '@/utils/format'
 
 const store = useLeadsStore()
+store.load()
+const toast = useToast()
 const route = useRoute()
 const router = useRouter()
 const today = toISODate()
@@ -63,10 +66,22 @@ const filtered = computed(() => {
 
 // The lead in the side panel: the one clicked, or the one just edited (the form passes its id).
 // None at first, or when it is filtered away.
-const selectedId = ref(router.options.history.state.selected ?? '')
-const selected = computed(() => filtered.value.find((lead) => lead.id === selectedId.value))
+// Ids are kept as text: the form passes one from the address.
+const selectedId = ref(String(router.options.history.state.selected ?? ''))
+const selected = computed(() =>
+  filtered.value.find((lead) => String(lead.id) === selectedId.value),
+)
 // Clicking the selected row again deselects it.
-const toggleSelected = (id) => (selectedId.value = selectedId.value === id ? '' : id)
+const toggleSelected = (id) =>
+  (selectedId.value = selectedId.value === String(id) ? '' : String(id))
+
+// The dropdown on a board card. If the server refuses, it goes back to the old stage.
+async function move(lead, event) {
+  const result = await store.setStatus(lead.id, event.target.value)
+  if (result.ok) return
+  event.target.value = lead.status
+  toast.error(result.error)
+}
 
 const hasFilters = computed(() =>
   ['segment', 'status', 'category', 'city', 'q'].some((key) => route.query[key]),
@@ -205,7 +220,25 @@ const STAGE_TEXT = {
     </section>
 
     <EmptyState
-      v-if="!store.leads.length"
+      v-if="store.status === 'error' && !store.leads.length"
+      icon="cloud_off"
+      eyebrow="Not loaded"
+      title="Your leads could not be loaded"
+      message="Check your connection and try again."
+    >
+      <BaseButton variant="primary" @click="store.load()">Try again</BaseButton>
+    </EmptyState>
+
+    <p
+      v-else-if="!store.leads.length && store.status !== 'ready'"
+      class="t-label text-muted"
+      role="status"
+    >
+      Loading your leads…
+    </p>
+
+    <EmptyState
+      v-else-if="!store.leads.length"
       icon="receipt_long"
       title="No leads in your register yet"
       message="Save a business to keep contact details, follow-up dates and private notes in one place."
@@ -465,7 +498,7 @@ const STAGE_TEXT = {
                   :id="`move-${lead.id}`"
                   class="control t-micro mt-auto min-h-8! py-1!"
                   :value="lead.status"
-                  @change="store.setStatus(lead.id, $event.target.value)"
+                  @change="move(lead, $event)"
                 >
                   <option v-for="stage in LEAD_STAGES" :key="stage.id" :value="stage.id">
                     {{ stage.label }}
