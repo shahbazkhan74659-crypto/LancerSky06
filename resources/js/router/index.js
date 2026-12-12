@@ -9,7 +9,9 @@ import { LIMITS } from '@/data/constants'
 import { useAuthStore } from '@/stores/auth'
 import { useExperiencesStore } from '@/stores/experiences'
 import { useLeadsStore } from '@/stores/leads'
+import { usePostsStore } from '@/stores/posts'
 import { useServicesStore } from '@/stores/services'
+import BlogView from '@/views/BlogView.vue'
 import BrowseView from '@/views/BrowseView.vue'
 import ExperienceDetailView from '@/views/ExperienceDetailView.vue'
 import ExperienceFormView from '@/views/ExperienceFormView.vue'
@@ -19,6 +21,8 @@ import HomeView from '@/views/HomeView.vue'
 import LeadDetailView from '@/views/LeadDetailView.vue'
 import LeadFormView from '@/views/LeadFormView.vue'
 import LeadsView from '@/views/LeadsView.vue'
+import PostFormView from '@/views/PostFormView.vue'
+import PostView from '@/views/PostView.vue'
 import ProfileEditView from '@/views/ProfileEditView.vue'
 import ProfileView from '@/views/ProfileView.vue'
 import ServiceDetailView from '@/views/ServiceDetailView.vue'
@@ -66,6 +70,12 @@ async function knownLead(to) {
   return store.status === 'ready' && store.byId(to.params.id) ? true : { name: 'leads' }
 }
 
+// An address for a post that does not exist (or was lost on a reload) goes back to the list.
+function knownPost(to) {
+  if (!useAuthStore().isSignedIn) return true // the lock below handles it
+  return usePostsStore().byId(to.params.id) ? true : { name: 'blog' }
+}
+
 export const routes = [
   { path: '/login', name: 'login', component: AuthLayout },
   {
@@ -75,6 +85,24 @@ export const routes = [
     children: [
       { path: '', name: 'home', component: HomeView, meta: { nav: 'home', label: 'Home' } },
       { path: 'browse', name: 'browse', component: BrowseView, meta: { nav: 'browse', label: 'Browse' } },
+      { path: 'blog', name: 'blog', component: BlogView, meta: { nav: 'blog', label: 'Blog' } },
+      { path: 'blog/new', name: 'post-new', component: PostFormView, meta: { nav: 'blog', label: 'New post' } },
+      {
+        path: 'blog/:id',
+        name: 'post',
+        component: PostView,
+        props: true,
+        beforeEnter: knownPost,
+        meta: { nav: 'blog', label: 'Post' },
+      },
+      {
+        path: 'blog/:id/edit',
+        name: 'post-edit',
+        component: PostFormView,
+        props: true,
+        beforeEnter: knownPost,
+        meta: { nav: 'blog', label: 'Edit post' },
+      },
       { path: 'leads', name: 'leads', component: LeadsView, meta: { nav: 'leads', label: 'Clients' } },
       { path: 'leads/new', name: 'lead-new', component: LeadFormView, meta: { nav: 'leads', label: 'New lead' } },
       {
@@ -178,6 +206,10 @@ export function createAppRouter(history = createWebHistory()) {
       document.title = 'Home · LancerSky'
     }
     if (to.name === 'browse') document.title = 'Browse · LancerSky'
+    if (to.name === 'blog') document.title = 'Blog · LancerSky'
+    if (to.name === 'post') document.title = 'Post · LancerSky'
+    if (to.name === 'post-new') document.title = 'Write post · LancerSky'
+    if (to.name === 'post-edit') document.title = 'Edit post · LancerSky'
     if (to.name === 'leads') document.title = 'Clients · LancerSky'
     if (to.name === 'lead-new') document.title = 'Add lead · LancerSky'
     if (to.name === 'lead') document.title = 'Case file · LancerSky'

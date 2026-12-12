@@ -681,3 +681,21 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Reasoning: Those have no backend yet.
 - Consequences: Home mixes real and sample content until those features are built.
 
+
+## Decision: Blog posts are Markdown, rendered with markdown-it
+
+- Status: Built 2026-12-12 (frontend only; posts in memory)
+- Date: 2026-12-12
+- Context: The write page needs a preview of the post body.
+- Decision (owner): write posts in Markdown and add the `markdown-it` package. Raw HTML stays off and remote images are not loaded.
+- Reasoning: Claude's recommendation; the older project used the same package. With raw HTML off, the output is safe to show as HTML.
+- Consequences: If published posts are ever rendered on the server, PHP needs its own Markdown renderer with the same rules.
+
+## Decision: Blog screens are built first from Stitch designs, with posts in memory
+
+- Status: Built 2026-12-12, frontend only
+- Date: 2026-12-12
+- Context: The older project's Blog pages were crowded (a featured post, a side list and three category columns; a long side panel on the writing page).
+- Decision (owner): redesign each page in Stitch and build it here, desktop only, with the app's own header, footer, colours and fonts: the list (latest post featured, the rest in a grid, the same filters), the writing page (writing left, settings in three cards right) and the reading page (few cards). No backend yet.
+- Reasoning: The owner wanted pages that are easier to read and better organised. Keeping posts in a memory store lets every screen work before the database exists.
+- Consequences: Anything written is lost on reload. The store's `add`, `update` and `remove` are where the API will go. Stitch exports are used for layout only: they load outside fonts, styles and images, and one invented its own theme.

@@ -38,6 +38,9 @@ export const stageById = (id) => LEAD_STAGES.find((stage) => stage.id === id) ??
 
 export const TERRITORY = 'Dadra and Nagar Haveli'
 
+/** The categories of a blog post. */
+export const POST_SECTIONS = { case: 'Case Study', tech: 'Technical', ops: 'Freelance Operations' }
+
 /** Filters on the Browse page. */
 export const CATEGORIES = [
   'Food & Hospitality',

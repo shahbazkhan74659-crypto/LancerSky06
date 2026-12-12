@@ -2,6 +2,23 @@
 
 ## Active
 
+**State at the end of 2026-12-12 (latest):** the Clients backend is tested and its one server error fixed (committed and pushed as `16da3ec`). The three Blog screens are built, frontend only, and committed and pushed (the "Not committed" notes on the Blog items below are from before that). Dev servers are running (Laravel 8000, Vite 5174).
+
+Waiting on the owner:
+
+- Browser check of `/blog`, `/blog/new` and `/blog/<id>` in light and dark.
+- (The Blog work was committed and pushed at the owner's word.)
+- Next feature: Blog backend, Blog mobile design, or Library.
+- Whether to keep the Draft / Published switch on the write page (the two bottom buttons already set the status).
+
+**Blog list page (2026-12-12, owner's request; desktop, frontend only; plan approved):**
+
+- [x] `/blog` built from the Stitch design with sample posts; compiles; not seen in a browser; no tests (`home.test.js` link list edited, not run). Not committed.
+- [ ] Owner's browser check (light and dark).
+- [x] Write and edit page (`/blog/new`, `/blog/<id>/edit`) built from the Stitch layout in the app's theme, with `markdown-it` (2026-12-12; plan approved). Posts are in memory only. Compiles; not seen in a browser; not committed.
+- [x] Reading page (`/blog/<id>`) built from the Stitch design (2026-12-12; plan approved). Compiles; not seen in a browser; not committed.
+- [ ] Later, on the owner's say-so: mobile design, backend.
+
 **Clients backend testing (done 2026-12-12, owner's request):**
 
 - [x] `tests/Feature/LeadTest.php` (47 tests) added; passes on in-memory SQLite and on PostgreSQL. Full PHP suite: 144 passed.
@@ -13,7 +30,7 @@
 
 **Seeded leads (2026-12-11, owner's request; plan approved):**
 
-- [x] `LeadSeeder` written, tried on a throwaway database, then run on `lancersky06`: 12 invented leads with notes and timeline. Not committed.
+- [x] `LeadSeeder` written, tried on a throwaway database, then run on `lancersky06`: 12 invented leads with notes and timeline. Committed since (`7ebdc27`).
 - [ ] Remove the seeded leads when the owner asks (ids in `storage/app/private/seeded-leads.json`).
 
 **Home layout fix (2026-12-11, owner's report):**
@@ -21,7 +38,7 @@
 - [x] With no leads, the pipeline's empty state spilled over the cards below, because the card was forced to the height of the short "Follow up next" column. The height now matches only when there are three follow-ups (`HomeView.vue`). Compiles; not seen in a browser; not committed.
 - [ ] Owner's check.
 
-**State on 2026-12-11 (latest):** Clients is built end to end (three screens, database, API) and the sample leads are gone. Committed and pushed up to `e7fac2d` (backend and routes); **connecting the screens is not committed yet.** Dev servers are running (Laravel 8000, Vite 5173).
+**State on 2026-12-11 (history):** Clients is built end to end (three screens, database, API) and the sample leads are gone. Committed and pushed up to `e7fac2d` (backend and routes); **connecting the screens is not committed yet.** Dev servers are running (Laravel 8000, Vite 5173).
 
 Waiting on the owner:
 

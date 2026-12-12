@@ -25,3 +25,13 @@ export async function imageToDataUrl(file, maxWidth = 1200, maxHeight = maxWidth
   bitmap.close()
   return canvas.toDataURL('image/jpeg', 0.82)
 }
+
+/** Saves text from the browser as a file. */
+export function downloadText(name, text, type = 'text/plain') {
+  const url = URL.createObjectURL(new Blob([text], { type }))
+  const link = document.createElement('a')
+  link.href = url
+  link.download = name
+  link.click()
+  URL.revokeObjectURL(url)
+}

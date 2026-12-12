@@ -87,6 +87,7 @@ describe('home page', () => {
     expect([...new Set(targets)].sort()).toEqual([
       '#content',
       '/',
+      '/blog',
       '/browse',
       '/leads',
       '/leads/1',

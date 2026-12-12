@@ -1,7 +1,14 @@
 // SAMPLE DATA, NOT REAL. Nothing here comes from the server or the database.
-// Every made-up value the shell and Home show is in this file; replace it as the
-// real features (projects, notifications) are built. The profile and the leads are real (see
+// Every made-up value the shell, Home and Blog show is in this file; replace it as the
+// real features (projects, notifications, posts) are built. The profile and the leads are real (see
 // stores/profile.js and stores/leads.js); so is the signed-in email (auth store).
+import deskArt from '@/assets/art/blog/desk.svg'
+import fabricArt from '@/assets/art/blog/fabric.svg'
+import homestayArt from '@/assets/art/blog/homestay.svg'
+import invoiceArt from '@/assets/art/blog/invoice.svg'
+import orderingArt from '@/assets/art/blog/ordering.svg'
+import pharmacyArt from '@/assets/art/blog/pharmacy.svg'
+import speedArt from '@/assets/art/blog/speed.svg'
 import { addDays, toISODate } from '@/utils/dates'
 
 export const sampleUnreadNotifications = 6
@@ -236,3 +243,91 @@ export const sampleServices = () => [
     uses: 9,
   },
 ]
+
+/** Blog posts, newest first. `section` is a POST_SECTIONS id; `cover` is '' for none. */
+const postCards = [
+  { id: 1, date: addDays(toISODate(), -2), status: 'published', section: 'case', minutes: 6, cover: orderingArt,
+    title: 'Zero-Commission WhatsApp Ordering for Rural Restaurants',
+    excerpt: 'A lightweight WhatsApp menu and kitchen-ticket workflow for family-run eateries, with no aggregator fees.',
+    tags: ['WhatsApp', 'Performance'] },
+  { id: 2, date: addDays(toISODate(), -10), status: 'published', section: 'tech', minutes: 8, cover: invoiceArt,
+    title: 'Offline-First GST Invoicing with PostgreSQL Sync',
+    excerpt: 'Keeping billing running at a timber yard when the rural fibre connection drops for hours.',
+    tags: ['PostgreSQL', 'GST'] },
+  { id: 3, date: addDays(toISODate(), -18), status: 'published', section: 'case', minutes: 5, cover: fabricArt,
+    title: 'Sub-Second Fabric Catalogue for Naroli Weavers',
+    excerpt: 'Replacing heavy PDF forwards on WhatsApp with a small, searchable swatch index.',
+    tags: ['Performance', 'WhatsApp'] },
+  { id: 4, date: addDays(toISODate(), -24), status: 'draft', section: 'ops', minutes: 4, cover: '',
+    title: 'Quarterly GST Filing Checklist for Solo Consultants',
+    excerpt: 'Reconciling UPI retainers, TDS certificates and GSTR-1 exports in under an hour.',
+    tags: ['GST'] },
+  { id: 5, date: addDays(toISODate(), -33), status: 'published', section: 'case', minutes: 7, cover: homestayArt,
+    title: 'Direct Room Booking for Khanvel Homestays',
+    excerpt: 'Helping three riverside cottages reach weekend travellers without booking-site commissions.',
+    tags: ['PostgreSQL'] },
+  { id: 6, date: addDays(toISODate(), -41), status: 'draft', section: 'tech', minutes: 5, cover: pharmacyArt,
+    title: 'Batch Expiry Alerts for Medical Stores',
+    excerpt: 'A morning WhatsApp digest that flags stock close to expiry, weeks ahead.',
+    tags: ['WhatsApp', 'PostgreSQL'] },
+  { id: 7, date: addDays(toISODate(), -52), status: 'published', section: 'ops', minutes: 6, cover: deskArt,
+    title: 'Structuring Fixed-Scope Retainers for Local Businesses',
+    excerpt: 'Why milestone billing over UPI cut down late payments.',
+    tags: ['GST'] },
+  { id: 8, date: addDays(toISODate(), -63), status: 'published', section: 'tech', minutes: 9, cover: speedArt,
+    title: 'What Makes a Page Load on a Weak Signal',
+    excerpt: 'The few changes that mattered most for visitors on slow mobile data.',
+    tags: ['Performance'] },
+  { id: 9, date: addDays(toISODate(), -80), status: 'published', section: 'ops', minutes: 3, cover: '',
+    title: 'A Client Onboarding Checklist That Fits on One Page',
+    excerpt: 'The questions to ask before the first line of work, so the scope stays clear.',
+    tags: ['Onboarding'] },
+]
+
+const FIRST_BODY = `A family-run eatery took orders by phone and lost some of them in the dinner rush. A delivery
+platform would have taken a large commission on every order.
+
+## Where orders went missing
+
+Two evenings beside the counter showed the same three causes.
+
+- Orders written on loose slips that never reached the kitchen.
+- Table numbers misheard over the noise.
+- A phone left unanswered while the owner was serving.
+
+> If it needs a new device, the staff will stop using it.
+
+## A menu that orders on WhatsApp
+
+A small menu page opens from a QR code on the table. It builds the order as a ready message.
+
+\`\`\`js orderLink.js
+export function orderLink(phone, table, items) {
+  const lines = items.map((item) => item.qty + ' x ' + item.name)
+  const text = ['Table ' + table, ...lines].join('\\n')
+  return 'https://wa.me/' + phone + '?text=' + encodeURIComponent(text)
+}
+\`\`\`
+
+## What changed
+
+| Task | Before | After |
+| --- | --- | --- |
+| Taking an order | 3 minutes | 40 seconds |
+| Commission | 22% or more | None |
+| New hardware | Tablet | None |
+`
+
+/** The posts with the fields the editor adds. */
+export const samplePosts = postCards.map((post, index) => ({
+  subtitle: '',
+  metric: '',
+  ...post,
+  ...(index === 0
+    ? {
+        subtitle: 'How a roadside kitchen keeps its full margin with a static menu and WhatsApp.',
+        metric: 'No commission per order',
+        body: FIRST_BODY,
+      }
+    : { body: `## Overview\n\n${post.excerpt}` }),
+}))

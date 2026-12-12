@@ -4,6 +4,30 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-12
 
+### The whole day, in order (read this first; the notes below it are older where they disagree)
+
+1. **Docs read:** all six project files. Some text was stale (work marked "not committed", lead tables "not in use"); corrected at the end of the day.
+2. **Clients backend testing** (owner's request): new `tests/Feature/LeadTest.php`, 47 tests, passing on SQLite and on PostgreSQL; full PHP suite 144 passed; a real HTTP run with login, CSRF and 20 simultaneous saves on a new throwaway database `lancersky06_leadtest`, 28 of 29. `lancersky06` was not written to.
+3. **Bug fixed:** a follow-up date in year 0000 gave a 500; dates before 2000 are now refused. Test database dropped, 48 lead tests pass, committed and pushed (`16da3ec`).
+4. **Open from testing** (not fixed): a NUL character cuts off text; a double "Mark done" can write two timeline entries; "today" is UTC, not India's date; the newest lead's `LD` number is reused after deletion.
+5. **Servers** started, stopped around each implementation and restarted.
+6. **Blog list:** read the old `/blog` page; wrote a Stitch prompt; read the zip; built `/blog` (featured latest post, three-column grid, status, search and tag filters, empty states, nine sample posts, seven original SVG covers).
+7. **Blog writing page:** read the old `/blog/new`; Stitch prompt; read the zip (Stitch used a different theme, so only its layout was taken); added `markdown-it`; built `/blog/new` and `/blog/<id>/edit` with a memory store.
+8. **Blog reading page:** read the old page; Stitch prompt; read the zip; built `/blog/<id>` with "On this page", Copy Markdown, Download .md, code Copy buttons and previous and next; publishing now opens the post.
+9. **Docs** brought up to date (owner's request). `PHASES.md` untouched.
+10. **Everything committed and pushed** at the owner's request; the "not committed" notes below are from before that.
+
+**Checks and limits:** the Blog pages compile (throwaway builds); Markdown output was checked to show typed HTML as text. Claude did not see any Blog page in a browser; the JavaScript tests were not run (`home.test.js` got the `/blog` link); no Blog tests exist. `npm audit` shows 5 moderate warnings (the one detailed comes from test tooling).
+
+**Working notes:** stopping the `npm run dev` task leaves its Vite child process running; it has to be stopped by its process id before restarting. A Python script that writes files without `encoding='utf-8'` broke a build on Windows. `.gitignore` now ignores `/designs` (not changed by Claude); the three Stitch zips are there.
+
+**Learning questions given, not yet answered:** why SQLite accepted a date PostgreSQL refused; why the form cannot use `after_or_equal:today`; what `lockForUpdate()` changes for a double "Mark done"; how to query the latest published post; tags in `jsonb` or their own table.
+
+### Step notes
+
+- **Blog reading page built** (`/blog/<id>`, frontend only). All three Blog pages now exist on a memory store; mobile design and backend not built. Compiles; not seen in a browser; not committed.
+- **Blog write and edit page built** (frontend only, memory store, `markdown-it`). Read page, mobile design and backend not built. Compiles; not seen in a browser; not committed.
+- **Blog list page built at `/blog`** (desktop, frontend only, sample posts; from a Stitch design the owner accepted). Read and write pages, mobile design and backend not built. Compiles; not seen in a browser; not committed.
 - **Clients backend tested** (owner's request): `tests/Feature/LeadTest.php` (47 tests, SQLite and PostgreSQL; full PHP suite 144 passed) and a real HTTP run on `lancersky06_leadtest` (28 of 29). The one 500 (year 0000 follow-up date) is fixed in `StoreLeadRequest` (48 lead tests pass); the throwaway database is dropped; smaller points are open in `TASKS.md`. Committed and pushed.
 
 ## 2026-12-11

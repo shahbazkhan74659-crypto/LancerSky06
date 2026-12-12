@@ -17,6 +17,7 @@ defineProps({
   title: { type: String, required: true },
   message: { type: String, required: true },
   confirmLabel: { type: String, default: 'Delete' },
+  confirmVariant: { type: String, default: 'dangerSolid' },
   busy: Boolean,
 })
 const emit = defineEmits(['confirm', 'cancel'])
@@ -36,7 +37,7 @@ const emit = defineEmits(['confirm', 'cancel'])
             <BaseButton size="sm">Cancel</BaseButton>
           </AlertDialogCancel>
           <!-- Not an AlertDialogAction: the dialog stays until the deletion has finished. -->
-          <BaseButton variant="dangerSolid" size="sm" :loading="busy" @click="emit('confirm')">{{
+          <BaseButton :variant="confirmVariant" size="sm" :loading="busy" @click="emit('confirm')">{{
             confirmLabel
           }}</BaseButton>
         </div>
