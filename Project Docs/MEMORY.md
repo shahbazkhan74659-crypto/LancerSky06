@@ -2,6 +2,10 @@
 
 Running log of progress, learning and what comes next. Newest day first. Facts only; detail lives in the other docs files.
 
+## 2026-12-12
+
+- **Clients backend tested** (owner's request): `tests/Feature/LeadTest.php` (47 tests, SQLite and PostgreSQL; full PHP suite 144 passed) and a real HTTP run on `lancersky06_leadtest` (28 of 29). The one 500 (year 0000 follow-up date) is fixed in `StoreLeadRequest` (48 lead tests pass); the throwaway database is dropped; smaller points are open in `TASKS.md`. Committed and pushed.
+
 ## 2026-12-11
 
 - **PENDING (owner): end-to-end backend testing of Clients.** Details in `TASKS.md`. Dev servers are stopped; everything up to `7ebdc27` is committed and pushed.

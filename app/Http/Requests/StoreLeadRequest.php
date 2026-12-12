@@ -87,7 +87,9 @@ class StoreLeadRequest extends FormRequest
 
             'status' => ['required', Rule::in(Lead::STATUSES)],
             'priority' => ['required', 'boolean'],
-            'followUp' => ['nullable', 'date_format:Y-m-d'],
+            // A past date is fine (an overdue follow-up is saved again on edit), but the database
+            // cannot hold the year 0000, which `date_format` alone lets through.
+            'followUp' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:2000-01-01'],
             'followUpNote' => $text(Lead::MAX_FOLLOW_UP_NOTE),
         ];
     }
@@ -119,6 +121,7 @@ class StoreLeadRequest extends FormRequest
             'website.url' => 'Enter a full web address starting with https://',
             'value.integer' => 'Enter a number in rupees.',
             'score.between' => 'Enter a number from 0 to 100.',
+            'followUp.after_or_equal' => 'Choose a date from the year 2000 onwards.',
         ];
     }
 

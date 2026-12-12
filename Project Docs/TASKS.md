@@ -2,9 +2,14 @@
 
 ## Active
 
-**PENDING: end-to-end backend testing of Clients (marked by the owner, 2026-12-11):**
+**Clients backend testing (done 2026-12-12, owner's request):**
 
-- [ ] Test the Clients feature end to end: screens, API and database together. So far only a one-off API script on a throwaway database has passed (28 checks, before the screens were connected). There are no permanent lead tests, the PHP and JS suites have not been run since these changes, and `tests/js/home.test.js` was edited without being run.
+- [x] `tests/Feature/LeadTest.php` (47 tests) added; passes on in-memory SQLite and on PostgreSQL. Full PHP suite: 144 passed.
+- [x] Real HTTP run against the throwaway database `lancersky06_leadtest` (login, CSRF, whole lead lifecycle, 20 simultaneous saves): 28 of 29 checks passed. `lancersky06` was not written to.
+- [x] Fixed (2026-12-12): a follow-up date in year 0000 gave a server error (500); add and edit now refuse dates before 2000. A test case was added; the lead tests pass (48) after the fix.
+- [ ] Decide: a NUL character silently cuts off the text after it; two simultaneous "Mark done" requests can write two timeline entries; "today" for follow-ups is UTC, not India's date; the newest lead's `LD` number is reused after it is deleted.
+- [x] `lancersky06_leadtest` dropped (owner's say-so, 2026-12-12).
+- [ ] Screens with the backend in a browser (not part of this run); JS tests not run.
 
 **Seeded leads (2026-12-11, owner's request; plan approved):**
 
