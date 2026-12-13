@@ -18,8 +18,24 @@ import { pad2, plural } from '@/utils/format'
 // The leads, name and town are the signed-in user's own; the projects, tasks, activity and
 // current clients are still sample data (see data/sample.js).
 const profile = computed(() => useProfileStore().profile)
-const { today, leads, directory, counts, failed, followUps, overdue, isOverdue, clients, projects, tasks, activity } =
+const { today, leads, directory, counts, failed, ready, followUps, overdue, isOverdue, clients, projects, tasks, activity } =
   useHomeData()
+
+// The welcome card: the town and work type come from the profile, the sentence from the leads'
+// follow-ups. The fixed words stand in while there is no profile.
+const place = computed(
+  () => [profile.value?.city, profile.value?.state].filter(Boolean).join(', ') || 'Dadra & Nagar Haveli',
+)
+const workType = computed(() => profile.value?.workType || 'Sole trader')
+const summary = computed(() => {
+  if (!ready.value) return `Here is what is happening with your leads in ${place.value}.`
+  if (!followUps.value.length) return `No follow-ups scheduled for your leads in ${place.value}.`
+  const due = followUps.value.filter((lead) => lead.followUp === today).length
+  const late = overdue.value.length
+  const urgent = [due && `${due} due today`, late && `${late} overdue`].filter(Boolean).join(' and ')
+  const all = plural(followUps.value.length, 'follow-up')
+  return `${all} scheduled for your leads in ${place.value}${urgent ? `: ${urgent}` : ''}.`
+})
 
 // The "Today" card follows the server's clock, in its time zone. The rest of the page still
 // works from the device's date (`today`).
@@ -115,14 +131,12 @@ const queue = computed(() => followUps.value.slice(0, 3))
             <span class="size-2.5 bg-primary" aria-hidden="true" /> Personal workspace
           </p>
           <h1 class="t-h1 mt-3">Welcome back{{ profile ? `, ${profile.name}` : '' }}</h1>
-          <p class="mt-3 text-base text-muted">
-            Here is what is happening with your leads in Dadra &amp; Nagar Haveli.
-          </p>
+          <p class="mt-3 text-base text-muted">{{ summary }}</p>
         </div>
         <p
           class="t-micro flex flex-wrap justify-between gap-2 border-t-2 border-line pt-3 text-muted"
         >
-          <span>Sole trader · Free to use</span>
+          <span>{{ workType }} · Free to use</span>
           <span class="text-accent-ink">DNH local directory</span>
         </p>
       </div>

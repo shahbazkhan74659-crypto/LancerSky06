@@ -14,6 +14,7 @@ export function useHomeData() {
   const leads = computed(() => store.leads)
   const counts = computed(() => store.counts)
   const failed = computed(() => store.status === 'error')
+  const ready = computed(() => store.status === 'ready')
 
   /** Open leads with a scheduled follow-up, soonest first. */
   const followUps = computed(() =>
@@ -33,6 +34,7 @@ export function useHomeData() {
     directory: sampleDirectory,
     counts,
     failed,
+    ready,
     followUps,
     overdue: computed(() => followUps.value.filter(isOverdue)),
     isOverdue,

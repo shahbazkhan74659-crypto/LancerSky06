@@ -4,6 +4,8 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-13
 
+**Latest: Home's welcome card connected** (place and work type from the profile, follow-up sentence from the leads; no backend change). Committed and pushed.
+
 ### Latest: header order and server clock (read this first, then the sections below)
 
 1. **Experience and Browse swapped** between the header and the account menu.

@@ -2,6 +2,8 @@
 
 ## Active
 
+- [x] Home's welcome card shows the profile's town, state and work type and a real follow-up sentence (2026-12-13); compiles; committed and pushed.
+
 **Where things stand (2026-12-13, latest):** everything is committed and pushed, including the header and account menu changes, the server clock and these docs. The database `lancersky06` holds 20 seeded works. Dev servers are running (Laravel 8000, Vite 5173), started by Claude.
 
 **Since the last push:**
