@@ -702,7 +702,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: Blog posts are one table, with tags in jsonb and the cover as a file path
 
-- Status: Built end to end 2026-12-13; not yet checked in a browser
+- Status: Built end to end 2026-12-13; checked by the owner
 - Date: 2026-12-13
 - Context: The Blog screens keep posts in memory; the backend needs a place for them.
 - Decision (owner approved the 14 columns): one `posts` table owned by a user. `tags` is a jsonb list, `cover_path` holds the path of the image file, `excerpt` and `body` are nullable so a draft needs only a title and date, and neither reading time nor a slug is stored.
@@ -711,7 +711,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: Blog covers are private files sent with the post, and the Blog's sample data is removed
 
-- Status: Built 2026-12-13; not yet checked in a browser
+- Status: Built 2026-12-13; checked by the owner
 - Date: 2026-12-13
 - Context: The write page already had a cover box, the screens ran on sample posts, and other pages still use sample data.
 - Decision (owner): build cover upload together with connecting the screens; remove only the Blog's sample data (posts and cover pictures); Home's samples stay until those features exist. The controller does each post action itself, with no handler class.
