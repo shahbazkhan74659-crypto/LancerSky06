@@ -4,7 +4,20 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-13
 
-### Latest: likes and comments backend (read this first, then the sections below)
+### Latest: comment screens (read this first, then the sections below)
+
+1. **Blog reading page**, shaped over several of the owner's corrections: Markdown buttons to the top right; Like, Comment, Share in a row in the sidebar; a plain "Comments (n)" list below (not a card, no box); initials avatars; blue text "Reply".
+2. **Library detail page:** More work (2/3) and comments (1/3) swapped; the same list component, scrolling on its own.
+3. **Samples:** 54 comments on the newest post and the first featured work only.
+4. **Comment dialog** (the owner asked which; Claude recommended a dialog): name required and prefilled, text up to 500; replies too. In memory only.
+5. **Avatars:** the owner's always blue initials (no photo), others grey.
+6. Docs brought up to date. `PHASES.md` untouched.
+
+Frontend only; compiles; not seen in a browser by Claude; no tests run; **committed and pushed**. Like does nothing.
+
+**Next:** connect both pages to the likes and comments API. Learning question given, not yet answered: `Rule::requiredIf` to require a name from visitors only.
+
+### Before that: likes and comments backend
 
 1. The owner asked whether likes and comments had columns (they had none), wanted them on **works and blog posts**, and **no accounts ever** for visitors; everything stays locked until the app is fully built, then partly public.
 2. **Tables** `likes` (6) and `comments` (11), polymorphic, migrated on `lancersky06`.

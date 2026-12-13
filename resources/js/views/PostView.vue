@@ -4,12 +4,15 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
+import ShareMenu from '@/components/library/ShareMenu.vue'
+import WorkComments from '@/components/library/WorkComments.vue'
 import BackLink from '@/components/ui/BackLink.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseChip from '@/components/ui/BaseChip.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
 import { useClipboard } from '@/composables/useClipboard'
 import { POST_SECTIONS } from '@/data/constants'
+import { sampleComments } from '@/data/sample'
 import { usePostsStore } from '@/stores/posts'
 import { formatDate, formatDateTime } from '@/utils/dates'
 import { downloadText } from '@/utils/files'
@@ -23,6 +26,11 @@ const copy = useClipboard()
 const post = computed(() => store.byId(props.id))
 const content = computed(() => renderMarkdown(post.value?.body))
 const minutes = computed(() => textStats(post.value?.body).minutes || post.value?.minutes || 1)
+
+// Sample comments, on the newest post only (the one the list features), until they are read
+// from the server.
+const samples = computed(() => (post.value === store.sorted[0] ? sampleComments : []))
+const comments = ref(null)
 
 // Neighbours by post date.
 const position = computed(() => store.sorted.findIndex((item) => item === post.value))
@@ -79,7 +87,24 @@ onBeforeUnmount(() => window.removeEventListener('scroll', mark))
       >
     </div>
 
-    <header class="mt-8 max-w-[55rem]">
+    <div class="mt-4 flex flex-wrap justify-end gap-x-6 gap-y-2">
+      <button
+        type="button"
+        class="t-label flex items-center gap-2 hover:text-link"
+        @click="copy(source, 'Markdown copied')"
+      >
+        <BaseIcon name="content_copy" :size="18" /> Copy Markdown
+      </button>
+      <button
+        type="button"
+        class="t-label flex items-center gap-2 hover:text-link"
+        @click="downloadText(fileName, source, 'text/markdown')"
+      >
+        <BaseIcon name="download" :size="18" /> Download .md
+      </button>
+    </div>
+
+    <header class="mt-6 max-w-[55rem]">
       <p class="flex flex-wrap items-center gap-3">
         <BaseChip v-if="post.status === 'draft'" tone="accent" solid>Draft</BaseChip>
         <span class="t-label text-link">{{ POST_SECTIONS[post.section] }}</span>
@@ -149,7 +174,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', mark))
       </div>
 
       <aside
-        class="flex w-[16.25rem] shrink-0 flex-col gap-5 lg:sticky lg:top-[calc(3.25rem/var(--page-zoom,1)+1.5rem)]"
+        class="scroll-area flex w-[22rem] max-w-full shrink-0 flex-col gap-5 pr-2 pb-2 *:shrink-0 lg:sticky lg:top-[calc(3.25rem/var(--page-zoom,1)+1.5rem)] lg:max-h-[calc((100dvh-3.25rem)/var(--page-zoom,1)-3rem)]"
       >
         <nav v-if="content.headings.length" aria-label="On this page">
           <h2 class="t-label text-muted">On this page</h2>
@@ -172,22 +197,17 @@ onBeforeUnmount(() => window.removeEventListener('scroll', mark))
           </ul>
         </nav>
         <hr v-if="content.headings.length" class="border-t-2 border-line" />
-        <div class="flex flex-col items-start gap-3">
-          <button
-            type="button"
-            class="t-label flex items-center gap-2 hover:text-link"
-            @click="copy(source, 'Markdown copied')"
+        <!-- Likes and comments are not connected yet: Like only shows, comments stay in the page. -->
+        <div class="grid grid-cols-3 gap-2">
+          <BaseButton size="sm" icon="thumb_up" class="px-1!">Like 0</BaseButton>
+          <BaseButton size="sm" icon="chat" class="px-1!" @click="comments.compose()"
+            >Comment</BaseButton
           >
-            <BaseIcon name="content_copy" :size="18" /> Copy Markdown
-          </button>
-          <button
-            type="button"
-            class="t-label flex items-center gap-2 hover:text-link"
-            @click="downloadText(fileName, source, 'text/markdown')"
-          >
-            <BaseIcon name="download" :size="18" /> Download .md
-          </button>
+          <ShareMenu :title="post.title">
+            <BaseButton size="sm" icon="share" class="px-1!">Share</BaseButton>
+          </ShareMenu>
         </div>
+        <WorkComments ref="comments" :thread="`post-${post.id}`" :samples="samples" />
       </aside>
     </div>
   </div>

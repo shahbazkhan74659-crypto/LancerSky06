@@ -887,3 +887,12 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision (owner approved the columns): polymorphic `likes` and `comments` tables; a row is the owner's (`user_id`) or a visitor's (`visitor_hash`, plus a typed name on comments, approved by the owner).
 - Reasoning: One pair of tables serves both kinds of content, and the visitor columns avoid a later change.
 - Consequences: The database cannot clean up likes and comments of a deleted work or post. A visitor who clears cookies can like again. Public pages, the cookie, spam protection and cleaning hidden data from uploaded files are needed before anything is public.
+
+## Decision: Comments are written in a centred dialog and listed plainly on both detail pages
+
+- Status: Built 2026-12-13, frontend only (not yet checked by the owner)
+- Date: 2026-12-13
+- Context: Blog posts and Library works need the same way to read and write comments.
+- Decision (owner): on the Blog, Like, Comment and Share in a sidebar row with a plain list below, no card and no open comment box; the Library page uses the same list beside More work. A name is required. The dialog was Claude's recommendation over a small pop-up. The owner's avatar is always blue, others grey.
+- Reasoning: A dialog has room for two fields, works on a phone and serves replies too; one component keeps both pages alike.
+- Consequences: The owner's photo is not shown beside comments. Telling the owner apart by the typed name is only safe while nothing is saved; the server must decide from the login.

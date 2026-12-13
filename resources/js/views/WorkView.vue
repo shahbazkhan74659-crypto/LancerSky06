@@ -1,7 +1,7 @@
 <script setup>
-// One work (/library/<id>): the work large with its details beside it, then the comments and
-// other work to look at. The router has checked that the id exists.
-import { computed } from 'vue'
+// One work (/library/<id>): the work large with its details beside it, then other work to
+// look at beside the comments. The router has checked that the id exists.
+import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import ShareMenu from '@/components/library/ShareMenu.vue'
@@ -14,6 +14,7 @@ import BaseChip from '@/components/ui/BaseChip.vue'
 import PageStrip from '@/components/ui/PageStrip.vue'
 import SectionHead from '@/components/ui/SectionHead.vue'
 import { WORK_TYPES } from '@/data/constants'
+import { sampleComments } from '@/data/sample'
 import { useLibraryStore } from '@/stores/library'
 import { useProfileStore } from '@/stores/profile'
 import { formatDate } from '@/utils/dates'
@@ -26,6 +27,10 @@ const store = useLibraryStore()
 const profile = useProfileStore()
 
 const work = computed(() => store.byId(props.id))
+
+// Sample comments, on the first featured work only, until they are read from the server.
+const samples = computed(() => (work.value?.featuredPosition === 1 ? sampleComments : []))
+const comments = ref(null)
 
 // The same type first, then the newest.
 const more = computed(() =>
@@ -78,9 +83,9 @@ const more = computed(() =>
         </div>
 
         <div class="grid grid-cols-3 gap-2 border-t border-rule pt-4">
-          <!-- Likes and comments are not stored yet, so these two only show. -->
+          <!-- Likes and comments are not connected yet: Like only shows, comments stay in the page. -->
           <BaseButton size="sm">Like 0</BaseButton>
-          <BaseButton size="sm">Comment 0</BaseButton>
+          <BaseButton size="sm" @click="comments.compose()">Comment</BaseButton>
           <ShareMenu :title="work.title">
             <BaseButton size="sm" icon="share">Share</BaseButton>
           </ShareMenu>
@@ -88,10 +93,8 @@ const more = computed(() =>
       </aside>
     </div>
 
-    <div class="grid items-start gap-6 lg:grid-cols-12">
-      <WorkComments class="lg:col-span-8" />
-
-      <aside class="card lg:col-span-4" aria-labelledby="more-work">
+    <div class="grid gap-6 lg:grid-cols-12">
+      <aside class="card self-start lg:col-span-8" aria-labelledby="more-work">
         <SectionHead id="more-work" title="More work" />
         <ul class="divide-y divide-rule">
           <li v-for="other in more" :key="other.id">
@@ -116,6 +119,17 @@ const more = computed(() =>
           >
         </div>
       </aside>
+
+      <!-- As tall as "More work" beside it, and scrolling on its own. -->
+      <div class="relative min-w-0 lg:col-span-4">
+        <WorkComments
+          ref="comments"
+          :thread="`work-${work.id}`"
+          :samples="samples"
+          class="scroll-area pr-2 max-lg:max-h-96 lg:absolute lg:inset-0"
+          tabindex="0"
+        />
+      </div>
     </div>
   </div>
 </template>

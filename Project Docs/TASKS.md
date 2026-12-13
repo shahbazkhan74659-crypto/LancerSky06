@@ -2,11 +2,21 @@
 
 ## Active
 
-**Where things stand (2026-12-13, latest):** everything is committed and pushed, including the likes and comments backend and these docs. Dev servers are running (Laravel 8000, Vite 5173), started by Claude.
+**Where things stand (2026-12-13, latest):** everything is committed and pushed, including the comment screens on both detail pages and these docs. Dev servers are running (Laravel 8000, Vite 5173), started by Claude.
+
+**Comment screens (2026-12-13, frontend only):**
+
+- [x] Blog reading page: Copy Markdown and Download .md moved to the top right; in the sidebar a row of Like, Comment, Share with the comments list below (several rounds of the owner's changes: no card, no box, count in the heading, avatars, blue text Reply).
+- [x] Library detail page: More work (2/3) and comments (1/3) swapped; the same comments list, scrolling on its own.
+- [x] 54 sample comments on the newest post and the first featured work.
+- [x] Centred comment and reply dialog with a required name (plan approved); the owner's avatar always blue.
+- [ ] Owner's browser check.
+- [ ] When connecting: `StoreCommentRequest` must accept `name` (required for visitors), and the server, not the typed name, decides what is the owner's.
 
 Waiting on the owner:
 
-- Connecting the Library's detail page and the Blog's reading page, and whether single comments should have a Like.
+- Whether the name box should always show the owner's name while signed in (recommended), rather than a remembered one.
+- Connecting both detail pages to the likes and comments API, and whether single comments should have a Like.
 
 **Likes and comments (2026-12-13, one layer at a time):**
 

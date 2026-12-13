@@ -1,39 +1,93 @@
 <script setup>
-// The comments of a work. For now the section is only shown: comments have no table, so there
-// are none and posting is switched off.
-import { ref } from 'vue'
+// The comments of a Library work or a blog post: a plain "Comments" heading with the list under
+// it. Comment and Reply open a dialog. Frontend only: see stores/comments.js.
+import { computed, ref, watch } from 'vue'
 
-import UserAvatar from '@/components/shell/UserAvatar.vue'
-import BaseButton from '@/components/ui/BaseButton.vue'
-import SectionHead from '@/components/ui/SectionHead.vue'
+import CommentDialog from '@/components/library/CommentDialog.vue'
+import { useCommentsStore } from '@/stores/comments'
+import { useProfileStore } from '@/stores/profile'
+import { addDays, relativeDay, toISODate } from '@/utils/dates'
+import { initials } from '@/utils/format'
 
-const MAX = 500
+const props = defineProps({
+  // Which post or work, e.g. 'post-3'.
+  thread: { type: String, required: true },
+  // What the thread starts with.
+  samples: { type: Array, default: () => [] },
+})
 
-const text = ref('')
+const store = useCommentsStore()
+const profile = useProfileStore()
+watch(
+  () => props.thread,
+  (thread) => store.start(thread, props.samples),
+  { immediate: true },
+)
+
+const comments = computed(() => store.threads[props.thread] ?? [])
+const count = computed(() =>
+  comments.value.reduce((sum, comment) => sum + 1 + comment.replies.length, 0),
+)
+const nameOf = (item) => item.name || profile.profile?.name || 'You'
+const commentDay = (daysAgo) => relativeDay(addDays(toISODate(), -daysAgo))
+
+const writing = ref(false)
+const replying = ref(null) // { parent, name } while replying
+
+function compose() {
+  replying.value = null
+  writing.value = true
+}
+
+// A reply to a reply joins the same comment: there is one level of replies.
+function reply(parent, item) {
+  replying.value = { parent, name: nameOf(item) }
+  writing.value = true
+}
+
+const post = (entry) => store.add(props.thread, entry, replying.value?.parent)
+
+defineExpose({ compose })
 </script>
 
 <template>
-  <section class="card" aria-labelledby="comments">
-    <SectionHead id="comments" title="Comments (0)" />
-
-    <div class="flex items-start gap-4 border-b-2 border-line p-6">
-      <UserAvatar :size="36" />
-      <div class="flex min-w-0 flex-1 flex-col gap-2">
-        <textarea
-          v-model="text"
-          class="control block"
-          rows="3"
-          :maxlength="MAX"
-          placeholder="Write a comment…"
-          aria-label="Write a comment"
-        />
-        <div class="flex items-center justify-between gap-3">
-          <span class="t-micro text-subtle">{{ text.length }} / {{ MAX }}</span>
-          <BaseButton variant="primary" size="sm" disabled>Post comment</BaseButton>
+  <section aria-labelledby="comments">
+    <h2 id="comments" class="t-label text-muted">Comments ({{ count }})</h2>
+    <p v-if="!comments.length" class="mt-3 text-sm text-muted">No comments yet.</p>
+    <ul v-else class="mt-3 flex flex-col gap-4">
+      <li v-for="comment in comments" :key="comment.id" class="flex flex-col gap-3">
+        <div
+          v-for="(item, index) in [comment, ...comment.replies]"
+          :key="item.id"
+          class="flex items-start gap-3"
+          :class="index > 0 && 'ml-4 border-l-2 border-rule pl-3'"
+        >
+          <!-- Initials: blue for the owner, grey for everyone else. -->
+          <span
+            class="t-micro flex size-8 shrink-0 items-center justify-center border-2 border-line"
+            :class="item.mine ? 'bg-primary text-on-primary' : 'bg-raised'"
+            aria-hidden="true"
+            >{{ initials(nameOf(item)) }}</span
+          >
+          <div class="min-w-0 flex-1">
+            <p class="flex flex-wrap items-baseline gap-x-2">
+              <span class="text-sm font-bold break-all">{{ nameOf(item) }}</span>
+              <span class="text-xs text-subtle">{{ commentDay(item.daysAgo) }}</span>
+            </p>
+            <p class="text-sm break-words whitespace-pre-line text-muted">{{ item.body }}</p>
+            <button
+              type="button"
+              class="t-micro mt-1 text-primary hover:underline"
+              :aria-label="`Reply to ${nameOf(item)}`"
+              @click="reply(comment, item)"
+            >
+              Reply
+            </button>
+          </div>
         </div>
-      </div>
-    </div>
+      </li>
+    </ul>
 
-    <p class="p-6 text-muted">No comments yet.</p>
+    <CommentDialog v-model:open="writing" :reply-to="replying?.name ?? ''" @post="post" />
   </section>
 </template>
