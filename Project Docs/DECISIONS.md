@@ -728,3 +728,12 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision (owner: fix it everywhere): `RemoveNulCharacters` cleans every request before trimming and validation. Passwords are left as typed, and a new password containing a NUL is refused.
 - Reasoning: One place covers present and future forms; cleaning in each Form Request would be forgotten. Changing a password's characters could make a wrong one match, and bcrypt cannot hash a NUL.
 - Consequences: No field can hold a NUL. Text cut off before this change cannot be recovered.
+
+## Decision: A plain global header with an underline for the current page
+
+- Status: Built 2026-12-13, frontend only (not yet checked by the owner)
+- Date: 2026-12-13
+- Context: A border around almost every header item made it read as a grid of boxes.
+- Decision (owner chose the style from three): no dividers, plain text links, a bar under the current page. The boxed theme switch became one button in the header, and the city moved from the header into the account menu.
+- Reasoning: The owner wanted a professional, clean header. The last two changes were part of the approved plan to reduce what the bar holds.
+- Consequences: The height stays 52px. Nav links have their natural width, replacing the equal widths of 2026-12-01. Square corners and the colour tokens are unchanged.

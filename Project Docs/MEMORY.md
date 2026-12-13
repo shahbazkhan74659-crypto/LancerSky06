@@ -4,6 +4,8 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-13
 
+**Latest: global header redesigned** (underline style, no dividers; frontend only; compiles; not seen in a browser by Claude; no tests; not committed). The owner chose to keep the dev servers running.
+
 ### The whole day, in order
 
 1. Docs read; both dev servers started.

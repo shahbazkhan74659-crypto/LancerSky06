@@ -2,6 +2,11 @@
 
 ## Active
 
+**Global header redesign (2026-12-13, frontend only; plan approved):**
+
+- [x] Header, account button and brand mark restyled; compiles (throwaway build); no tests; committed and pushed.
+- [ ] Owner's browser check (light and dark, drawer below 1280px, below 640px, account menu and log out).
+
 **Blog backend (2026-12-13, started at the owner's request; one layer at a time):**
 
 - [x] `posts` table (14 columns, approved by the owner), migrated on `lancersky06`; checked with `php -l`, `pint`, `migrate --pretend` and `db:table`. Committed and pushed as `59bd2f4`.

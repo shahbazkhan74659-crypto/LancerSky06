@@ -39,14 +39,13 @@ const item =
 <template>
   <DropdownMenuRoot :modal="false">
     <DropdownMenuTrigger
-      class="flex h-full items-center gap-2.5 px-3 hover:bg-raised"
+      class="flex h-9 items-center gap-2 px-1 text-muted hover:bg-raised hover:text-ink"
       aria-label="Account menu"
     >
-      <UserAvatar />
-      <span class="hidden max-w-44 flex-col text-left min-[1360px]:flex">
-        <span class="t-label truncate">{{ store.profile?.name || '-' }}</span>
-        <span class="t-micro truncate text-link">{{ store.profile?.city || '-' }} · DNH</span>
-      </span>
+      <UserAvatar :size="32" />
+      <span class="t-label hidden max-w-44 truncate text-ink md:block">{{
+        store.profile?.name || '-'
+      }}</span>
       <BaseIcon name="keyboard_arrow_down" :size="18" class="hidden sm:inline-flex" />
     </DropdownMenuTrigger>
     <DropdownMenuPortal>
@@ -58,6 +57,7 @@ const item =
         <div class="border-b-2 border-line bg-raised px-3 py-2.5">
           <p class="t-label">{{ store.profile?.name || '-' }}</p>
           <p class="truncate text-xs text-muted">{{ auth.user?.email }}</p>
+          <p class="t-micro mt-1 truncate text-link">{{ store.profile?.city || '-' }} · DNH</p>
         </div>
         <DropdownMenuItem v-for="entry in ACCOUNT_ITEMS" :key="entry.label" as-child>
           <PageLink :to="entry.to" :class="item">
