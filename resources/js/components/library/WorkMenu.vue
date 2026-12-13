@@ -1,5 +1,5 @@
 <script setup>
-// The three-dot menu of a work. View does nothing until that screen exists.
+// The three-dot menu of a work.
 import {
   DropdownMenuContent,
   DropdownMenuItem,
@@ -33,7 +33,11 @@ const item =
         :side-offset="4"
         class="z-[1050] w-52 border-2 border-line bg-surface shadow-modal"
       >
-        <DropdownMenuItem :class="item"> <BaseIcon name="visibility" :size="18" /> View </DropdownMenuItem>
+        <DropdownMenuItem as-child>
+          <RouterLink :to="{ name: 'work', params: { id: work.id } }" :class="item">
+            <BaseIcon name="visibility" :size="18" /> View
+          </RouterLink>
+        </DropdownMenuItem>
         <DropdownMenuItem as-child>
           <RouterLink :to="{ name: 'work-edit', params: { id: work.id } }" :class="item">
             <BaseIcon name="edit" :size="18" /> Edit

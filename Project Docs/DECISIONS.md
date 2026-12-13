@@ -765,3 +765,21 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision (owner): use the layout of the other forms: top strip, title card, numbered section cards across the width and a sticky bar. The two section cards are the same height.
 - Reasoning: One card for every field broke the app's layout theme.
 - Consequences: Design prompts must describe this layout.
+
+## Decision: The Library detail page has likes, comments and share, frontend only for now
+
+- Status: Built 2026-12-13, frontend only (not yet checked by the owner)
+- Date: 2026-12-13
+- Context: The list's "View" did nothing.
+- Decision (owner): the work large with its details and Like, Comment and Share beside it; below, comments (2/3) and more work (1/3). The equal 2/3 and 1/3 split on both rows was Claude's proposal in the approved plan.
+- Reasoning: The owner's wish for how the work is presented.
+- Consequences: The page is behind login, so only the owner can like or comment, and a shared link opens only for them. Comments from others need a public Library or client accounts, which must be decided before the backend.
+
+## Decision: Sharing a Library work uses a small pop-up of share links, with no new package
+
+- Status: Built 2026-12-13, frontend only (not yet checked by the owner)
+- Date: 2026-12-13
+- Context: Share only copied the link. The owner showed a pop-up of round icons as the model.
+- Decision (owner): icons for Copy link, Instagram, WhatsApp, X, Facebook and More (WhatsApp replaced Threads), in the app's square style. Claude used each site's public share address, the system share panel for More, and copy-then-open for Instagram, which offers websites no share page.
+- Reasoning: Plain links need no accounts, keys or third-party scripts. The `simple-icons` package was proposed for the logos, but its install was blocked, so the marks are simple drawings in the component.
+- Consequences: The logos are not the official ones. The link needs sign-in and points at the owner's computer, so nobody else can open it and no site can show a preview until the app is hosted and the Library is public.

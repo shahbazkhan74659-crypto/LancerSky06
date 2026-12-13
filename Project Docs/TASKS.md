@@ -2,12 +2,14 @@
 
 ## Active
 
-**Where things stand (2026-12-13, end of the Library screens):** the header redesign is committed and pushed (`70c0797`). The Library screens and these docs are **committed and pushed** (owner's request). Dev servers are running (Laravel 8000, Vite 5173).
+**Where things stand (2026-12-13, latest):** the header redesign (`70c0797`) and the Library list, add and edit screens (`a301db8`) are committed and pushed. **The detail page, the Share pop-up and these docs are committed and pushed too** (owner's request). Dev servers are running (Laravel 8000, Vite 5173).
 
 Waiting on the owner:
 
-- Browser check of the header and the two Library pages.
-- Next: the Library's View screen, its backend, or Blog mobile design.
+- Browser check of the header and the three Library pages.
+- Whether to install `simple-icons` for the official logos in the Share pop-up (the install was blocked; the marks are hand-drawn).
+- Before a Library backend: who may like and comment (public Library, client accounts or only the owner), and whether video files are stored or linked.
+- Next: the Library's backend or Blog mobile design.
 
 **Library screens (2026-12-13, frontend only; plans approved):**
 
@@ -17,8 +19,13 @@ Waiting on the owner:
 
 - [x] `/library` built from the Stitch design with 14 sample works; compiles (throwaway build); `home.test.js` link list updated, not run; committed and pushed.
 - [x] Add and edit page (`/library/new`, `/library/<id>/edit`) built from the second Stitch design, five fields; list trimmed to match; compiles; no tests; committed and pushed.
+- [x] Detail page (`/library/<id>`) built from the third Stitch design: likes, comments, replies, share, more work; compiles; no tests; committed and pushed.
+- [x] Share pop-up with six options (owner's screenshot); no new package; compiles; committed and pushed.
+- [x] WhatsApp put in place of Threads (owner).
+- [x] A "Compose" button with no sample comments was tried and **reverted** at the owner's word; the comment box is always open and the sample comments stay.
+- [ ] Owner's browser check of the detail page.
 - [ ] Owner's browser check (dark and light, filters, search, sort, Load more, featuring, delete; add a logo and an MP4, refused files, edit and replace).
-- [ ] Later, on the owner's say-so: View screen, mobile design, backend (video storage to be decided), a public view for clients.
+- [ ] Later, on the owner's say-so: mobile design, backend (video storage to be decided), a public view for clients.
 
 **Global header redesign (2026-12-13, frontend only; plan approved):**
 

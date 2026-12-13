@@ -4,7 +4,18 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-13
 
-### Latest: header and Library screens (read this first)
+### Latest: Library detail page and Share (read this first, then the section below)
+
+1. **Detail page** (`/library/<id>`): Stitch prompt, then built from the design: the work large with its details, Like, Comment, Share; comments with likes and replies (2/3) and more work (1/3). Likes and comments are invented samples.
+2. **Comments:** a "Compose" button with no sample comments was built at the owner's words, then **reverted** at the owner's "no revert it". The comments are as first built.
+3. **Share pop-up:** Copy link, Instagram, WhatsApp (in place of Threads), X, Facebook, More. Installing `simple-icons` was blocked by the permission check, so the logos are drawn by hand; the owner can run the install if they want official ones.
+4. Docs brought up to date. `PHASES.md` untouched.
+
+Frontend only; compiles; not seen in a browser by Claude; no tests run; **committed and pushed**. Open before a backend: who may like and comment, since every page is behind login.
+
+Learning questions given, not yet answered: a `comments` table with a `parent_id` for replies; stopping one user liking twice (`work_likes` with a unique index against a number column).
+
+### Before that: header and Library screens
 
 1. **Global header redesigned** (underline style chosen by the owner; no boxed dividers). Committed and pushed (`70c0797`).
 2. **Library list** (`/library`): Stitch prompt, then built from the design with 14 invented works; the owner picks up to 3 featured.

@@ -1,18 +1,37 @@
 // The works shown in the Library. Frontend only for now: sample entries held in memory, so
-// featuring and deleting last until the page is reloaded.
+// featuring, deleting, likes and comments last until the page is reloaded.
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
-import { FEATURED_SAMPLE_IDS, WORK_SAMPLES } from '@/data/librarySamples'
-import { toISODate } from '@/utils/dates'
+import { FEATURED_SAMPLE_IDS, SAMPLE_REACTIONS, WORK_SAMPLES } from '@/data/librarySamples'
+import { addDays, toISODate } from '@/utils/dates'
 
 export const FEATURED_MAX = 3
 
 // A picked file lives in the page as a blob: address until it is let go.
 export const release = (url) => url?.startsWith('blob:') && URL.revokeObjectURL(url)
 
+let nextCommentId = 1
+/** A comment or reply: { id, name, mine, date, text, liked, likes, replies }. */
+const comment = ({ name = '', mine = false, daysAgo = 0, text, replies = [] }) => ({
+  id: nextCommentId++,
+  name,
+  mine,
+  date: addDays(toISODate(), -daysAgo),
+  text,
+  liked: false,
+  likes: 0,
+  replies: replies.map(comment),
+})
+
+const reactions = (id) => ({
+  likes: SAMPLE_REACTIONS[id]?.likes ?? 0,
+  liked: false,
+  comments: (SAMPLE_REACTIONS[id]?.comments ?? []).map(comment),
+})
+
 export const useLibraryStore = defineStore('library', () => {
-  const items = ref(WORK_SAMPLES.map((work) => ({ ...work })))
+  const items = ref(WORK_SAMPLES.map((work) => ({ ...work, ...reactions(work.id) })))
   const featuredIds = ref([...FEATURED_SAMPLE_IDS])
 
   /** In the order they were marked. */
@@ -56,7 +75,13 @@ export const useLibraryStore = defineStore('library', () => {
     if (old && !kept) release(old.video || old.image)
 
     const work = {
-      ...(old ?? { id: Math.max(0, ...items.value.map((entry) => entry.id)) + 1, date: toISODate() }),
+      ...(old ?? {
+        id: Math.max(0, ...items.value.map((entry) => entry.id)) + 1,
+        date: toISODate(),
+        likes: 0,
+        liked: false,
+        comments: [],
+      }),
       ...file,
       scope,
       type,
@@ -76,5 +101,28 @@ export const useLibraryStore = defineStore('library', () => {
     featuredIds.value = featuredIds.value.filter((entry) => entry !== id)
   }
 
-  return { items, featured, byId, isFeatured, toggleFeatured, save, remove }
+  /** Likes or unlikes a work, a comment or a reply. */
+  function toggleLike(entry) {
+    entry.liked = !entry.liked
+    entry.likes += entry.liked ? 1 : -1
+  }
+
+  /** The owner's comment, or their reply to `parent`. */
+  function addComment(work, text, parent = null) {
+    const entry = comment({ mine: true, text })
+    if (parent) parent.replies.push(entry)
+    else work.comments.unshift(entry)
+  }
+
+  return {
+    items,
+    featured,
+    byId,
+    isFeatured,
+    toggleFeatured,
+    save,
+    remove,
+    toggleLike,
+    addComment,
+  }
 })

@@ -31,6 +31,7 @@ import ServiceDetailView from '@/views/ServiceDetailView.vue'
 import ServiceFormView from '@/views/ServiceFormView.vue'
 import ServicesView from '@/views/ServicesView.vue'
 import WorkFormView from '@/views/WorkFormView.vue'
+import WorkView from '@/views/WorkView.vue'
 
 // An address without a known id goes back to the list. When the list cannot be loaded the page
 // itself says so.
@@ -99,6 +100,14 @@ export const routes = [
       { path: 'browse', name: 'browse', component: BrowseView, meta: { nav: 'browse', label: 'Browse' } },
       { path: 'library', name: 'library', component: LibraryView, meta: { nav: 'library', label: 'Library' } },
       { path: 'library/new', name: 'work-new', component: WorkFormView, meta: { nav: 'library', label: 'New work' } },
+      {
+        path: 'library/:id',
+        name: 'work',
+        component: WorkView,
+        props: true,
+        beforeEnter: knownWork,
+        meta: { nav: 'library', label: 'Work' },
+      },
       {
         path: 'library/:id/edit',
         name: 'work-edit',
@@ -230,6 +239,7 @@ export function createAppRouter(history = createWebHistory()) {
     if (to.name === 'browse') document.title = 'Browse · LancerSky'
     if (to.name === 'blog') document.title = 'Blog · LancerSky'
     if (to.name === 'library') document.title = 'Library · LancerSky'
+    if (to.name === 'work') document.title = 'Work · LancerSky'
     if (to.name === 'work-new') document.title = 'Add work · LancerSky'
     if (to.name === 'work-edit') document.title = 'Edit work · LancerSky'
     if (to.name === 'post') document.title = 'Post · LancerSky'

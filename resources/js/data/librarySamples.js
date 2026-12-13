@@ -34,3 +34,24 @@ export const WORK_SAMPLES = [
 
 /** The works marked as featured at the start; the first is shown large. */
 export const FEATURED_SAMPLE_IDS = [1, 2, 3]
+
+/** Invented likes and comments for the detail page, by work id. No real people. */
+export const SAMPLE_REACTIONS = {
+  1: { likes: 31, comments: [{ name: 'Nikhil Shah', daysAgo: 3, text: 'The yellow on the pack fronts would stand out well on a shelf.' }] },
+  2: { likes: 18, comments: [] },
+  3: {
+    likes: 24,
+    comments: [
+      {
+        name: 'Anita Rao',
+        daysAgo: 2,
+        text: 'The opening seconds set the mood right away. The river sound under the title works really well.',
+        replies: [{ mine: true, daysAgo: 1, text: 'Thanks Anita. We recorded two extra morning takes to get that clean water sound.' }],
+      },
+      { name: 'Dev Mehta', daysAgo: 4, text: 'The colour grade is restrained and warm without pushing the highlights. Clean end card too.' },
+      { name: 'Meera Nair', daysAgo: 7, text: 'I like how the type stays quiet over the veranda shot. It suits the homestay.' },
+      { name: 'Farhan Ali', daysAgo: 9, text: 'Could the last frame hold a little longer? The address goes by quickly.' },
+    ],
+  },
+  4: { likes: 27, comments: [{ name: 'Priya Iyer', daysAgo: 5, text: 'The leaf still reads at a very small size.' }] },
+}
