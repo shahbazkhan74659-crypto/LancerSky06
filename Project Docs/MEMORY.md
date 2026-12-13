@@ -4,7 +4,20 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-13
 
-### Latest: Home cards and daily tasks (read this first, then the sections below)
+**Latest: Home's lead totals are Opportunities, Won, Lost** (were Saved, Contacted, Won). They already read the `leads` table; the owner asked to connect them, then chose no link and no server count. "Not Interested" is counted in none. Committed and pushed.
+
+### Latest: daily tasks built end to end (read this first, then the sections below)
+
+1. **Model** `DailyTask` (model only, as asked), then **validation and controller** (`User::dailyTasks()`, midnight India expiry), then **resource and four routes**, each from an approved plan.
+2. **Home's card connected** with the closable expiry message; it follows the server clock's date; the five sample tasks deleted (approved).
+3. The owner checked the card: **"it's fine"**. The message has not been seen on a new day yet.
+4. Docs brought up to date. `PHASES.md` untouched.
+
+Checked with `php -l`, `pint`, `route:list`, a throwaway in-memory script through the real routes (25 cases) and throwaway builds. No test files; suites not run (`home.test.js` fakes every read with leads; the task store tolerates that). **Committed and pushed.**
+
+Learning questions given, not yet answered: how `DailyTask` finds `daily_tasks`; what `create()` does with a non-fillable `task_date`; why `lockForUpdate()` in the list; what a stranger would learn if validation came first; why `GET` deletes rows and the alternative; what the resource changes about `is_done`.
+
+### Before that: Home cards and daily tasks
 
 1. **Welcome card connected** (town, state and work type from the profile; follow-up sentence from the leads). Committed and pushed (`6701c28`).
 2. **Quick actions:** a 2 x 2 grid of blue buttons: Add lead, Add experience, Add work (in place of "Add service": the owner expects 5 to 7 fixed services), New post. "Browse leads" removed.

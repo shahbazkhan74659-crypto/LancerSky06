@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\ClockController;
+use App\Http\Controllers\DailyTaskController;
 use App\Http\Controllers\ExperienceController;
 use App\Http\Controllers\ExperienceImageController;
 use App\Http\Controllers\LeadController;
@@ -104,6 +105,14 @@ Route::prefix('api')->group(function () {
             Route::delete('works/{work}', 'destroy')->where('work', '[0-9]{1,18}');
             Route::put('works/{work}/featured', 'feature')->where('work', '[0-9]{1,18}');
             Route::get('works/{work}/file', 'file')->where('work', '[0-9]{1,18}');
+        });
+
+        // The signed-in user's tasks for today. Listing them also deletes the expired ones.
+        Route::controller(DailyTaskController::class)->group(function () {
+            Route::get('daily-tasks', 'index');
+            Route::post('daily-tasks', 'store');
+            Route::put('daily-tasks/{task}', 'update')->where('task', '[0-9]{1,18}');
+            Route::delete('daily-tasks/{task}', 'destroy')->where('task', '[0-9]{1,18}');
         });
 
         // Keep this last in the group. An unknown API address answers 401 to

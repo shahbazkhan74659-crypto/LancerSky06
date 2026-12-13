@@ -18,15 +18,6 @@ export const sampleProjects = [
   { id: 'p-8', name: 'Local business map', type: 'Personal tool', status: 'Planning', owner: 'mine' },
 ]
 
-/** Today's task note (sample). */
-export const sampleTasks = [
-  { id: 't-1', text: 'Send the revised menu layout to Sainath Restaurant', done: true },
-  { id: 't-2', text: 'Call GreenEarth about the logo options', done: false },
-  { id: 't-3', text: 'Write the outline for the next blog post', done: false },
-  { id: 't-4', text: 'Fix the follow-up date on the Vanguard lead', done: true },
-  { id: 't-5', text: 'Review the portfolio page copy', done: false },
-]
-
 /** Anonymous reactions to published work (sample): counts and new likes only. */
 export const sampleActivity = {
   counts: { likes: 18, comments: 4, shares: 6 },

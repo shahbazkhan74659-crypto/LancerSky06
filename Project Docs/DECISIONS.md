@@ -855,9 +855,26 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: Daily tasks expire at midnight in India and are deleted
 
-- Status: Table built 2026-12-13; the rule is not implemented yet
+- Status: Built end to end 2026-12-13; checked by the owner (the message not yet seen on a new day)
 - Date: 2026-12-13
 - Context: The Daily note card keeps nothing. The owner wants each day's tasks written that day and gone afterwards, with a message.
 - Decision (owner approved the plan): one row per task in `daily_tasks`; a task is valid only on its `task_date` in India; older ones are deleted when Home is next opened, after counting them for the message.
 - Reasoning: Rows keep ticking and removing single tasks simple and safe. Deleting on opening needs no scheduled job on a computer that is not always on.
 - Consequences: Nothing carries over and past tasks cannot be looked back at.
+
+## Decision: The expiry message is a closable band on the Daily note card
+
+- Status: Built 2026-12-13
+- Date: 2026-12-13
+- Decision: after older tasks are deleted the card says how many were done and not finished, until it is closed. The card follows the server clock's date, so it also happens at midnight with Home open.
+- Reasoning: The owner asked for a message; the card is where the tasks were.
+- Consequences: The message is not stored: reloading the page before reading it loses it.
+
+## Decision: Home counts Opportunities, Won and Lost, in the browser
+
+- Status: Built 2026-12-13
+- Date: 2026-12-13
+- Context: Home showed Saved leads, Contacted and Won.
+- Decision (owner): show Opportunities, Won and Lost. Claude defined Opportunities as leads still being worked on and left "Not Interested" out of Lost. The owner chose to add no link and no server-side count.
+- Reasoning: The leads are already loaded for the rest of Home, so counting them needs no new request.
+- Consequences: The totals change when a lead's stage changes. With thousands of leads, counting on the server would be better.

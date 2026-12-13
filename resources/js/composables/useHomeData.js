@@ -3,7 +3,7 @@
 import { computed } from 'vue'
 
 import { CLOSED_STAGES } from '@/data/constants'
-import { sampleActivity, sampleClients, sampleDirectory, sampleProjects, sampleTasks } from '@/data/sample'
+import { sampleActivity, sampleClients, sampleDirectory, sampleProjects } from '@/data/sample'
 import { useLeadsStore } from '@/stores/leads'
 import { daysBetween, toISODate } from '@/utils/dates'
 
@@ -40,7 +40,6 @@ export function useHomeData() {
     isOverdue,
     clients,
     projects: sampleProjects,
-    tasks: sampleTasks,
     activity: sampleActivity,
   }
 }

@@ -2,12 +2,20 @@
 
 ## Active
 
-**Where things stand (2026-12-13, latest):** everything is committed and pushed (header and account menu, server clock, Home cards, the `daily_tasks` migration and these docs). The migration has run on `lancersky06`, which also holds 20 seeded works. Dev servers are running (Laravel 8000, Vite 5173), started by Claude.
+- [x] Home's lead totals changed to Opportunities, Won, Lost (2026-12-13, frontend); `home.test.js` numbers updated, not run; committed and pushed.
+- [x] Checked that the three totals already read the `leads` table (7 open, 3 won, 1 lost that day); the owner wants nothing more.
 
-**Daily tasks (2026-12-13, one layer at a time):**
+**Where things stand (2026-12-13, latest):** everything is committed and pushed (Quick actions, daily tasks end to end, Home's new lead totals and these docs). The owner found the card fine. Dev servers are running (Laravel 8000, Vite 5173), started by Claude.
 
-- [x] `daily_tasks` migration written and run on `lancersky06` (plan approved; checked with `php -l`, `pint`, `migrate --pretend` and `db:table`); committed and pushed.
-- [ ] On the owner's say-so: model, validation, controller, routes, the expiry message and the card.
+**Daily tasks (2026-12-13, one layer at a time; plans approved):**
+
+- [x] `daily_tasks` table (7 columns), migrated on `lancersky06`; committed and pushed.
+- [x] Model `DailyTask`; `php -l`, `pint`, `model:show`; committed and pushed.
+- [x] `User::dailyTasks()`, two requests and `DailyTaskController` with the midnight expiry; committed and pushed.
+- [x] `DailyTaskResource` and four `api/daily-tasks` routes; the throwaway check through the real routes passed 25 cases; no test files; committed and pushed.
+- [x] Home's card connected with the expiry message; the five sample tasks deleted; committed and pushed.
+- [x] Owner's check of the card: fine (2026-12-13).
+- [ ] Still to be seen: the expiry message on the next day.
 
 **Home cards (2026-12-13, owner's requests):**
 

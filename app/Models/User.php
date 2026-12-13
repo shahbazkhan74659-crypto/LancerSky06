@@ -84,6 +84,16 @@ class User extends Authenticatable
     }
 
     /**
+     * The user's daily tasks, in the order they were written.
+     *
+     * @return HasMany<DailyTask, $this>
+     */
+    public function dailyTasks(): HasMany
+    {
+        return $this->hasMany(DailyTask::class)->oldest()->oldest('id');
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

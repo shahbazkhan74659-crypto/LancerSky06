@@ -64,7 +64,7 @@ describe('home page', () => {
     await openHome()
 
     const totals = wrapper.find('[aria-label="Lead totals"]').findAll('.text-5xl')
-    expect(totals.map((total) => total.text())).toEqual(['03', '01', '01'])
+    expect(totals.map((total) => total.text())).toEqual(['02', '01', '00'])
     expect(wrapper.text()).toContain('2 follow-ups scheduled')
     expect(wrapper.text()).toContain('1 overdue')
     expect(wrapper.text()).toContain('Current Clients')

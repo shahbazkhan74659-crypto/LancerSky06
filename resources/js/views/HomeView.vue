@@ -9,16 +9,16 @@ import BaseIcon from '@/components/ui/BaseIcon.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import PageLink from '@/components/ui/PageLink.vue'
 import { useHomeData } from '@/composables/useHomeData'
-import { LEAD_STAGES, PROJECT_STATUSES, TERRITORY } from '@/data/constants'
+import { CLOSED_STAGES, LEAD_STAGES, PROJECT_STATUSES, TERRITORY } from '@/data/constants'
 import { useProfileStore } from '@/stores/profile'
 import { useServerClock } from '@/composables/useServerClock'
 import { daysBetween, formatDate, formatDayMonth, relativeDay } from '@/utils/dates'
 import { pad2, plural } from '@/utils/format'
 
-// The leads, name and town are the signed-in user's own; the projects, tasks, activity and
+// The leads, daily tasks, name and town are the signed-in user's own; the projects, activity and
 // current clients are still sample data (see data/sample.js).
 const profile = computed(() => useProfileStore().profile)
-const { today, leads, directory, counts, failed, ready, followUps, overdue, isOverdue, clients, projects, tasks, activity } =
+const { today, leads, directory, counts, failed, ready, followUps, overdue, isOverdue, clients, projects, activity } =
   useHomeData()
 
 // The welcome card: the town and work type come from the profile, the sentence from the leads'
@@ -53,20 +53,20 @@ const quickActions = [
   { label: 'New post', icon: 'post_add', to: { name: 'post-new' } },
 ]
 
+// Opportunities are the leads still being worked on: open and not yet won.
+const opportunities = computed(
+  () =>
+    leads.value.filter((lead) => lead.status !== 'won' && !CLOSED_STAGES.includes(lead.status))
+      .length,
+)
+
 const metrics = computed(() => [
   {
-    label: 'Saved leads',
-    note: 'Everything in your register',
-    unit: 'Records',
-    value: leads.value.length,
+    label: 'Opportunities',
+    note: 'Leads still in play',
+    unit: 'Open',
+    value: opportunities.value,
     color: 'text-link',
-  },
-  {
-    label: 'Contacted',
-    note: 'Waiting on a first reply',
-    unit: 'In outreach',
-    value: counts.value.contacted,
-    color: 'text-accent-ink',
   },
   {
     label: 'Won',
@@ -74,6 +74,13 @@ const metrics = computed(() => [
     unit: 'Clients',
     value: counts.value.won,
     color: 'text-success',
+  },
+  {
+    label: 'Lost',
+    note: 'Deals that did not close',
+    unit: 'Missed',
+    value: counts.value.lost,
+    color: 'text-danger',
   },
 ])
 
@@ -365,7 +372,7 @@ const queue = computed(() => followUps.value.slice(0, 3))
       </div>
 
       <div class="lg:col-span-3 [&>.card]:h-full">
-        <DailyTasksCard :today="today" :initial="tasks" />
+        <DailyTasksCard :today="clockDate" />
       </div>
       <div class="lg:col-span-3 [&>.card]:h-full">
         <ActivityCard :activity="activity" />
