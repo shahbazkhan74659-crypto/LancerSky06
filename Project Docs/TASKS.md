@@ -2,11 +2,19 @@
 
 ## Active
 
-**Where things stand (2026-12-13, latest):** everything is committed and pushed (header, Library screens and backend, the connected screens, `WorkSeeder` and these docs). The database `lancersky06` holds 20 seeded works. Dev servers are running (Laravel 8000, Vite 5173), started by Claude with the new PHP limits.
+**Where things stand (2026-12-13, latest):** everything is committed and pushed, including the header and account menu changes, the server clock and these docs. The database `lancersky06` holds 20 seeded works. Dev servers are running (Laravel 8000, Vite 5173), started by Claude.
+
+**Since the last push:**
+
+- [x] Server clock (`GET api/clock`) on Home's calendar card, with live time (2026-12-13); checked with `php -l`, `pint`, `route:list` and a throwaway request; compiles; committed and pushed.
+- [x] "Saved" added to the account menu after Browse (static, 2026-12-13); committed and pushed.
+- [x] Header order: Home, Clients, Services, Experience, Projects (static, new), Library, Blog; committed and pushed.
+- [x] Experience moved to the header and Browse to the account menu (2026-12-13); `home.test.js` link list updated, not run; compiles; committed and pushed.
 
 Waiting on the owner:
 
-- Browser check of the header and the connected Library (list, add, edit, detail, Share).
+- Browser check of the header, the account menu, Home's calendar card and the connected Library.
+- What Projects and Saved should show.
 - Who may like and comment (public Library, client accounts or only the owner); likes and comments have no tables until then.
 - Whether to install `simple-icons` for the official logos in the Share pop-up (the install was blocked; the marks are hand-drawn).
 

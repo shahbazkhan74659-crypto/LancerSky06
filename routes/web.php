@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\SessionController;
+use App\Http\Controllers\ClockController;
 use App\Http\Controllers\ExperienceController;
 use App\Http\Controllers\ExperienceImageController;
 use App\Http\Controllers\LeadController;
@@ -34,6 +35,7 @@ Route::prefix('api')->group(function () {
     Route::middleware('auth')->group(function () {
         Route::post('auth/logout', [SessionController::class, 'destroy']);
         Route::get('me', MeController::class);
+        Route::get('clock', ClockController::class);
         Route::get('profile', [ProfileController::class, 'show']);
         // Save is a POST because the form is multipart (the photo file travels with it).
         Route::post('profile', [ProfileController::class, 'update']);

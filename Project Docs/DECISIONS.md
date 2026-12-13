@@ -819,3 +819,36 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision (Claude, told to the owner): do not take Pinterest images. `WorkSeeder` draws ten logos with invented names and takes ten photos from picsum.photos.
 - Reasoning: The pictures belong to others, Pinterest does not allow automated downloading, and the Library presents works as the owner's own.
 - Consequences: No video samples (no video tool on this computer). The seeded works are removed only on the owner's say-so, and before the Library is shown to anyone.
+
+## Decision: Experience is in the header and Browse in the account menu
+
+- Status: Built 2026-12-13
+- Date: 2026-12-13
+- Decision (owner): swap the two. Experience takes Browse's place in the header, drawer and footer; Browse moves to the account menu.
+- Reasoning: None given.
+- Consequences: The Experience pages highlight their header item; Browse highlights none.
+
+## Decision: Header order, with Projects back as a static item
+
+- Status: Built 2026-12-13
+- Date: 2026-12-13
+- Decision (owner): Home, Clients, Services, Experience, Projects, Library, Blog. Projects does nothing for now.
+- Reasoning: None given.
+- Consequences: Brings back the Projects item removed on 2026-12-04, without a page. What it will show is not decided.
+
+## Decision: Home's calendar card follows a server clock
+
+- Status: Built 2026-12-13
+- Date: 2026-12-13
+- Context: The card read the device's clock, said IST whatever the zone, and did not change at midnight.
+- Decision (owner): take the time from the server and show a running clock. The server is asked occasionally, not every second.
+- Reasoning: One trusted time, shown in India time, without constant requests.
+- Consequences: The app still runs on UTC. Follow-ups, deadlines and tasks on Home still use the device's date.
+
+## Decision: "Saved" in the account menu
+
+- Status: Built 2026-12-13, static
+- Date: 2026-12-13
+- Decision (owner): add "Saved" after Browse in the account menu.
+- Reasoning: None given.
+- Consequences: It does nothing; what it will hold is not decided.

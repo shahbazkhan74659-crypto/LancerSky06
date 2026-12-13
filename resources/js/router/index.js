@@ -182,13 +182,13 @@ export const routes = [
         component: ProfileEditView,
         meta: { nav: 'profile', label: 'Edit profile' },
       },
-      { path: 'experience', name: 'experience', component: ExperienceView, meta: { nav: 'profile', label: 'Experience' } },
+      { path: 'experience', name: 'experience', component: ExperienceView, meta: { nav: 'experience', label: 'Experience' } },
       {
         path: 'experience/new',
         name: 'experience-new',
         component: ExperienceFormView,
         beforeEnter: roomForAnother,
-        meta: { nav: 'profile', label: 'New entry' },
+        meta: { nav: 'experience', label: 'New entry' },
       },
       {
         // :slug is the id and the title, e.g. 12-billing-console.
@@ -197,7 +197,7 @@ export const routes = [
         component: ExperienceDetailView,
         props: true,
         beforeEnter: knownExperience,
-        meta: { nav: 'profile', label: 'Entry' },
+        meta: { nav: 'experience', label: 'Entry' },
       },
       {
         path: 'experience/:slug/edit',
@@ -205,7 +205,7 @@ export const routes = [
         component: ExperienceFormView,
         props: true,
         beforeEnter: knownExperience,
-        meta: { nav: 'profile', label: 'Edit entry' },
+        meta: { nav: 'experience', label: 'Edit entry' },
       },
     ],
   },

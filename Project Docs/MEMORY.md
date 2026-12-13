@@ -4,7 +4,19 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-13
 
-### Latest: Library connected, servers and seeding (read this first, then the sections below)
+### Latest: header order and server clock (read this first, then the sections below)
+
+1. **Experience and Browse swapped** between the header and the account menu.
+2. **Header order:** Home, Clients, Services, Experience, Projects (static, back after 2026-12-04), Library, Blog.
+3. **"Saved"** added to the account menu (static).
+4. **Server clock** on Home's calendar card: `GET api/clock` (`ClockController`), `useServerClock.js`, live time in India time. The owner first asked how the card got its date.
+5. Docs brought up to date. `PHASES.md` untouched.
+
+Compiles; no test files; suites not run (`home.test.js` link list edited); **committed and pushed**. Dev servers are running.
+
+Learning questions given, not yet answered: what `now()` gives at 2 a.m. in India and how `now('Asia/Kolkata')` changes it; why the clock sends a timestamp and the time zone separately.
+
+### Before that: Library connected, servers and seeding
 
 1. **Screens connected to the backend** (plan approved): starts empty, sample files deleted, Like and Comment shown only.
 2. **PHP limits** raised to 100M / 110M (`php.ini.bak` kept). Claude's attempt to stop the owner's server was blocked by the permission check; the owner stopped it.

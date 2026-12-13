@@ -11,6 +11,7 @@ import PageLink from '@/components/ui/PageLink.vue'
 import { useHomeData } from '@/composables/useHomeData'
 import { LEAD_STAGES, PROJECT_STATUSES, TERRITORY } from '@/data/constants'
 import { useProfileStore } from '@/stores/profile'
+import { useServerClock } from '@/composables/useServerClock'
 import { daysBetween, formatDate, formatDayMonth, relativeDay } from '@/utils/dates'
 import { pad2, plural } from '@/utils/format'
 
@@ -20,9 +21,14 @@ const profile = computed(() => useProfileStore().profile)
 const { today, leads, directory, counts, failed, followUps, overdue, isOverdue, clients, projects, tasks, activity } =
   useHomeData()
 
-const now = new Date()
-const dayOfYear = daysBetween(`${now.getFullYear()}-01-01`, today) + 1
-const daysInYear = daysBetween(`${now.getFullYear()}-01-01`, `${now.getFullYear() + 1}-01-01`)
+// The "Today" card follows the server's clock, in its time zone. The rest of the page still
+// works from the device's date (`today`).
+const { date: clockDate, clock, label: clockLabel } = useServerClock()
+const clockYear = computed(() => clockDate.value.slice(0, 4))
+const dayOfYear = computed(() => daysBetween(`${clockYear.value}-01-01`, clockDate.value) + 1)
+const daysInYear = computed(() =>
+  daysBetween(`${clockYear.value}-01-01`, `${Number(clockYear.value) + 1}-01-01`),
+)
 
 const metrics = computed(() => [
   {
@@ -87,17 +93,18 @@ const queue = computed(() => followUps.value.slice(0, 3))
       <div class="card flex flex-col justify-between gap-4 p-5 lg:col-span-3">
         <p class="t-micro flex justify-between border-b-2 border-line pb-2">
           <span class="text-accent-ink">Today</span>
-          <span class="text-muted">{{ now.getFullYear() }}</span>
+          <span class="text-muted">{{ clockYear }}</span>
         </p>
         <p class="font-display uppercase">
-          <span class="t-label text-muted">{{ formatDate(today, { weekday: 'long' }) }}</span>
+          <span class="t-label text-muted">{{ formatDate(clockDate, { weekday: 'long' }) }}</span>
           <span class="block text-7xl leading-none font-bold text-link">{{
-            pad2(now.getDate())
+            clockDate.slice(8)
           }}</span>
-          <span class="t-label">{{ formatDate(today, { month: 'long', year: 'numeric' }) }}</span>
+          <span class="t-label">{{ formatDate(clockDate, { month: 'long', year: 'numeric' }) }}</span>
+          <span class="mt-2 block text-2xl font-bold tabular-nums">{{ clock }}</span>
         </p>
         <p class="t-micro flex justify-between gap-2 border-t-2 border-line pt-2 text-muted">
-          <span>IST (UTC+05:30)</span>
+          <span>{{ clockLabel }}</span>
           <span class="text-success">Day {{ dayOfYear }}/{{ daysInYear }}</span>
         </p>
       </div>
