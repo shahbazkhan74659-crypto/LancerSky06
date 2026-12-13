@@ -23,6 +23,8 @@ Waiting on the owner:
 - [x] Share pop-up with six options (owner's screenshot); no new package; compiles; committed and pushed.
 - [x] WhatsApp put in place of Threads (owner).
 - [x] A "Compose" button with no sample comments was tried and **reverted** at the owner's word; the comment box is always open and the sample comments stay.
+- [x] List cards open the work on a click anywhere; both "View" buttons removed (owner); compiles; committed and pushed.
+- [x] Fixed: the card's click area covered the three-dot button (owner's report). The button now has a small bordered square (owner). Committed and pushed.
 - [ ] Owner's browser check of the detail page.
 - [ ] Owner's browser check (dark and light, filters, search, sort, Load more, featuring, delete; add a logo and an MP4, refused files, edit and replace).
 - [ ] Later, on the owner's say-so: mobile design, backend (video storage to be decided), a public view for clients.

@@ -4,6 +4,8 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-13
 
+**Latest: a Library card opens on a click anywhere** (the "View" button and menu item removed). The stretched link then covered the three-dot button (a class on `WorkMenu` is dropped because its root renders no element); fixed by a wrapper, and the button got a small bordered square. Compiles; not seen in a browser by Claude; committed and pushed.
+
 ### Latest: Library detail page and Share (read this first, then the section below)
 
 1. **Detail page** (`/library/<id>`): Stitch prompt, then built from the design: the work large with its details, Like, Comment, Share; comments with likes and replies (2/3) and more work (1/3). Likes and comments are invented samples.

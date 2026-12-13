@@ -22,7 +22,7 @@ const item =
 <template>
   <DropdownMenuRoot :modal="false">
     <DropdownMenuTrigger
-      class="flex size-8 shrink-0 items-center justify-center text-muted hover:bg-raised hover:text-ink"
+      class="flex size-8 shrink-0 items-center justify-center border-2 border-line bg-raised text-muted hover:bg-highest hover:text-ink data-[state=open]:bg-highest data-[state=open]:text-ink"
       :aria-label="`Actions for ${work.title}`"
     >
       <BaseIcon name="more_vert" :size="18" />
@@ -33,11 +33,6 @@ const item =
         :side-offset="4"
         class="z-[1050] w-52 border-2 border-line bg-surface shadow-modal"
       >
-        <DropdownMenuItem as-child>
-          <RouterLink :to="{ name: 'work', params: { id: work.id } }" :class="item">
-            <BaseIcon name="visibility" :size="18" /> View
-          </RouterLink>
-        </DropdownMenuItem>
         <DropdownMenuItem as-child>
           <RouterLink :to="{ name: 'work-edit', params: { id: work.id } }" :class="item">
             <BaseIcon name="edit" :size="18" /> Edit
