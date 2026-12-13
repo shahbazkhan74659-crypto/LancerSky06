@@ -2,6 +2,12 @@
 
 Running log of progress, learning and what comes next. Newest day first. Facts only; detail lives in the other docs files.
 
+## 2026-12-13
+
+- **Blog backend started** (owner's request). `posts` table (14 columns, approved) written and migrated on `lancersky06`; nothing uses it yet, so the Blog screens still keep posts in memory. Not committed. Next: the `Post` model and `User::posts()`.
+- Both dev servers started (Laravel 8000, Vite 5173).
+- **Learning questions given, not yet answered:** `string()` or `text()`; `constrained()` and `cascadeOnDelete()`; the cast for `tags`; `date()` or timestamp; the leftmost column of a compound index; which rule requires `body` only when publishing; which columns stay out of `$fillable`; write `User::posts()`.
+
 ## 2026-12-12
 
 ### The whole day, in order (read this first; the notes below it are older where they disagree)

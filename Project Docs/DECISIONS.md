@@ -699,3 +699,12 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision (owner): redesign each page in Stitch and build it here, desktop only, with the app's own header, footer, colours and fonts: the list (latest post featured, the rest in a grid, the same filters), the writing page (writing left, settings in three cards right) and the reading page (few cards). No backend yet.
 - Reasoning: The owner wanted pages that are easier to read and better organised. Keeping posts in a memory store lets every screen work before the database exists.
 - Consequences: Anything written is lost on reload. The store's `add`, `update` and `remove` are where the API will go. Stitch exports are used for layout only: they load outside fonts, styles and images, and one invented its own theme.
+
+## Decision: Blog posts are one table, with tags in jsonb and the cover as a file path
+
+- Status: Table built and migrated 2026-12-13; nothing uses it yet
+- Date: 2026-12-13
+- Context: The Blog screens keep posts in memory; the backend needs a place for them.
+- Decision (owner approved the 14 columns): one `posts` table owned by a user. `tags` is a jsonb list, `cover_path` holds the path of the image file, `excerpt` and `body` are nullable so a draft needs only a title and date, and neither reading time nor a slug is stored.
+- Reasoning: Tags are read and written as a whole list, as `skills` and service `tags` are. An image kept in the row would make every list query heavy. Reading time can be worked out from the body, and the address is `/blog/<id>`.
+- Consequences: Allowed values, the publish requirements and the limits must be checked in Laravel. Managing tags on their own would need a table later; public readable addresses would need a slug column.

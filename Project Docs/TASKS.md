@@ -2,6 +2,14 @@
 
 ## Active
 
+**Blog backend (2026-12-13, started at the owner's request; one layer at a time):**
+
+- [x] `posts` table (14 columns, approved by the owner), migrated on `lancersky06`; checked with `php -l`, `pint`, `migrate --pretend` and `db:table`. Not committed.
+- [ ] Model `Post` and `User::posts()`.
+- [ ] Validation, controller, resource and routes.
+- [ ] Cover image upload.
+- [ ] Connect the three Blog screens (`stores/posts.js`).
+
 **State at the end of 2026-12-12 (latest):** the Clients backend is tested and its one server error fixed (committed and pushed as `16da3ec`). The three Blog screens are built, frontend only, and committed and pushed (the "Not committed" notes on the Blog items below are from before that). Dev servers are running (Laravel 8000, Vite 5174).
 
 Waiting on the owner:
