@@ -11,6 +11,8 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 3. **Connected end to end** (plan approved): cover upload, the three screens on the API, loading and error states; the Blog's sample posts and seven cover pictures removed (owner: Blog only; Home's samples stay). The Blog starts empty. **Committed and pushed (`84499d5`); no test files; suites not run.** The owner then checked the pages in the browser: fine.
 4. Docs brought up to date with all of the above. `PHASES.md` untouched.
 
+5. **Blog seeded** (owner's request): `PostSeeder` put the nine old sample posts, seven with covers, into `lancersky06` (ids 1 to 9; remove only when asked). Committed and pushed. Learning questions given, not yet answered: seeder or factory; why never run plain `db:seed` on the real database.
+
 **Next:** not chosen (Library or Blog mobile design).
 
 **Working notes:** stopping the `npm run dev` task left its Vite child on port 5173 (stopped by its process id). A multipart form sends line breaks as CR LF.
