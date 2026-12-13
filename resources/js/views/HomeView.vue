@@ -1,7 +1,6 @@
 <script setup>
 import { computed } from 'vue'
 
-import ActivityCard from '@/components/home/ActivityCard.vue'
 import DailyTasksCard from '@/components/home/DailyTasksCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseChip from '@/components/ui/BaseChip.vue'
@@ -15,10 +14,10 @@ import { useServerClock } from '@/composables/useServerClock'
 import { daysBetween, formatDate, formatDayMonth, relativeDay } from '@/utils/dates'
 import { pad2, plural } from '@/utils/format'
 
-// The leads, daily tasks, name and town are the signed-in user's own; the projects, activity and
-// current clients are still sample data (see data/sample.js).
+// The leads, daily tasks, name and town are the signed-in user's own; the projects and current
+// clients are still sample data (see data/sample.js).
 const profile = computed(() => useProfileStore().profile)
-const { today, leads, directory, counts, failed, ready, followUps, overdue, isOverdue, clients, projects, activity } =
+const { today, leads, directory, counts, failed, ready, followUps, overdue, isOverdue, clients, projects } =
   useHomeData()
 
 // The welcome card: the town and work type come from the profile, the sentence from the leads'
@@ -330,9 +329,9 @@ const queue = computed(() => followUps.value.slice(0, 3))
       </div>
     </section>
 
-    <!-- Running projects, today's tasks and activity -->
+    <!-- Running projects and today's tasks -->
     <section class="grid gap-6 lg:grid-cols-12">
-      <div class="card lg:col-span-6">
+      <div class="card lg:col-span-8">
         <div class="card-head">
           <div>
             <p class="t-micro text-link">Projects</p>
@@ -371,11 +370,8 @@ const queue = computed(() => followUps.value.slice(0, 3))
         </ul>
       </div>
 
-      <div class="lg:col-span-3 [&>.card]:h-full">
+      <div class="lg:col-span-4 [&>.card]:h-full">
         <DailyTasksCard :today="clockDate" />
-      </div>
-      <div class="lg:col-span-3 [&>.card]:h-full">
-        <ActivityCard :activity="activity" />
       </div>
     </section>
 

@@ -905,3 +905,12 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision (owner): once saved, the owner's comments are always theirs; the name is shown locked. The invented sample comments were removed. Delete beside Reply was Claude's addition in the approved plan.
 - Reasoning: Only the owner can sign in, and a comment under another name could later pass for a real person's.
 - Consequences: Visitors' typed names need the server to accept `name` when pages become public.
+
+## Decision: Notifications behind the header bell replace Home's activity card
+
+- Status: Card removed 2026-12-13; the bell's page and notifications are planned, not built
+- Date: 2026-12-13
+- Context: Home's Activity card showed invented likes, comments and shares. The header already has a bell with a sample count.
+- Decision (owner): remove the card from Home for now, and record the bell and Laravel's built-in `notifications` table as the way to show this. The Notifications page, the built-in notifications and building them together with public pages were Claude's recommendation.
+- Reasoning: A like or comment is news to be read and opened, which needs read and unread; a card has neither. Laravel's notifications give both ready-made. The other way, querying `likes` and `comments` with a "last read at" column, is smaller but less flexible.
+- Consequences: Until others can like or comment, such a page would be empty, and the owner's own actions should not notify them. An unlike does not remove a sent notification by itself. Shares are not recorded anywhere.

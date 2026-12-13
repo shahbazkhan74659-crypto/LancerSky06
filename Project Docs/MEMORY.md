@@ -4,7 +4,15 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-13
 
-### Latest: likes and comments connected (read this first, then the sections below)
+### Latest: Activity card removed, notifications planned (read this first, then the sections below)
+
+1. The owner asked about Home's Activity card (all sample data) and whether a notification icon and page would be better.
+2. Owner removed the card from Home for now. Projects and daily tasks are 2/3 and 1/3. Nothing deleted.
+3. Planned, not built: the header bell, a Notifications page and Laravel's built-in `notifications` table; suggested together with public pages.
+
+Committed and pushed; no tests; not seen in a browser by Claude. Learning questions on database notifications given, not yet answered.
+
+### Before that: likes and comments connected
 
 1. The owner asked to connect the finished backend to both detail pages (plan approved).
 2. Owner's choices: **always post as myself** (name shown locked), and **remove the 54 sample comments**. Delete beside Reply was added by the plan.

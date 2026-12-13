@@ -4,6 +4,12 @@
 
 **Where things stand (2026-12-13, latest):** everything is committed and pushed, including likes and comments connected on both detail pages. Dev servers are running (Laravel 8000, Vite 5173), started by Claude.
 
+**Activity card and notifications (2026-12-13):**
+
+- [x] Activity card removed from Home; projects and daily tasks now 2/3 and 1/3 (its component and sample data are kept, unused). Not seen in a browser by Claude; committed and pushed.
+- [ ] Planned, with public pages: the header bell opens a Notifications page using Laravel's built-in `notifications` table (database channel), with a real unread badge.
+- [ ] Owner: learn the database channel (`via()`, `toArray()`, unread notifications, where to call `notify()` so your own like sends nothing).
+
 **Likes and comments on the screens (2026-12-13; plan approved):**
 
 - [x] Comment screens on the Blog reading page and the Library detail page (layout, comments list, dialog, blue owner avatar); committed and pushed.
