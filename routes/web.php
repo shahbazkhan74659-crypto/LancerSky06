@@ -10,6 +10,7 @@ use App\Http\Controllers\MeController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ServiceController;
+use App\Http\Controllers\WorkController;
 use Illuminate\Support\Facades\Route;
 
 // Everything is locked behind login unless it is listed as public here:
@@ -89,6 +90,18 @@ Route::prefix('api')->group(function () {
             Route::put('posts/{post}', 'update')->where('post', '[0-9]{1,18}');
             Route::delete('posts/{post}', 'destroy')->where('post', '[0-9]{1,18}');
             Route::get('posts/{post}/cover', 'cover')->where('post', '[0-9]{1,18}');
+        });
+
+        // The signed-in user's own Library works. Ids are digits only, as above. A change that
+        // carries a file is sent as a POST with `_method=PUT`.
+        Route::controller(WorkController::class)->group(function () {
+            Route::get('works', 'index');
+            Route::post('works', 'store');
+            Route::get('works/{work}', 'show')->where('work', '[0-9]{1,18}');
+            Route::put('works/{work}', 'update')->where('work', '[0-9]{1,18}');
+            Route::delete('works/{work}', 'destroy')->where('work', '[0-9]{1,18}');
+            Route::put('works/{work}/featured', 'feature')->where('work', '[0-9]{1,18}');
+            Route::get('works/{work}/file', 'file')->where('work', '[0-9]{1,18}');
         });
 
         // Keep this last in the group. An unknown API address answers 401 to

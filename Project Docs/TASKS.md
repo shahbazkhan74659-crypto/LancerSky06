@@ -2,14 +2,23 @@
 
 ## Active
 
-**Where things stand (2026-12-13, latest):** the header redesign (`70c0797`) and the Library list, add and edit screens (`a301db8`) are committed and pushed. **The detail page, the Share pop-up and these docs are committed and pushed too** (owner's request). Dev servers are running (Laravel 8000, Vite 5173).
+**Where things stand (2026-12-13, latest):** committed and pushed up to `23243d3` (header, Library screens, card click). **The Library backend and these docs are committed and pushed too** (owner's request). The `works` migration has run on `lancersky06`. Dev servers are running (Laravel 8000, Vite 5173).
 
 Waiting on the owner:
 
-- Browser check of the header and the three Library pages.
+- Whether to raise PHP's upload limits, then connect the Library screens.
+- Who may like and comment (public Library, client accounts or only the owner); likes and comments have no tables until then.
+- Browser check of the header and the Library pages.
 - Whether to install `simple-icons` for the official logos in the Share pop-up (the install was blocked; the marks are hand-drawn).
-- Before a Library backend: who may like and comment (public Library, client accounts or only the owner), and whether video files are stored or linked.
-- Next: the Library's backend or Blog mobile design.
+
+**Library backend (2026-12-13, one layer at a time):**
+
+- [x] `works` migration written (13 columns, approved by the owner); checked with `php -l`, `pint` and `migrate --pretend`. Run on `lancersky06` (owner), checked with `db:table`; committed and pushed.
+- [x] Model `Work` and `User::works()`; checked with `php -l`, `pint` and `model:show`; no tests; committed and pushed.
+- [x] Validation, `WorkFileService` and `WorkController` (plan approved); `php -l`, `pint` and a throwaway in-memory check (37 passed); no test files; committed and pushed.
+- [x] `WorkResource` and seven `api/works` routes (plan approved); `php -l`, `pint`, `route:list` and the throwaway check through the real routes (47 passed); committed and pushed.
+- [ ] On the owner's say-so: connecting the screens.
+- [ ] Before connecting: raise `upload_max_filesize` and `post_max_size` in `C:\php\php.ini` (ask first; it is outside the project).
 
 **Library screens (2026-12-13, frontend only; plans approved):**
 

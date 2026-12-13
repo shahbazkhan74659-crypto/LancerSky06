@@ -783,3 +783,21 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision (owner): icons for Copy link, Instagram, WhatsApp, X, Facebook and More (WhatsApp replaced Threads), in the app's square style. Claude used each site's public share address, the system share panel for More, and copy-then-open for Instagram, which offers websites no share page.
 - Reasoning: Plain links need no accounts, keys or third-party scripts. The `simple-icons` package was proposed for the logos, but its install was blocked, so the marks are simple drawings in the component.
 - Consequences: The logos are not the official ones. The link needs sign-in and points at the owner's computer, so nobody else can open it and no site can show a preview until the app is hosted and the Library is public.
+
+## Decision: Library works are one table, with the featured place as a column
+
+- Status: Table built and migrated 2026-12-13
+- Date: 2026-12-13
+- Context: The Library screens keep works in memory; the backend needs a table.
+- Decision (owner approved the 13 columns): one `works` table, one file per row, the file's path and details in the row, and `featured_position` (1 to 3) instead of a yes/no mark. Likes and comments are left out until it is decided who may like and comment.
+- Reasoning: The same pattern as `profile_position` on experiences: it keeps the order and lets the database refuse two works in one place.
+- Consequences: Allowed values, file rules and the limit of 3 are checked in Laravel. Deleting a row does not delete its file.
+
+## Decision: Library files are stored as uploaded, not redrawn
+
+- Status: Built 2026-12-13 (handlers, resource and routes; the screens are not connected)
+- Date: 2026-12-13
+- Context: Profile photos and blog covers are redrawn as JPEG, which has no transparency.
+- Decision (owner): keep Library images and videos exactly as uploaded, on the private disk, after checking the extension, the real content type and the size.
+- Reasoning: A transparent PNG logo stays transparent and nothing loses quality.
+- Consequences: Hidden data such as camera location stays in the file; this must be revisited before the Library is made public.

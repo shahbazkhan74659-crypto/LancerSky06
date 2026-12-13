@@ -74,6 +74,16 @@ class User extends Authenticatable
     }
 
     /**
+     * The user's Library works, newest first (the order the Library page shows).
+     *
+     * @return HasMany<Work, $this>
+     */
+    public function works(): HasMany
+    {
+        return $this->hasMany(Work::class)->latest()->latest('id');
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

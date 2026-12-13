@@ -4,9 +4,23 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-13
 
-**Latest: a Library card opens on a click anywhere** (the "View" button and menu item removed). The stretched link then covered the three-dot button (a class on `WorkMenu` is dropped because its root renders no element); fixed by a wrapper, and the button got a small bordered square. Compiles; not seen in a browser by Claude; committed and pushed.
+### Latest: Library backend (read this first, then the sections below)
 
-### Latest: Library detail page and Share (read this first, then the section below)
+1. **`works` table** (13 columns, owner approved), migrated on `lancersky06` at the owner's "run it".
+2. **`Work` model** and `User::works()`.
+3. **Validation, `WorkFileService`, `WorkController`** (plan approved). Owner chose to keep files exactly as uploaded, so PNG logos stay transparent.
+4. **`WorkResource` and seven `api/works` routes** (plan approved).
+5. Docs brought up to date. `PHASES.md` untouched.
+
+Checked with `php -l`, `pint`, `route:list` and a throwaway in-memory script (47 cases passed; its first run had 4 failures from the script's own routes being caught by the page catch-all). No test files; existing suites not run; **committed and pushed**.
+
+**Next:** connect the screens. `C:\php\php.ini` allows 2M per file and 8M per request, so ask before raising them. Likes and comments wait for the owner's decision on who may use them.
+
+Learning questions given, not yet answered: why a position and not `is_featured`; which unique index protects it; what happens to a file when its row is deleted; why `file_path` is not fillable; `$user->works` against `$user->works()`; why `UpdateWorkRequest` looks the work up first; why the old file is deleted after the save; what `lockForUpdate()` prevents when featuring; why the routes sit above the catch-all; what the digits `where` protects; why return a resource.
+
+**Also after the detail page:** a Library card now opens on a click anywhere (both "View" buttons removed; the covered three-dot button fixed and given a bordered square). Committed and pushed (`23243d3`).
+
+### Before that: Library detail page and Share
 
 1. **Detail page** (`/library/<id>`): Stitch prompt, then built from the design: the work large with its details, Like, Comment, Share; comments with likes and replies (2/3) and more work (1/3). Likes and comments are invented samples.
 2. **Comments:** a "Compose" button with no sample comments was built at the owner's words, then **reverted** at the owner's "no revert it". The comments are as first built.
