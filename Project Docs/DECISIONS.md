@@ -801,3 +801,21 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision (owner): keep Library images and videos exactly as uploaded, on the private disk, after checking the extension, the real content type and the size.
 - Reasoning: A transparent PNG logo stays transparent and nothing loses quality.
 - Consequences: Hidden data such as camera location stays in the file; this must be revisited before the Library is made public.
+
+## Decision: The connected Library starts empty, with likes and comments only shown
+
+- Status: Built 2026-12-13 (not yet checked by the owner)
+- Date: 2026-12-13
+- Context: The screens held 14 invented works, likes and comments in memory; only works have a table.
+- Decision (owner): start empty and delete the sample data and artworks; Like and Comment are shown but do nothing. PHP's upload limits were raised to 100M per file and 110M per request.
+- Reasoning: The owner wants only real work in the Library. Who may like and comment is not decided.
+- Consequences: The samples remain in Git history. The new PHP limits apply to every PHP project on this computer and must be set on the host.
+
+## Decision: Library sample works use stock photos and drawn logos, not Pinterest images
+
+- Status: Done 2026-12-13
+- Date: 2026-12-13
+- Context: The owner asked for 20 posts with images downloaded from Pinterest.
+- Decision (Claude, told to the owner): do not take Pinterest images. `WorkSeeder` draws ten logos with invented names and takes ten photos from picsum.photos.
+- Reasoning: The pictures belong to others, Pinterest does not allow automated downloading, and the Library presents works as the owner's own.
+- Consequences: No video samples (no video tool on this computer). The seeded works are removed only on the owner's say-so, and before the Library is shown to anyone.

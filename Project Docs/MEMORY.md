@@ -4,7 +4,18 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-13
 
-### Latest: Library backend (read this first, then the sections below)
+### Latest: Library connected, servers and seeding (read this first, then the sections below)
+
+1. **Screens connected to the backend** (plan approved): starts empty, sample files deleted, Like and Comment shown only.
+2. **PHP limits** raised to 100M / 110M (`php.ini.bak` kept). Claude's attempt to stop the owner's server was blocked by the permission check; the owner stopped it.
+3. **Servers:** later all were stopped at the owner's request and started fresh (8000 and 5173). `public/hot` stays behind when Vite is killed, so the app is blank until Vite runs.
+4. **Featured row:** the owner reported a single featured work spanning the full width; a change (2/3 with the newest beside it) was made, **reverted**, and the owner then said the original was correct (mark more works as featured).
+5. **20 sample works seeded** (`WorkSeeder`): 10 drawn logos, 10 picsum photos, 3 featured, no videos (no `ffmpeg`). Not from Pinterest (others' work, and against its terms). Remove only when asked.
+6. Docs brought up to date. `PHASES.md` untouched.
+
+Compiles; no test files; suites not run; **committed and pushed**.
+
+### Before that: Library backend
 
 1. **`works` table** (13 columns, owner approved), migrated on `lancersky06` at the owner's "run it".
 2. **`Work` model** and `User::works()`.

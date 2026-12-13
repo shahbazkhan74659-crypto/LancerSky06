@@ -1,6 +1,6 @@
 <script setup>
 // The one file of a work: a drop zone while there is none, then its preview with Replace and
-// Remove. Images up to 10 MB, MP4 video up to 100 MB. The file stays in the page.
+// Remove. Images up to 10 MB, MP4 video up to 100 MB. A picked file is sent on Save.
 import { computed, ref, useId, watch } from 'vue'
 
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -49,6 +49,7 @@ function accept(file) {
   } else {
     refused.value = ''
     media.value = {
+      file,
       url: URL.createObjectURL(file),
       isVideo: props.video,
       name: file.name,

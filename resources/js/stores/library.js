@@ -1,128 +1,121 @@
-// The works shown in the Library. Frontend only for now: sample entries held in memory, so
-// featuring, deleting, likes and comments last until the page is reloaded.
+// The signed-in user's Library works, read and saved on the server. A work has the server's
+// shape: id, scope, type, title, tagline, date, image, video (owner-only addresses, one of them
+// ''), fileName, fileSize, duration ('0:42' or '') and featuredPosition (1 to 3, or null).
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
-import { FEATURED_SAMPLE_IDS, SAMPLE_REACTIONS, WORK_SAMPLES } from '@/data/librarySamples'
-import { addDays, toISODate } from '@/utils/dates'
+import { errorInfo, http } from '@/lib/http'
+import { useAuthStore } from '@/stores/auth'
 
 export const FEATURED_MAX = 3
 
-// A picked file lives in the page as a blob: address until it is let go.
-export const release = (url) => url?.startsWith('blob:') && URL.revokeObjectURL(url)
+const API = '/api/works'
+const TEXT_FIELDS = ['scope', 'type', 'title', 'tagline']
 
-let nextCommentId = 1
-/** A comment or reply: { id, name, mine, date, text, liked, likes, replies }. */
-const comment = ({ name = '', mine = false, daysAgo = 0, text, replies = [] }) => ({
-  id: nextCommentId++,
-  name,
-  mine,
-  date: addDays(toISODate(), -daysAgo),
-  text,
-  liked: false,
-  likes: 0,
-  replies: replies.map(comment),
-})
+/** '1:18' as 78 seconds, the form the server takes. */
+const toSeconds = (duration) => {
+  const [minutes, seconds] = duration.split(':').map(Number)
+  return minutes * 60 + seconds
+}
 
-const reactions = (id) => ({
-  likes: SAMPLE_REACTIONS[id]?.likes ?? 0,
-  liked: false,
-  comments: (SAMPLE_REACTIONS[id]?.comments ?? []).map(comment),
-})
+/** A failed call in one shape, and a fresh CSRF cookie when the old one expired. */
+async function failed(failure) {
+  const error = errorInfo(failure)
+  if (error.status === 419) await http.get('/api/me').catch(() => {})
+  const message =
+    error.status === 0
+      ? 'The server could not be reached.'
+      : error.status === 419
+        ? 'Your session was refreshed. Please try again.'
+        : error.status === 413
+          ? 'The file is too large for the server.'
+          : error.message || 'Something went wrong. Please try again.'
+  const fieldErrors = error.status === 413 ? { file: message } : error.fieldErrors
+  return { ok: false, status: error.status, error: message, fieldErrors }
+}
 
 export const useLibraryStore = defineStore('library', () => {
-  const items = ref(WORK_SAMPLES.map((work) => ({ ...work, ...reactions(work.id) })))
-  const featuredIds = ref([...FEATURED_SAMPLE_IDS])
+  const items = ref([])
+  /** 'idle' before the first load, then 'loading', 'ready' or 'error'. */
+  const status = ref('idle')
+  /** The account the stored works belong to. */
+  const loadedFor = ref(null)
 
   /** In the order they were marked. */
   const featured = computed(() =>
-    featuredIds.value.map((id) => items.value.find((work) => work.id === id)).filter(Boolean),
+    items.value
+      .filter((work) => work.featuredPosition)
+      .sort((a, b) => a.featuredPosition - b.featuredPosition),
   )
 
-  const isFeatured = (id) => featuredIds.value.includes(id)
-
-  /** Marks or unmarks a work. False when the limit is reached and nothing changed. */
-  function toggleFeatured(id) {
-    if (isFeatured(id)) {
-      featuredIds.value = featuredIds.value.filter((entry) => entry !== id)
-    } else if (featuredIds.value.length < FEATURED_MAX) {
-      featuredIds.value = [...featuredIds.value, id]
-    } else {
-      return false
-    }
-    return true
-  }
-
-  // Ids are numbers here but strings in an address, so they are compared as text.
+  // Ids are numbers from the server but strings in an address, so they are compared as text.
   const byId = (id) => items.value.find((work) => String(work.id) === String(id))
 
-  /**
-   * Add (no id) or change. `media` is what the form holds:
-   * { url, isVideo, name, size, duration }. A new work is dated today and is not featured.
-   */
-  function save(id, { scope, type, title, tagline, media }) {
-    const old = byId(id)
-    const kept = old && media.url === (old.video || old.image)
-    const file = kept
-      ? {}
-      : {
-          image: media.isVideo ? '' : media.url,
-          video: media.isVideo ? media.url : '',
-          fileName: media.name,
-          fileSize: media.size,
-          duration: media.duration,
-        }
-    if (old && !kept) release(old.video || old.image)
-
-    const work = {
-      ...(old ?? {
-        id: Math.max(0, ...items.value.map((entry) => entry.id)) + 1,
-        date: toISODate(),
-        likes: 0,
-        liked: false,
-        comments: [],
-      }),
-      ...file,
-      scope,
-      type,
-      title,
-      tagline,
+  /** Never throws. What is already stored stays on screen while it refreshes. */
+  async function load() {
+    const userId = useAuthStore().user?.id ?? null
+    if (loadedFor.value !== userId) items.value = []
+    status.value = 'loading'
+    try {
+      const response = await http.get(API)
+      items.value = response.data
+      loadedFor.value = userId
+      status.value = 'ready'
+    } catch {
+      status.value = 'error'
     }
-    items.value = old
-      ? items.value.map((entry) => (entry.id === old.id ? work : entry))
-      : [work, ...items.value]
-    return work
   }
 
-  function remove(id) {
-    const gone = byId(id)
-    release(gone?.video || gone?.image)
+  /**
+   * Add (no id) or change. `file` is only given when a new one was picked. Sent as a multipart
+   * POST; PHP does not read files from a real PUT, so a change says it is one with `_method`.
+   * { ok: true, work } or { ok: false, error, fieldErrors }.
+   */
+  async function save(id, data, { file = null, duration = '', onProgress } = {}) {
+    const body = new FormData()
+    if (id) body.append('_method', 'PUT')
+    for (const name of TEXT_FIELDS) body.append(name, data[name])
+    if (file) {
+      body.append('file', file)
+      if (duration) body.append('duration', toSeconds(duration))
+    }
+
+    try {
+      const response = await http.post(id ? `${API}/${id}` : API, body, {
+        onUploadProgress: (event) => onProgress?.(event.progress ?? 0),
+      })
+      const saved = response.data
+      const at = items.value.findIndex((work) => work.id === saved.id)
+      if (at === -1) items.value.unshift(saved)
+      else items.value[at] = saved
+      return { ok: true, work: saved }
+    } catch (failure) {
+      return failed(failure)
+    }
+  }
+
+  async function remove(id) {
+    try {
+      await http.delete(`${API}/${id}`)
+    } catch (failure) {
+      // Already gone is as good as deleted.
+      if (failure?.response?.status !== 404) return failed(failure)
+    }
     items.value = items.value.filter((work) => work.id !== id)
-    featuredIds.value = featuredIds.value.filter((entry) => entry !== id)
+    await load() // the featured places after it have moved up
+    return { ok: true }
   }
 
-  /** Likes or unlikes a work, a comment or a reply. */
-  function toggleLike(entry) {
-    entry.liked = !entry.liked
-    entry.likes += entry.liked ? 1 : -1
+  /** Mark or unmark. The server keeps the limit and the places, so the list is read again. */
+  async function toggleFeatured(id) {
+    try {
+      await http.put(`${API}/${id}/featured`, { featured: !byId(id)?.featuredPosition })
+    } catch (failure) {
+      return failed(failure)
+    }
+    await load()
+    return { ok: true }
   }
 
-  /** The owner's comment, or their reply to `parent`. */
-  function addComment(work, text, parent = null) {
-    const entry = comment({ mine: true, text })
-    if (parent) parent.replies.push(entry)
-    else work.comments.unshift(entry)
-  }
-
-  return {
-    items,
-    featured,
-    byId,
-    isFeatured,
-    toggleFeatured,
-    save,
-    remove,
-    toggleLike,
-    addComment,
-  }
+  return { items, status, featured, byId, load, save, remove, toggleFeatured }
 })

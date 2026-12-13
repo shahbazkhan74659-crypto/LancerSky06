@@ -1,6 +1,7 @@
 <script setup>
 // Add a work (/library/new) and edit one (/library/<id>/edit): the same page. Errors appear only
-// after Save is pressed, then follow what is filled in. Frontend only: see stores/library.js.
+// after Save is pressed, then follow what is filled in; what the server refuses shows under the
+// matching field. Saving goes through stores/library.js.
 import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue'
 
 import WorkUpload from '@/components/library/WorkUpload.vue'
@@ -13,7 +14,7 @@ import SegmentedControl from '@/components/ui/SegmentedControl.vue'
 import { useGoBack } from '@/composables/useGoBack'
 import { useToast } from '@/composables/useToast'
 import { WORK_TYPES } from '@/data/constants'
-import { release, useLibraryStore } from '@/stores/library'
+import { useLibraryStore } from '@/stores/library'
 import { plural } from '@/utils/format'
 
 const LIMIT = { title: 80, tagline: 120 }
@@ -67,9 +68,19 @@ const loaded = snapshot()
 const dirty = computed(() => snapshot() !== loaded)
 
 const attempted = ref(false)
+// What the server refused on the last Save, by field; cleared as soon as the form changes.
+const serverErrors = ref({})
+watch(
+  () => [form.scope, form.type, form.title, form.tagline, form.media?.url],
+  () => (serverErrors.value = {}),
+)
 const errors = computed(() => {
   if (!attempted.value) return {}
+  const { title, tagline, file: media } = serverErrors.value
   const found = {}
+  if (title) found.title = title
+  if (tagline) found.tagline = tagline
+  if (media) found.media = media
   if (!form.title.trim()) found.title = 'Give the work a title.'
   if (!form.tagline.trim()) found.tagline = 'Add a tagline.'
   if (!form.media) found.media = 'Add a file.'
@@ -77,37 +88,52 @@ const errors = computed(() => {
 })
 const problems = computed(() => Object.keys(errors.value).length)
 
-// Files picked here and never saved are let go.
-let saved = false
-const letGo = (url) => url !== sourceUrl && release(url)
+// A picked file is previewed from a blob: address, let go when it is no longer shown.
+const letGo = (url) => url?.startsWith('blob:') && URL.revokeObjectURL(url)
 watch(
   () => form.media?.url,
   (url, previous) => letGo(previous),
 )
-onBeforeUnmount(() => {
-  if (!saved) letGo(form.media?.url)
-})
+onBeforeUnmount(() => letGo(form.media?.url))
 
 const formElement = ref(null)
+const saving = ref(false)
+const progress = ref(0) // how much of the upload has been sent, 0 to 1
+
+async function showFirstProblem() {
+  await nextTick()
+  const first = formElement.value.querySelector('[aria-invalid="true"], [data-invalid]')
+  first?.focus({ preventScroll: true })
+  first?.scrollIntoView({ block: 'center' })
+}
 
 async function save() {
-  if (saved) return
+  if (saving.value) return
   attempted.value = true
-  if (problems.value) {
-    await nextTick()
-    const first = formElement.value.querySelector('[aria-invalid="true"], [data-invalid]')
-    first?.focus({ preventScroll: true })
-    first?.scrollIntoView({ block: 'center' })
-    return
+  if (problems.value) return showFirstProblem()
+
+  saving.value = true
+  progress.value = 0
+  const result = await store.save(
+    source?.id ?? null,
+    {
+      scope: form.scope,
+      type: form.type,
+      title: form.title.trim(),
+      tagline: form.tagline.trim(),
+    },
+    {
+      file: form.media.file,
+      duration: form.media.duration,
+      onProgress: (sent) => (progress.value = sent),
+    },
+  )
+  saving.value = false
+  if (!result.ok) {
+    toast.error(result.error)
+    serverErrors.value = result.fieldErrors
+    return showFirstProblem()
   }
-  saved = true
-  store.save(source?.id ?? null, {
-    scope: form.scope,
-    type: form.type,
-    title: form.title.trim(),
-    tagline: form.tagline.trim(),
-    media: { ...form.media },
-  })
   toast.success('Work saved')
   goBack()
 }
@@ -189,8 +215,10 @@ async function save() {
           </p>
         </div>
         <div class="flex flex-wrap gap-3">
-          <BaseButton size="sm" @click="goBack">Cancel</BaseButton>
-          <BaseButton variant="primary" size="sm" icon="save" type="submit">Save work</BaseButton>
+          <BaseButton size="sm" :disabled="saving" @click="goBack">Cancel</BaseButton>
+          <BaseButton variant="primary" size="sm" icon="save" type="submit" :loading="saving">{{
+            saving && form.media?.file ? `Uploading ${Math.round(progress * 100)}%` : 'Save work'
+          }}</BaseButton>
         </div>
       </div>
     </div>

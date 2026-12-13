@@ -1,7 +1,7 @@
 <script setup>
 // The owner's portfolio: up to three featured works, then every other work as equal cards.
 // While filtering or searching, the Featured row is hidden and the grid shows every match, so
-// no work is ever on the page twice. Sample data for now (stores/library.js).
+// no work is ever on the page twice. The works come from the server (stores/library.js).
 import { computed, ref, watch } from 'vue'
 
 import WorkCard from '@/components/library/WorkCard.vue'
@@ -11,7 +11,7 @@ import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
 import { useToast } from '@/composables/useToast'
-import { FEATURED_MAX, useLibraryStore } from '@/stores/library'
+import { useLibraryStore } from '@/stores/library'
 
 const PAGE = 9
 const TYPES = [
@@ -31,12 +31,13 @@ const SORTS = [
   { value: 'title', label: 'Title A to Z' },
 ]
 const ORDER = {
-  newest: (a, b) => b.date.localeCompare(a.date),
-  oldest: (a, b) => a.date.localeCompare(b.date),
+  newest: (a, b) => b.date.localeCompare(a.date) || b.id - a.id,
+  oldest: (a, b) => a.date.localeCompare(b.date) || a.id - b.id,
   title: (a, b) => a.title.localeCompare(b.title),
 }
 
 const store = useLibraryStore()
+store.load()
 const toast = useToast()
 
 const type = ref('all')
@@ -67,7 +68,7 @@ const matches = computed(() => {
         (type.value === 'all' || work.type === type.value) &&
         (scope.value === 'all' || work.scope === scope.value) &&
         (!term || `${work.title} ${work.tagline}`.toLowerCase().includes(term)) &&
-        (filtering.value || !store.isFeatured(work.id)),
+        (filtering.value || !work.featuredPosition),
     )
     .sort(ORDER[sort.value])
 })
@@ -79,15 +80,19 @@ function reset() {
   search.value = ''
 }
 
-function feature(work) {
-  if (!store.toggleFeatured(work.id)) {
-    toast.info(`Only ${FEATURED_MAX} works can be featured. Unfeature one first.`)
-  }
+async function feature(work) {
+  const result = await store.toggleFeatured(work.id)
+  if (!result.ok) toast.error(result.error)
 }
 
 const doomed = ref(null)
-function confirmDelete() {
-  store.remove(doomed.value.id)
+const deleting = ref(false)
+async function confirmDelete() {
+  if (deleting.value) return
+  deleting.value = true
+  const result = await store.remove(doomed.value.id)
+  deleting.value = false
+  if (!result.ok) return toast.error(result.error)
   doomed.value = null
   toast.success('Work deleted')
 }
@@ -129,7 +134,25 @@ function confirmDelete() {
     </div>
 
     <EmptyState
-      v-if="!store.items.length"
+      v-if="store.status === 'error' && !store.items.length"
+      icon="cloud_off"
+      eyebrow="Not loaded"
+      title="Your works could not be loaded"
+      message="Check your connection and try again."
+    >
+      <BaseButton variant="primary" @click="store.load()">Try again</BaseButton>
+    </EmptyState>
+
+    <p
+      v-else-if="!store.items.length && store.status !== 'ready'"
+      class="t-label text-muted"
+      role="status"
+    >
+      Loading your works…
+    </p>
+
+    <EmptyState
+      v-else-if="!store.items.length"
       icon="add_photo_alternate"
       title="No work yet"
       message="Your logos, thumbnails and videos will show here."
@@ -189,7 +212,7 @@ function confirmDelete() {
           <li v-for="work in visible" :key="work.id" class="min-w-0">
             <WorkCard
               :work="work"
-              :featured="store.isFeatured(work.id)"
+              :featured="!!work.featuredPosition"
               @feature="feature(work)"
               @delete="doomed = work"
             />
@@ -204,7 +227,8 @@ function confirmDelete() {
     <ConfirmDialog
       :open="!!doomed"
       :title="`Delete ${doomed?.title}?`"
-      message="It leaves the Library. This is sample data, so a reload brings it back."
+      message="The work and its file are deleted. This cannot be undone."
+      :busy="deleting"
       @confirm="confirmDelete"
       @cancel="doomed = null"
     />

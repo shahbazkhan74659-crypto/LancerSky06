@@ -83,10 +83,13 @@ async function knownPost(to) {
   return store.status === 'ready' && store.byId(to.params.id) ? true : { name: 'blog' }
 }
 
-// A work address with an unknown id goes back to the Library.
-function knownWork(to) {
+// A work address with an unknown id goes back to the Library, and so does one opened while the
+// works cannot be loaded (the Library then says so and offers to try again).
+async function knownWork(to) {
   if (!useAuthStore().isSignedIn) return true // the lock below handles it
-  return useLibraryStore().byId(to.params.id) ? true : { name: 'library' }
+  const store = useLibraryStore()
+  await store.load()
+  return store.status === 'ready' && store.byId(to.params.id) ? true : { name: 'library' }
 }
 
 export const routes = [

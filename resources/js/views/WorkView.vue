@@ -1,7 +1,7 @@
 <script setup>
 // One work (/library/<id>): the work large with its details beside it, then the comments and
 // other work to look at. The router has checked that the id exists.
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import ShareMenu from '@/components/library/ShareMenu.vue'
@@ -26,7 +26,6 @@ const store = useLibraryStore()
 const profile = useProfileStore()
 
 const work = computed(() => store.byId(props.id))
-const comments = ref(null)
 
 // The same type first, then the newest.
 const more = computed(() =>
@@ -79,16 +78,9 @@ const more = computed(() =>
         </div>
 
         <div class="grid grid-cols-3 gap-2 border-t border-rule pt-4">
-          <BaseButton
-            size="sm"
-            :variant="work.liked ? 'primary' : 'neutral'"
-            :aria-pressed="work.liked"
-            @click="store.toggleLike(work)"
-            >Like {{ work.likes }}</BaseButton
-          >
-          <BaseButton size="sm" @click="comments.focus()"
-            >Comment {{ comments?.total ?? 0 }}</BaseButton
-          >
+          <!-- Likes and comments are not stored yet, so these two only show. -->
+          <BaseButton size="sm">Like 0</BaseButton>
+          <BaseButton size="sm">Comment 0</BaseButton>
           <ShareMenu :title="work.title">
             <BaseButton size="sm" icon="share">Share</BaseButton>
           </ShareMenu>
@@ -97,7 +89,7 @@ const more = computed(() =>
     </div>
 
     <div class="grid items-start gap-6 lg:grid-cols-12">
-      <WorkComments ref="comments" :work="work" class="lg:col-span-8" />
+      <WorkComments class="lg:col-span-8" />
 
       <aside class="card lg:col-span-4" aria-labelledby="more-work">
         <SectionHead id="more-work" title="More work" />

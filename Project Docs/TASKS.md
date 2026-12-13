@@ -2,13 +2,12 @@
 
 ## Active
 
-**Where things stand (2026-12-13, latest):** committed and pushed up to `23243d3` (header, Library screens, card click). **The Library backend and these docs are committed and pushed too** (owner's request). The `works` migration has run on `lancersky06`. Dev servers are running (Laravel 8000, Vite 5173).
+**Where things stand (2026-12-13, latest):** everything is committed and pushed (header, Library screens and backend, the connected screens, `WorkSeeder` and these docs). The database `lancersky06` holds 20 seeded works. Dev servers are running (Laravel 8000, Vite 5173), started by Claude with the new PHP limits.
 
 Waiting on the owner:
 
-- Whether to raise PHP's upload limits, then connect the Library screens.
+- Browser check of the header and the connected Library (list, add, edit, detail, Share).
 - Who may like and comment (public Library, client accounts or only the owner); likes and comments have no tables until then.
-- Browser check of the header and the Library pages.
 - Whether to install `simple-icons` for the official logos in the Share pop-up (the install was blocked; the marks are hand-drawn).
 
 **Library backend (2026-12-13, one layer at a time):**
@@ -17,8 +16,13 @@ Waiting on the owner:
 - [x] Model `Work` and `User::works()`; checked with `php -l`, `pint` and `model:show`; no tests; committed and pushed.
 - [x] Validation, `WorkFileService` and `WorkController` (plan approved); `php -l`, `pint` and a throwaway in-memory check (37 passed); no test files; committed and pushed.
 - [x] `WorkResource` and seven `api/works` routes (plan approved); `php -l`, `pint`, `route:list` and the throwaway check through the real routes (47 passed); committed and pushed.
-- [ ] On the owner's say-so: connecting the screens.
-- [ ] Before connecting: raise `upload_max_filesize` and `post_max_size` in `C:\php\php.ini` (ask first; it is outside the project).
+- [x] Screens connected end to end (plan approved); sample data and artworks deleted; Like and Comment shown only; compiles; no tests; committed and pushed.
+- [x] A change keeping a single featured work at 2/3 width, with the newest works beside it, was made (owner's screenshot) and then **reverted** at the owner's word.
+- [x] 20 sample works seeded with `WorkSeeder` (owner's request): 10 drawn logos, 10 picsum.photos thumbnails, 3 featured, no videos; committed and pushed.
+- [ ] Remove the seeded works when the owner asks (ids in `storage/app/private/seeded-works.json`).
+- [ ] Owner's browser check: add a PNG logo, a thumbnail and an MP4, reload, edit, replace, feature, delete, a refused file.
+- [x] PHP limits raised (100M, 110M; `php.ini.bak` kept).
+- [x] Laravel server restarted with the new limits (the owner stopped the old one; later all servers were stopped and started fresh at the owner's request).
 
 **Library screens (2026-12-13, frontend only; plans approved):**
 
@@ -104,7 +108,6 @@ Waiting on the owner:
 Waiting on the owner:
 
 - Browser check of the connected Clients pages (see below).
-- Whether to commit and push.
 - Next feature: Home's inert lead buttons, permanent lead tests, or Library.
 
 **Leads database (2026-12-11, owner's request; built, migrated on `lancersky06`, committed and pushed as `4b9ec76` and `184bb68`):**
