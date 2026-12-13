@@ -19,7 +19,8 @@
 - [x] `tests/Feature/PostTest.php` added; passed on in-memory SQLite and, before the fixes, on PostgreSQL (46 of 46). Full PHP suite after the fixes: 192 passed.
 - [x] Real HTTP run on four servers against the throwaway database `lancersky06_posttest` with separate storage (login, CSRF, uploads, simultaneous requests); `lancersky06` was not written to.
 - [x] Fixed: cover files left behind by simultaneous saves; text after a NUL character silently lost. HTTP run repeated: no failures.
-- [ ] Decide: leads (and possibly other forms) have the same NUL problem; an upload over `post_max_size` (8 MB) answers with a raw PHP warning (set `display_errors` off when hosting).
+- [x] NUL characters removed app-wide (`RemoveNulCharacters`, owner's request); `tests/Feature/NulCharacterTest.php`; PHP suite 196 passed. Committed and pushed.
+- [ ] Decide: an upload over `post_max_size` (8 MB) answers with a raw PHP warning (set `display_errors` off when hosting).
 - [x] `lancersky06_posttest` dropped (owner's say-so, 2026-12-13).
 - JavaScript tests not run. Committed and pushed.
 
@@ -43,7 +44,7 @@ Waiting on the owner:
 - [x] `tests/Feature/LeadTest.php` (47 tests) added; passes on in-memory SQLite and on PostgreSQL. Full PHP suite: 144 passed.
 - [x] Real HTTP run against the throwaway database `lancersky06_leadtest` (login, CSRF, whole lead lifecycle, 20 simultaneous saves): 28 of 29 checks passed. `lancersky06` was not written to.
 - [x] Fixed (2026-12-12): a follow-up date in year 0000 gave a server error (500); add and edit now refuse dates before 2000. A test case was added; the lead tests pass (48) after the fix.
-- [ ] Decide: a NUL character silently cuts off the text after it; two simultaneous "Mark done" requests can write two timeline entries; "today" for follow-ups is UTC, not India's date; the newest lead's `LD` number is reused after it is deleted.
+- [ ] Decide: (the NUL problem was fixed on 2026-12-13) two simultaneous "Mark done" requests can write two timeline entries; "today" for follow-ups is UTC, not India's date; the newest lead's `LD` number is reused after it is deleted.
 - [x] `lancersky06_leadtest` dropped (owner's say-so, 2026-12-12).
 - [ ] Screens with the backend in a browser (not part of this run); JS tests not run.
 

@@ -717,5 +717,14 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision (owner): build cover upload together with connecting the screens; remove only the Blog's sample data (posts and cover pictures); Home's samples stay until those features exist. The controller does each post action itself, with no handler class.
 - Reasoning: Without upload a chosen cover would silently be lost. Covers follow the profile photo: redrawn, stored privately, readable only by the owner. One multipart request saves the text and the image together, so no half-saved post exists; PHP reads files only from a POST, hence `_method=PUT`.
 - Consequences: `PostCoverService` and `AvatarService` are nearly the same and could be merged. Publishing posts to other people would need a new access rule for covers. Files are not removed when a user row is deleted. The removed pictures remain in Git history.
-- Change (2026-12-13, after testing): saving and deleting a post lock its row in a transaction and read it again. Without this, saves at the same moment each replaced the same old cover and left files behind. The image is redrawn before the lock, so it is held briefly. NUL characters are removed in `StorePostRequest`; doing this for every form is not decided.
+- Change (2026-12-13, after testing): saving and deleting a post lock its row in a transaction and read it again. Without this, saves at the same moment each replaced the same old cover and left files behind. The image is redrawn before the lock, so it is held briefly. NUL characters were first removed in `StorePostRequest`; see the next decision.
 - Change (owner, later the same day): the nine old sample posts were put into the database by a seeder, so the Blog has content during development. The SVG covers were rendered to PNG, because the server accepts only JPG and PNG.
+
+## Decision: NUL characters are removed from all input by one global middleware
+
+- Status: Built 2026-12-13
+- Date: 2026-12-13
+- Context: PostgreSQL silently dropped the text after a NUL character. It was found on the Blog and also affected leads and other forms.
+- Decision (owner: fix it everywhere): `RemoveNulCharacters` cleans every request before trimming and validation. Passwords are left as typed, and a new password containing a NUL is refused.
+- Reasoning: One place covers present and future forms; cleaning in each Form Request would be forgotten. Changing a password's characters could make a wrong one match, and bcrypt cannot hash a NUL.
+- Consequences: No field can hold a NUL. Text cut off before this change cannot be recovered.

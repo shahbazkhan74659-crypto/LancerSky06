@@ -20,11 +20,12 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
-     * What a new password must satisfy. 72 is the most bcrypt reads.
+     * What a new password must satisfy. 72 is the most bcrypt reads, and it cannot take a NUL
+     * character at all.
      *
      * @var array<int, string>
      */
-    public const PASSWORD_RULES = ['required', 'string', 'min:10', 'max:72'];
+    public const PASSWORD_RULES = ['required', 'string', 'min:10', 'max:72', 'not_regex:/\x00/'];
 
     /**
      * @return HasOne<Profile, $this>

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\RemoveNulCharacters;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -11,6 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Runs before Laravel's own trimming, so every controller sees clean text.
+        $middleware->prepend(RemoveNulCharacters::class);
+
         // Guests are sent to the sign-in screens; the JSON API answers 401 instead.
         $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : '/login');
     })
