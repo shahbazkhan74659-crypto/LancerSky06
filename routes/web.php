@@ -7,6 +7,7 @@ use App\Http\Controllers\ExperienceImageController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\LeadNoteController;
 use App\Http\Controllers\MeController;
+use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ServiceController;
 use Illuminate\Support\Facades\Route;
@@ -79,6 +80,15 @@ Route::prefix('api')->group(function () {
             Route::post('leads/{lead}/follow-up/done', 'completeFollowUp')->where('lead', '[0-9]{1,18}');
         });
         Route::post('leads/{lead}/notes', [LeadNoteController::class, 'store'])->where('lead', '[0-9]{1,18}');
+
+        // The signed-in user's own blog posts. Ids are digits only, as above.
+        Route::controller(PostController::class)->group(function () {
+            Route::get('posts', 'index');
+            Route::post('posts', 'store');
+            Route::get('posts/{post}', 'show')->where('post', '[0-9]{1,18}');
+            Route::put('posts/{post}', 'update')->where('post', '[0-9]{1,18}');
+            Route::delete('posts/{post}', 'destroy')->where('post', '[0-9]{1,18}');
+        });
 
         // Keep this last in the group. An unknown API address answers 401 to
         // guests, like every other locked address, and 404 once signed in.

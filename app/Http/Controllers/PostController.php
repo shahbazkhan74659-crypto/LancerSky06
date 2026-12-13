@@ -4,9 +4,10 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StorePostRequest;
 use App\Http\Requests\UpdatePostRequest;
+use App\Http\Resources\PostResource;
 use App\Models\Post;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 
 /**
@@ -15,35 +16,30 @@ use Illuminate\Http\Response;
  */
 class PostController extends Controller
 {
-    /**
-     * All of them, newest post date first.
-     *
-     * @return Collection<int, Post>
-     */
-    public function index(Request $request): Collection
+    /** All of them, newest post date first. */
+    public function index(Request $request): AnonymousResourceCollection
     {
-        return $request->user()->posts()->get();
+        return PostResource::collection($request->user()->posts()->get());
     }
 
-    public function show(Request $request, int $post): Post
+    public function show(Request $request, int $post): PostResource
     {
-        return $this->own($request, $post);
+        return new PostResource($this->own($request, $post));
     }
 
-    /** Laravel answers 201 for a model that was just created. */
-    public function store(StorePostRequest $request): Post
+    /** Laravel answers 201 for a resource that was just created. */
+    public function store(StorePostRequest $request): PostResource
     {
-        // `refresh` loads the columns the database filled in, such as an empty cover path.
-        return $request->user()->posts()->create($request->columns())->refresh();
+        return new PostResource($request->user()->posts()->create($request->columns()));
     }
 
     /** The request looks the post up itself, so a stranger's id fails before validation. */
-    public function update(UpdatePostRequest $request): Post
+    public function update(UpdatePostRequest $request): PostResource
     {
         $post = $request->ownPost();
         $post->update($request->columns());
 
-        return $post;
+        return new PostResource($post);
     }
 
     public function destroy(Request $request, int $post): Response

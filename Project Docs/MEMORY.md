@@ -11,6 +11,8 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 - **Blog validation and controller built** (plan approved): `StorePostRequest`, `UpdatePostRequest`, `PostController`; checked on a throwaway in-memory SQLite database; no test files; committed and pushed. Next: `PostResource` and routes. Learning questions given, not yet answered: why `body` needs `nullable` beside `required_if`; what `validated()` leaves out; why a request method named `post()` would clash; write `PostResource::toArray()`.
 
+- **Blog resource and routes built** (plan approved): `PostResource`, five `api/posts` routes; checked over HTTP on a throwaway in-memory database; no test files; committed and pushed. Next: connect the Blog screens (`stores/posts.js`, reading time), then cover upload. Learning questions given, not yet answered: why the catch-all stays last; what the digits `where` protects; why a guest gets 401 and no redirect; rewrite the routes with `apiResource`.
+
 ## 2026-12-12
 
 ### The whole day, in order (read this first; the notes below it are older where they disagree)
