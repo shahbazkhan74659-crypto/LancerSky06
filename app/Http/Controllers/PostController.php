@@ -6,9 +6,15 @@ use App\Http\Requests\StorePostRequest;
 use App\Http\Requests\UpdatePostRequest;
 use App\Http\Resources\PostResource;
 use App\Models\Post;
+use App\Services\PostCoverService;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
+use Throwable;
 
 /**
  * The signed-in user's blog posts. An id is only ever looked up among that user's own rows,
@@ -16,6 +22,8 @@ use Illuminate\Http\Response;
  */
 class PostController extends Controller
 {
+    public function __construct(private readonly PostCoverService $covers) {}
+
     /** All of them, newest post date first. */
     public function index(Request $request): AnonymousResourceCollection
     {
@@ -30,23 +38,82 @@ class PostController extends Controller
     /** Laravel answers 201 for a resource that was just created. */
     public function store(StorePostRequest $request): PostResource
     {
-        return new PostResource($request->user()->posts()->create($request->columns()));
+        $post = $request->user()->posts()->make($request->columns());
+        $this->save($post, $request);
+
+        return new PostResource($post);
     }
 
     /** The request looks the post up itself, so a stranger's id fails before validation. */
     public function update(UpdatePostRequest $request): PostResource
     {
         $post = $request->ownPost();
-        $post->update($request->columns());
+        $post->fill($request->columns());
+        $this->save($post, $request);
 
         return new PostResource($post);
     }
 
     public function destroy(Request $request, int $post): Response
     {
-        $this->own($request, $post)->delete();
+        $post = $this->own($request, $post);
+        $post->delete();
+        $this->covers->delete($post->cover_path);
 
         return response()->noContent();
+    }
+
+    /** The post's cover, to its owner only. */
+    public function cover(Request $request, int $post): StreamedResponse
+    {
+        $path = $this->own($request, $post)->cover_path;
+        $disk = Storage::disk('local');
+
+        abort_if($path === null || ! $disk->exists($path), 404);
+
+        return $disk->response($path, null, [
+            'Cache-Control' => 'private, max-age=86400',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    /**
+     * Save the filled post with its new or removed cover. The old file is deleted only after
+     * the row is saved, and a new one is deleted again if saving fails.
+     */
+    private function save(Post $post, StorePostRequest $request): void
+    {
+        $newCover = null;
+
+        if ($request->hasFile('cover')) {
+            try {
+                $newCover = $this->covers->store($request->file('cover'), $request->user()->id);
+            } catch (RuntimeException) {
+                throw ValidationException::withMessages([
+                    'cover' => 'That image could not be read. Use a JPG or PNG file.',
+                ]);
+            }
+        }
+
+        $oldCover = $post->cover_path;
+
+        if ($newCover !== null) {
+            $post->cover_path = $newCover;
+        } elseif ($request->boolean('remove_cover')) {
+            $post->cover_path = null;
+        }
+
+        try {
+            $post->save();
+        } catch (Throwable $failure) {
+            $this->covers->delete($newCover);
+
+            throw $failure;
+        }
+
+        if ($oldCover !== $post->cover_path) {
+            $this->covers->delete($oldCover);
+        }
     }
 
     /** One of the signed-in user's posts, or 404. */

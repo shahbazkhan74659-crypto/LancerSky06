@@ -8,16 +8,17 @@
 - [x] Model `Post` and `User::posts()` (plan approved; checked with `php -l`, `pint` and `model:show`; no tests). Committed and pushed.
 - [x] Validation (`StorePostRequest`, `UpdatePostRequest`) and `PostController` (plan approved; `php -l`, `pint` and a throwaway in-memory check; no test files). Committed and pushed.
 - [x] `PostResource` and five `api/posts` routes (plan approved; `php -l`, `pint`, `route:list` and a throwaway HTTP check; no test files; existing suite not run). Committed and pushed.
-- [ ] Cover image upload.
-- [ ] Connect the three Blog screens (`stores/posts.js`).
+- [x] Cover image upload (`PostCoverService`, `GET api/posts/{id}/cover`) and the three screens connected (`stores/posts.js`, router guard, loading and error states); the Blog's sample posts and seven cover pictures removed (plan approved; owner chose Blog-only removal and cover upload). Checked with `pint`, a throwaway in-memory run with a fake disk, and a throwaway build. No test files; suites not run; **not seen in a browser; not committed**.
+- [ ] Owner's browser check: a draft with a cover, reload, edit, publish, remove the cover, delete.
+- [ ] Later: Blog mobile design; permanent tests, if wanted.
 
-**State at the end of 2026-12-12 (latest):** the Clients backend is tested and its one server error fixed (committed and pushed as `16da3ec`). The three Blog screens are built, frontend only, and committed and pushed (the "Not committed" notes on the Blog items below are from before that). Dev servers are running (Laravel 8000, Vite 5174).
+**State on 2026-12-13 (latest):** the Blog is built end to end; the latest step (covers and connected screens) is not committed. Dev servers are running (Laravel 8000, Vite 5173).
 
 Waiting on the owner:
 
-- Browser check of `/blog`, `/blog/new` and `/blog/<id>` in light and dark.
-- (The Blog work was committed and pushed at the owner's word.)
-- Next feature: Blog backend, Blog mobile design, or Library.
+- Browser check of `/blog`, `/blog/new` and `/blog/<id>` in light and dark (see the Blog backend list above).
+- Whether to commit and push.
+- Next feature: Blog mobile design or Library.
 - Whether to keep the Draft / Published switch on the write page (the two bottom buttons already set the status).
 
 **Blog list page (2026-12-12, owner's request; desktop, frontend only; plan approved):**
@@ -26,7 +27,7 @@ Waiting on the owner:
 - [ ] Owner's browser check (light and dark).
 - [x] Write and edit page (`/blog/new`, `/blog/<id>/edit`) built from the Stitch layout in the app's theme, with `markdown-it` (2026-12-12; plan approved). Posts are in memory only. Compiles; not seen in a browser; not committed.
 - [x] Reading page (`/blog/<id>`) built from the Stitch design (2026-12-12; plan approved). Compiles; not seen in a browser; not committed.
-- [ ] Later, on the owner's say-so: mobile design, backend.
+- [ ] Later, on the owner's say-so: mobile design. (The backend was built on 2026-12-13, see above.)
 
 **Clients backend testing (done 2026-12-12, owner's request):**
 

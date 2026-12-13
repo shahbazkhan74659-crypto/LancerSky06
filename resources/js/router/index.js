@@ -70,10 +70,13 @@ async function knownLead(to) {
   return store.status === 'ready' && store.byId(to.params.id) ? true : { name: 'leads' }
 }
 
-// An address for a post that does not exist (or was lost on a reload) goes back to the list.
-function knownPost(to) {
+// A post address with an unknown id goes back to the list, and so does one opened while the
+// posts cannot be loaded (the list then says so and offers to try again).
+async function knownPost(to) {
   if (!useAuthStore().isSignedIn) return true // the lock below handles it
-  return usePostsStore().byId(to.params.id) ? true : { name: 'blog' }
+  const store = usePostsStore()
+  await store.load()
+  return store.status === 'ready' && store.byId(to.params.id) ? true : { name: 'blog' }
 }
 
 export const routes = [

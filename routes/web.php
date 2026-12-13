@@ -88,6 +88,7 @@ Route::prefix('api')->group(function () {
             Route::get('posts/{post}', 'show')->where('post', '[0-9]{1,18}');
             Route::put('posts/{post}', 'update')->where('post', '[0-9]{1,18}');
             Route::delete('posts/{post}', 'destroy')->where('post', '[0-9]{1,18}');
+            Route::get('posts/{post}/cover', 'cover')->where('post', '[0-9]{1,18}');
         });
 
         // Keep this last in the group. An unknown API address answers 401 to

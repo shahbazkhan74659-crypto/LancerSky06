@@ -702,9 +702,18 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: Blog posts are one table, with tags in jsonb and the cover as a file path
 
-- Status: Table built and migrated 2026-12-13; nothing uses it yet
+- Status: Built end to end 2026-12-13; not yet checked in a browser
 - Date: 2026-12-13
 - Context: The Blog screens keep posts in memory; the backend needs a place for them.
 - Decision (owner approved the 14 columns): one `posts` table owned by a user. `tags` is a jsonb list, `cover_path` holds the path of the image file, `excerpt` and `body` are nullable so a draft needs only a title and date, and neither reading time nor a slug is stored.
 - Reasoning: Tags are read and written as a whole list, as `skills` and service `tags` are. An image kept in the row would make every list query heavy. Reading time can be worked out from the body, and the address is `/blog/<id>`.
 - Consequences: Allowed values, the publish requirements and the limits must be checked in Laravel. Managing tags on their own would need a table later; public readable addresses would need a slug column.
+
+## Decision: Blog covers are private files sent with the post, and the Blog's sample data is removed
+
+- Status: Built 2026-12-13; not yet checked in a browser
+- Date: 2026-12-13
+- Context: The write page already had a cover box, the screens ran on sample posts, and other pages still use sample data.
+- Decision (owner): build cover upload together with connecting the screens; remove only the Blog's sample data (posts and cover pictures); Home's samples stay until those features exist. The controller does each post action itself, with no handler class.
+- Reasoning: Without upload a chosen cover would silently be lost. Covers follow the profile photo: redrawn, stored privately, readable only by the owner. One multipart request saves the text and the image together, so no half-saved post exists; PHP reads files only from a POST, hence `_method=PUT`.
+- Consequences: `PostCoverService` and `AvatarService` are nearly the same and could be merged. Publishing posts to other people would need a new access rule for covers. Files are not removed when a user row is deleted. The removed pictures remain in Git history.

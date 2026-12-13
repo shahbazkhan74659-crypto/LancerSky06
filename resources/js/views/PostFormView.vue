@@ -1,8 +1,8 @@
 <script setup>
 // Write a post (/blog/new) and edit one (/blog/<id>/edit). Writing is on the left, the settings
 // on the right, and the actions on a bar at the bottom. Errors appear only after a save is
-// tried, then follow what is typed. Posts are kept in memory (stores/posts.js): no backend yet.
-import { computed, nextTick, reactive, ref } from 'vue'
+// tried, then follow what is typed. Posts are saved on the server (stores/posts.js).
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import BackLink from '@/components/ui/BackLink.vue'
@@ -75,7 +75,13 @@ function validate(status) {
     excerpt: publishing ? rules.required(form.excerpt, 'Excerpt') : '',
   })
 }
-const errors = computed(() => (attempted.value ? validate(attempted.value) : {}))
+// What the server refused, shown until the form changes.
+const serverErrors = ref({})
+watch(form, () => (serverErrors.value = {}), { deep: true })
+const errors = computed(() => ({
+  ...(attempted.value ? validate(attempted.value) : {}),
+  ...serverErrors.value,
+}))
 
 // ----- The body: Markdown toolbar and preview -----
 
@@ -127,12 +133,21 @@ async function apply(tool) {
   element.setSelectionRange(caret, caret)
 }
 
+// `form.cover` is what the preview shows; the file itself travels with the next save.
+let coverFile = null
+
 async function setCover(file) {
   try {
     form.cover = await imageToDataUrl(file, 1280, 720)
+    coverFile = file
   } catch {
     toast.error('That image could not be read')
   }
+}
+
+function removeCover() {
+  form.cover = ''
+  coverFile = null
 }
 
 // ----- Saving and deleting -----
@@ -156,18 +171,47 @@ function ready(status) {
   return false
 }
 
-function save(status) {
-  if (!ready(status)) return
+const busy = ref(false)
+
+async function save(status) {
+  if (busy.value || !ready(status)) return
+  const before = form.status
   form.status = status
-  const data = {
-    ...form,
-    tags: [...form.tags],
-    title: form.title.trim(),
-    excerpt: form.excerpt.trim() || form.subtitle.trim().slice(0, LIMITS.excerpt),
-    minutes: stats.value.minutes || post.value?.minutes || 1,
+  const sent = { ...form, tags: [...form.tags] }
+  const file = coverFile
+
+  busy.value = true
+  const result = await store.save(
+    props.id,
+    {
+      ...sent,
+      title: sent.title.trim(),
+      excerpt: sent.excerpt.trim() || sent.subtitle.trim().slice(0, LIMITS.excerpt),
+    },
+    { coverFile: file, removeCover: !sent.cover && !!post.value?.cover },
+  )
+  busy.value = false
+
+  if (!result.ok) {
+    form.status = before
+    await nextTick() // after the watcher that clears old messages
+    serverErrors.value = result.fieldErrors
+    toast.error(result.error)
+    showFirstProblem()
+    return
   }
-  const saved = props.id ? store.update(props.id, data) : store.add(data)
-  loaded.value = JSON.stringify(form)
+
+  // Take what the server kept, but not over anything typed while it was saving.
+  const saved = result.post
+  for (const key of Object.keys(sent)) {
+    if (JSON.stringify(form[key]) === JSON.stringify(sent[key])) {
+      form[key] = key === 'tags' ? [...saved.tags] : saved[key]
+      sent[key] = form[key]
+    }
+  }
+  if (coverFile === file) coverFile = null
+  loaded.value = JSON.stringify(sent)
+
   toast.success(status === 'published' ? 'Post published to your archive' : 'Draft saved')
   if (status === 'published') router.replace({ name: 'post', params: { id: saved.id } })
   else if (!props.id) router.replace({ name: 'post-edit', params: { id: saved.id } })
@@ -186,8 +230,14 @@ async function onConfirm() {
   asking.value = ''
   if (action === 'publish') return save('published')
   const id = props.id
+  if (id) {
+    if (busy.value) return
+    busy.value = true
+    const result = await store.remove(id)
+    busy.value = false
+    if (!result.ok) return toast.error(result.error)
+  }
   await router.replace({ name: 'blog' })
-  if (id) store.remove(id)
   toast.success(id ? 'Post deleted' : 'Post discarded')
 }
 
@@ -229,6 +279,7 @@ const sectionOptions = Object.entries(POST_SECTIONS).map(([value, label]) => ({ 
                 counter
                 maxlength="180"
                 placeholder="One line that frames the work"
+                :error="errors.subtitle"
               />
             </div>
           </section>
@@ -315,7 +366,13 @@ const sectionOptions = Object.entries(POST_SECTIONS).map(([value, label]) => ({ 
                   ]"
                 />
               </div>
-              <BaseField v-model="form.section" label="Category" as="select" :options="sectionOptions" />
+              <BaseField
+                v-model="form.section"
+                label="Category"
+                as="select"
+                :options="sectionOptions"
+                :error="errors.section"
+              />
               <BaseField
                 v-model="form.date"
                 label="Post date"
@@ -351,10 +408,11 @@ const sectionOptions = Object.entries(POST_SECTIONS).map(([value, label]) => ({ 
                 v-if="form.cover"
                 type="button"
                 class="t-micro self-start py-1 text-danger underline"
-                @click="form.cover = ''"
+                @click="removeCover"
               >
                 Remove
               </button>
+              <p v-if="errors.cover" class="t-micro text-danger" role="alert">{{ errors.cover }}</p>
             </div>
           </section>
 
@@ -373,12 +431,14 @@ const sectionOptions = Object.entries(POST_SECTIONS).map(([value, label]) => ({ 
                 :error="errors.excerpt"
               />
               <TagInput v-model="form.tags" label="Tags" :max="6" />
+              <p v-if="errors.tags" class="t-micro text-danger" role="alert">{{ errors.tags }}</p>
               <BaseField
                 v-model="form.metric"
                 label="Key result"
                 counter
                 maxlength="40"
                 placeholder="e.g. 100% margin kept"
+                :error="errors.metric"
               />
             </div>
           </section>
@@ -388,14 +448,25 @@ const sectionOptions = Object.entries(POST_SECTIONS).map(([value, label]) => ({ 
 
     <div class="sticky bottom-0 z-20 border-t-2 border-line bg-surface">
       <div class="shell flex flex-wrap items-center justify-between gap-3 py-2">
-        <BaseButton variant="danger" size="sm" icon="delete" @click="asking = 'delete'">{{
+        <BaseButton
+          variant="danger"
+          size="sm"
+          icon="delete"
+          :disabled="busy"
+          @click="asking = 'delete'"
+          >{{
           id ? 'Delete post' : 'Discard post'
         }}</BaseButton>
         <div class="flex flex-wrap gap-3">
-          <BaseButton size="sm" icon="save" @click="save('draft')">Save draft</BaseButton>
-          <BaseButton variant="primary" size="sm" icon="send_and_archive" @click="onPrimary">{{
-            isPublished ? 'Save changes' : 'Publish'
-          }}</BaseButton>
+          <BaseButton size="sm" icon="save" :loading="busy" @click="save('draft')">Save draft</BaseButton>
+          <BaseButton
+            variant="primary"
+            size="sm"
+            icon="send_and_archive"
+            :disabled="busy"
+            @click="onPrimary"
+            >{{ isPublished ? 'Save changes' : 'Publish' }}</BaseButton
+          >
         </div>
       </div>
     </div>

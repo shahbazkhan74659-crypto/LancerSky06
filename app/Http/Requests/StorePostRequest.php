@@ -3,13 +3,15 @@
 namespace App\Http\Requests;
 
 use App\Models\Post;
+use App\Services\ImageRedrawer;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
  * Creating a blog post. The input has the names of the post form; `columns()` gives the
  * validated values back named like the table's columns. A draft needs only a title, a
- * category, a status and a date; publishing also needs the body and the excerpt.
+ * category, a status and a date; publishing also needs the body and the excerpt. The cover is
+ * optional: a new file replaces it, `remove_cover` deletes it, and neither leaves it alone.
  */
 class StorePostRequest extends FormRequest
 {
@@ -18,9 +20,19 @@ class StorePostRequest extends FormRequest
         return true;
     }
 
-    /** Tags are trimmed and blank ones dropped before the rules count what is left. */
+    /**
+     * A multipart form sends line breaks as CR LF; they are kept as LF, as typed, so the
+     * length limits count them once. Tags are trimmed and blank ones dropped before the rules
+     * count what is left.
+     */
     protected function prepareForValidation(): void
     {
+        foreach (['excerpt', 'body'] as $field) {
+            if (is_string($this->input($field))) {
+                $this->merge([$field => str_replace("\r\n", "\n", $this->input($field))]);
+            }
+        }
+
         $tags = $this->input('tags');
 
         if (! is_array($tags)) {
@@ -38,6 +50,8 @@ class StorePostRequest extends FormRequest
      */
     public function rules(): array
     {
+        $side = ImageRedrawer::MAX_SOURCE_SIDE;
+
         return [
             'title' => ['required', 'string', 'max:'.Post::MAX_TITLE],
             'subtitle' => ['nullable', 'string', 'max:'.Post::MAX_SUBTITLE],
@@ -50,6 +64,15 @@ class StorePostRequest extends FormRequest
             'tags' => ['nullable', 'array', 'max:'.Post::MAX_TAGS],
             'tags.*' => ['string', 'max:'.Post::MAX_TAG, 'distinct:ignore_case'],
             'metric' => ['nullable', 'string', 'max:'.Post::MAX_METRIC],
+            'cover' => [
+                'nullable',
+                'file',
+                'mimes:jpg,jpeg,png',
+                'mimetypes:image/jpeg,image/png',
+                'max:2048',
+                "dimensions:max_width={$side},max_height={$side}",
+            ],
+            'remove_cover' => ['sometimes', 'boolean'],
         ];
     }
 
@@ -68,6 +91,11 @@ class StorePostRequest extends FormRequest
             'section.in' => 'Choose a category from the list.',
             'tags.max' => 'Too many tags. Remove some.',
             'tags.*.distinct' => 'The same tag is listed twice.',
+            'cover.uploaded' => 'The image could not be uploaded. Use a JPG or PNG up to 2 MB.',
+            'cover.mimes' => 'Use a JPG or PNG image.',
+            'cover.mimetypes' => 'Use a JPG or PNG image.',
+            'cover.max' => 'The image must be 2 MB or smaller.',
+            'cover.dimensions' => 'The image is too large in pixels (4096 x 4096 at most).',
         ];
     }
 

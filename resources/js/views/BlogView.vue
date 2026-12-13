@@ -1,7 +1,6 @@
 <script setup>
 // The owner's archive of case studies and notes: the newest post that matches the filters is
-// featured, the rest follow as cards. The posts come from stores/posts.js (sample posts kept in
-// memory: there is no backend yet).
+// featured, the rest follow as cards. The posts come from the server (stores/posts.js).
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
@@ -17,6 +16,7 @@ import { usePostsStore } from '@/stores/posts'
 import { formatDate } from '@/utils/dates'
 
 const store = usePostsStore()
+store.load()
 const posts = computed(() => store.sorted)
 
 const status = ref('all')
@@ -105,7 +105,21 @@ function reset() {
     </header>
 
     <EmptyState
-      v-if="!posts.length"
+      v-if="store.status === 'error' && !posts.length"
+      icon="cloud_off"
+      eyebrow="Not loaded"
+      title="Your posts could not be loaded"
+      message="Check your connection and try again."
+    >
+      <BaseButton variant="primary" @click="store.load()">Try again</BaseButton>
+    </EmptyState>
+
+    <p v-else-if="!posts.length && store.status !== 'ready'" class="t-label text-muted" role="status">
+      Loading your posts…
+    </p>
+
+    <EmptyState
+      v-else-if="!posts.length"
       icon="history_edu"
       title="No posts yet"
       message="Write your first case study or technical note."
