@@ -9,6 +9,7 @@ import { LIMITS } from '@/data/constants'
 import { useAuthStore } from '@/stores/auth'
 import { useExperiencesStore } from '@/stores/experiences'
 import { useLeadsStore } from '@/stores/leads'
+import { useLibraryStore } from '@/stores/library'
 import { usePostsStore } from '@/stores/posts'
 import { useServicesStore } from '@/stores/services'
 import BlogView from '@/views/BlogView.vue'
@@ -21,6 +22,7 @@ import HomeView from '@/views/HomeView.vue'
 import LeadDetailView from '@/views/LeadDetailView.vue'
 import LeadFormView from '@/views/LeadFormView.vue'
 import LeadsView from '@/views/LeadsView.vue'
+import LibraryView from '@/views/LibraryView.vue'
 import PostFormView from '@/views/PostFormView.vue'
 import PostView from '@/views/PostView.vue'
 import ProfileEditView from '@/views/ProfileEditView.vue'
@@ -28,6 +30,7 @@ import ProfileView from '@/views/ProfileView.vue'
 import ServiceDetailView from '@/views/ServiceDetailView.vue'
 import ServiceFormView from '@/views/ServiceFormView.vue'
 import ServicesView from '@/views/ServicesView.vue'
+import WorkFormView from '@/views/WorkFormView.vue'
 
 // An address without a known id goes back to the list. When the list cannot be loaded the page
 // itself says so.
@@ -79,6 +82,12 @@ async function knownPost(to) {
   return store.status === 'ready' && store.byId(to.params.id) ? true : { name: 'blog' }
 }
 
+// A work address with an unknown id goes back to the Library.
+function knownWork(to) {
+  if (!useAuthStore().isSignedIn) return true // the lock below handles it
+  return useLibraryStore().byId(to.params.id) ? true : { name: 'library' }
+}
+
 export const routes = [
   { path: '/login', name: 'login', component: AuthLayout },
   {
@@ -88,6 +97,16 @@ export const routes = [
     children: [
       { path: '', name: 'home', component: HomeView, meta: { nav: 'home', label: 'Home' } },
       { path: 'browse', name: 'browse', component: BrowseView, meta: { nav: 'browse', label: 'Browse' } },
+      { path: 'library', name: 'library', component: LibraryView, meta: { nav: 'library', label: 'Library' } },
+      { path: 'library/new', name: 'work-new', component: WorkFormView, meta: { nav: 'library', label: 'New work' } },
+      {
+        path: 'library/:id/edit',
+        name: 'work-edit',
+        component: WorkFormView,
+        props: true,
+        beforeEnter: knownWork,
+        meta: { nav: 'library', label: 'Edit work' },
+      },
       { path: 'blog', name: 'blog', component: BlogView, meta: { nav: 'blog', label: 'Blog' } },
       { path: 'blog/new', name: 'post-new', component: PostFormView, meta: { nav: 'blog', label: 'New post' } },
       {
@@ -210,6 +229,9 @@ export function createAppRouter(history = createWebHistory()) {
     }
     if (to.name === 'browse') document.title = 'Browse · LancerSky'
     if (to.name === 'blog') document.title = 'Blog · LancerSky'
+    if (to.name === 'library') document.title = 'Library · LancerSky'
+    if (to.name === 'work-new') document.title = 'Add work · LancerSky'
+    if (to.name === 'work-edit') document.title = 'Edit work · LancerSky'
     if (to.name === 'post') document.title = 'Post · LancerSky'
     if (to.name === 'post-new') document.title = 'Write post · LancerSky'
     if (to.name === 'post-edit') document.title = 'Edit post · LancerSky'

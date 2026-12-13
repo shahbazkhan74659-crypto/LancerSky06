@@ -737,3 +737,31 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision (owner chose the style from three): no dividers, plain text links, a bar under the current page. The boxed theme switch became one button in the header, and the city moved from the header into the account menu.
 - Reasoning: The owner wanted a professional, clean header. The last two changes were part of the approved plan to reduce what the bar holds.
 - Consequences: The height stays 52px. Nav links have their natural width, replacing the equal widths of 2026-12-01. Square corners and the colour tokens are unchanged.
+
+## Decision: The Library is built first with sample works, and the owner picks what is featured
+
+- Status: Built 2026-12-13, frontend only (not yet checked by the owner)
+- Date: 2026-12-13
+- Context: The Library is to show the owner's logos, thumbnails, videos and images for their own marketing. A list view was designed in Stitch.
+- Decision (owner approved the plan): build the list first with sample data. The owner marks up to 3 featured works (Claude's recommendation, instead of the newest). Every card has the same frame size. A work never appears twice on the page.
+- Reasoning: Marking keeps the best work on top. Equal frames keep square logos and wide thumbnails aligned.
+- Consequences: The backend will need a featured mark with an order, a limit of 3, and storage for pictures and video, which is not decided. The page is behind login, so clients cannot see it.
+
+## Decision: A Library work has five fields, and one page adds and edits it
+
+- Status: Built 2026-12-13, frontend only (not yet checked by the owner)
+- Date: 2026-12-13
+- Context: The list page had been built with an image type, client names and tags.
+- Decision (owner): only category, type (logo, thumbnail, video), title, tagline and one upload; images up to 10 MB (JPG, JPEG, PNG), video up to 100 MB (MP4). The same page edits a work. The list was trimmed to match. The title and tagline limits (80, 120) were Claude's proposal.
+- Reasoning: The owner wants nothing more than these.
+- Consequences: No client name or tags are stored. The year shown comes from the date added. A backend will need higher PHP upload limits for 100 MB video.
+
+
+## Decision: New forms follow the app form layout, even from a Stitch design
+
+- Status: Applied 2026-12-13 (Library add and edit)
+- Date: 2026-12-13
+- Context: The first Stitch design of the Library form stacked every field in one narrow card in the middle of the page.
+- Decision (owner): use the layout of the other forms: top strip, title card, numbered section cards across the width and a sticky bar. The two section cards are the same height.
+- Reasoning: One card for every field broke the app's layout theme.
+- Consequences: Design prompts must describe this layout.

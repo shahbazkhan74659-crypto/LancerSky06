@@ -4,7 +4,17 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-13
 
-**Latest: global header redesigned** (underline style, no dividers; frontend only; compiles; not seen in a browser by Claude; no tests; not committed). The owner chose to keep the dev servers running.
+### Latest: header and Library screens (read this first)
+
+1. **Global header redesigned** (underline style chosen by the owner; no boxed dividers). Committed and pushed (`70c0797`).
+2. **Library list** (`/library`): Stitch prompt, then built from the design with 14 invented works; the owner picks up to 3 featured.
+3. **Library add and edit** (`/library/new`, `/library/<id>/edit`): one page, five fields only (category, type, title, tagline, file; image 10 MB, MP4 100 MB). The first Stitch design (one narrow centred card) broke the app's form layout and was redone. The list was trimmed to match (no Image type, tagline instead of client, no tags).
+4. **Form cards made equal height** from the owner's screenshot.
+5. Docs brought up to date. `PHASES.md` untouched.
+
+Library work is frontend only, **committed and pushed**; compiles; not seen in a browser by Claude; no tests run. The owner chose to keep the dev servers running.
+
+Learning questions given, not yet answered: `upload_max_filesize` against `post_max_size`; which `php.ini` settings a 100 MB video needs; a Form Request with different size limits by type (`max` counts kilobytes); store video files or links; where a featured order would live and the limit of 3.
 
 ### The whole day, in order
 
@@ -19,7 +29,7 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 7. **NUL characters removed app-wide** by the global `RemoveNulCharacters` middleware (passwords untouched; a NUL in a new one is refused); 4 new tests; PHP suite 196 passed; committed and pushed. Learning questions given, not yet answered: `prepend` or `append`; why not clean a login password; a middleware turning CR LF into LF.
 
-**Next:** not chosen (Library or Blog mobile design).
+**Next (at that point):** not chosen. See the Library section above.
 
 **Working notes:** stopping the `npm run dev` task left its Vite child on port 5173 (stopped by its process id). A multipart form sends line breaks as CR LF.
 

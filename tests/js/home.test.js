@@ -81,7 +81,7 @@ describe('home page', () => {
     await flushPromises()
 
     expect(router.currentRoute.value.path).toBe('/')
-    // Every real link on the page leads to a built page (Home, Browse, Services, and the Clients
+    // Every real link on the page leads to a built page (Home, Browse, Services, Library, and the Clients
     // list, board, form and case files) or skips to the content.
     const targets = wrapper.findAll('a').map((link) => link.attributes('href'))
     expect([...new Set(targets)].sort()).toEqual([
@@ -95,6 +95,7 @@ describe('home page', () => {
       '/leads/3',
       '/leads/new',
       '/leads?view=board',
+      '/library',
       '/services',
     ])
   })

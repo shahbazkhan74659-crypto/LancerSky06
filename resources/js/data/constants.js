@@ -104,3 +104,10 @@ export const PROJECT_STATUSES = {
   'On hold': 'danger',
   Planning: 'neutral',
 }
+
+/** The kinds of work in the Library. */
+export const WORK_TYPES = {
+  logo: 'Logo',
+  thumbnail: 'Thumbnail',
+  video: 'Video',
+}

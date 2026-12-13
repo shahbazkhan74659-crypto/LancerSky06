@@ -2,6 +2,24 @@
 
 ## Active
 
+**Where things stand (2026-12-13, end of the Library screens):** the header redesign is committed and pushed (`70c0797`). The Library screens and these docs are **committed and pushed** (owner's request). Dev servers are running (Laravel 8000, Vite 5173).
+
+Waiting on the owner:
+
+- Browser check of the header and the two Library pages.
+- Next: the Library's View screen, its backend, or Blog mobile design.
+
+**Library screens (2026-12-13, frontend only; plans approved):**
+
+- [x] Stitch prompts written for the list and the form (the first form design was one narrow centred card and was redone to the app's form layout).
+- [x] The two section cards on the form made the same height (owner's screenshot); compiles.
+- [x] The list's Image type removed, tagline shown instead of client, tags dropped, to match the form's fields (owner).
+
+- [x] `/library` built from the Stitch design with 14 sample works; compiles (throwaway build); `home.test.js` link list updated, not run; committed and pushed.
+- [x] Add and edit page (`/library/new`, `/library/<id>/edit`) built from the second Stitch design, five fields; list trimmed to match; compiles; no tests; committed and pushed.
+- [ ] Owner's browser check (dark and light, filters, search, sort, Load more, featuring, delete; add a logo and an MP4, refused files, edit and replace).
+- [ ] Later, on the owner's say-so: View screen, mobile design, backend (video storage to be decided), a public view for clients.
+
 **Global header redesign (2026-12-13, frontend only; plan approved):**
 
 - [x] Header, account button and brand mark restyled; compiles (throwaway build); no tests; committed and pushed.
@@ -29,7 +47,7 @@
 - [x] `lancersky06_posttest` dropped (owner's say-so, 2026-12-13).
 - JavaScript tests not run. Committed and pushed.
 
-**State on 2026-12-13 (latest):** the Blog is built end to end; the latest step (covers and connected screens) is committed and pushed (`84499d5`). Dev servers are running (Laravel 8000, Vite 5173).
+**State on 2026-12-13 after the Blog (history):** the Blog is built end to end; the latest step (covers and connected screens) is committed and pushed (`84499d5`). Dev servers are running (Laravel 8000, Vite 5173).
 
 Waiting on the owner:
 
@@ -103,7 +121,7 @@ Waiting on the owner:
 
 **Library page (owner, 2026-12-11; recorded only, not planned or started):**
 
-- [ ] A Library page showing the work the owner creates or edits as a freelancer (images, logos, thumbnails, videos and so on), both for clients and personal edits. What it means is in `PROJECT.md`. Wait for the owner's say-so before planning or building.
+- [x] A Library page showing the work the owner creates or edits as a freelancer. Its screens were built on 2026-12-13, frontend only (see "Library screens" above); the backend is not started.
 
 **State on 2026-12-09 (end of day):** authentication, the profile, **experiences** and **services** (database, backend, API and screens) are built; Profile shows the 3 chosen experiences; backlinks go to the previous page. The app shell and Home are built (partly sample data); Browse is frontend only. Committed and pushed up to `07037aa` (the 3 chosen experiences, the backlinks, the test fixes and the services table), then the Services backend (Steps 1 to 7) was committed and pushed as `9067ab2`. **The owner checked the Services pages, the Profile cards and the backlinks in the browser and said they are fine (2026-12-09).** Dev servers are running (Laravel 8000, Vite 5174).
 
@@ -192,7 +210,7 @@ The four fixes are done but **not yet seen in a browser**; waiting for the owner
 - [x] Owner: choose the design for the signed-in pages (`LancerSky_Frontend`, 2026-12-01).
 - [ ] Owner: check the last header and scrollbar changes in the browser (not tested).
 - [ ] Owner: check Browse in the browser, especially its height at about 1366 x 768 and when the window is narrowed (not tested).
-- [ ] Owner: say what Blog and Library mean ("Planner" was renamed "Library" in the header, 2026-12-09).
+- [x] Owner: say what Blog and Library mean (both given and their screens built).
 - [ ] Owner: check the profile flow in the browser (save, photo upload and removal, scroll position on Cancel and Save).
 - [ ] Owner: the saved profile row holds old sample facts (territory, stack, billing, response, work type) that the owner says they did not type; cause not found. Clear them on Edit profile, or approve clearing the columns.
 - [ ] Decide whether the Portfolio link is required (the form marks it so, the server does not).
