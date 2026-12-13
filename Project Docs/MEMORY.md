@@ -9,6 +9,8 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 - Both dev servers started (Laravel 8000, Vite 5173).
 - **Learning questions given, not yet answered:** `string()` or `text()`; `constrained()` and `cascadeOnDelete()`; the cast for `tags`; `date()` or timestamp; the leftmost column of a compound index; which rule requires `body` only when publishing; which columns stay out of `$fillable`; write `User::posts()`.
 
+- **Blog validation and controller built** (plan approved): `StorePostRequest`, `UpdatePostRequest`, `PostController`; checked on a throwaway in-memory SQLite database; no test files; committed and pushed. Next: `PostResource` and routes. Learning questions given, not yet answered: why `body` needs `nullable` beside `required_if`; what `validated()` leaves out; why a request method named `post()` would clash; write `PostResource::toArray()`.
+
 ## 2026-12-12
 
 ### The whole day, in order (read this first; the notes below it are older where they disagree)
