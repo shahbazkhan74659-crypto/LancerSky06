@@ -13,6 +13,8 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 5. **Blog seeded** (owner's request): `PostSeeder` put the nine old sample posts, seven with covers, into `lancersky06` (ids 1 to 9; remove only when asked). Committed and pushed. Learning questions given, not yet answered: seeder or factory; why never run plain `db:seed` on the real database.
 
+6. **Blog backend tested** (owner's request): `tests/Feature/PostTest.php`, a PostgreSQL run and a real HTTP run. Two bugs found and fixed (leftover cover files on simultaneous saves; NUL characters cutting text); full PHP suite 192 passed; committed and pushed. Open: NUL problem in leads; `lancersky06_posttest` was dropped. Learning questions given, not yet answered: where `lockForUpdate()` goes; why SQLite tests say nothing about simultaneous requests; remove NUL characters in one line.
+
 **Next:** not chosen (Library or Blog mobile design).
 
 **Working notes:** stopping the `npm run dev` task left its Vite child on port 5173 (stopped by its process id). A multipart form sends line breaks as CR LF.

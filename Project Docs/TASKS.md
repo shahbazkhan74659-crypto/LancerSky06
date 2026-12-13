@@ -12,7 +12,16 @@
 - [x] Owner's browser check of the Blog pages: fine (2026-12-13).
 - [x] Nine sample posts seeded into `lancersky06` with `PostSeeder` (owner's request; tried on a throwaway database first). Committed and pushed.
 - [ ] Remove the seeded posts when the owner asks (ids in `storage/app/private/seeded-posts.json`).
-- [ ] Later: Blog mobile design; permanent tests, if wanted.
+- [ ] Later: Blog mobile design.
+
+**Blog backend testing (done 2026-12-13, owner's request):**
+
+- [x] `tests/Feature/PostTest.php` added; passed on in-memory SQLite and, before the fixes, on PostgreSQL (46 of 46). Full PHP suite after the fixes: 192 passed.
+- [x] Real HTTP run on four servers against the throwaway database `lancersky06_posttest` with separate storage (login, CSRF, uploads, simultaneous requests); `lancersky06` was not written to.
+- [x] Fixed: cover files left behind by simultaneous saves; text after a NUL character silently lost. HTTP run repeated: no failures.
+- [ ] Decide: leads (and possibly other forms) have the same NUL problem; an upload over `post_max_size` (8 MB) answers with a raw PHP warning (set `display_errors` off when hosting).
+- [x] `lancersky06_posttest` dropped (owner's say-so, 2026-12-13).
+- JavaScript tests not run. Committed and pushed.
 
 **State on 2026-12-13 (latest):** the Blog is built end to end; the latest step (covers and connected screens) is committed and pushed (`84499d5`). Dev servers are running (Laravel 8000, Vite 5173).
 

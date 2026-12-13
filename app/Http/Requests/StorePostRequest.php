@@ -21,15 +21,16 @@ class StorePostRequest extends FormRequest
     }
 
     /**
-     * A multipart form sends line breaks as CR LF; they are kept as LF, as typed, so the
-     * length limits count them once. Tags are trimmed and blank ones dropped before the rules
-     * count what is left.
+     * NUL characters are removed: PostgreSQL would silently drop everything after one. A
+     * multipart form sends line breaks as CR LF; they are kept as LF, as typed, so the length
+     * limits count them once. Tags are trimmed and blank ones dropped before the rules count
+     * what is left.
      */
     protected function prepareForValidation(): void
     {
-        foreach (['excerpt', 'body'] as $field) {
+        foreach (['title', 'subtitle', 'excerpt', 'body', 'metric'] as $field) {
             if (is_string($this->input($field))) {
-                $this->merge([$field => str_replace("\r\n", "\n", $this->input($field))]);
+                $this->merge([$field => str_replace(["\0", "\r\n"], ['', "\n"], $this->input($field))]);
             }
         }
 
@@ -40,7 +41,7 @@ class StorePostRequest extends FormRequest
         }
 
         $this->merge(['tags' => array_values(array_filter(
-            array_map(fn (mixed $tag) => is_string($tag) ? trim($tag) : $tag, $tags),
+            array_map(fn (mixed $tag) => is_string($tag) ? trim(str_replace("\0", '', $tag)) : $tag, $tags),
             fn (mixed $tag) => $tag !== '' && $tag !== null,
         ))]);
     }
