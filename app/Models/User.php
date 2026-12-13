@@ -63,6 +63,16 @@ class User extends Authenticatable
     }
 
     /**
+     * The user's blog posts, newest post date first (the order the Blog page shows).
+     *
+     * @return HasMany<Post, $this>
+     */
+    public function posts(): HasMany
+    {
+        return $this->hasMany(Post::class)->latest('posted_on')->latest('id');
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>
