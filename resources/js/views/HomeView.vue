@@ -46,6 +46,13 @@ const daysInYear = computed(() =>
   daysBetween(`${clockYear.value}-01-01`, `${Number(clockYear.value) + 1}-01-01`),
 )
 
+const quickActions = [
+  { label: 'Add lead', icon: 'add_circle', to: { name: 'lead-new' } },
+  { label: 'Add experience', icon: 'history_edu', to: { name: 'experience-new' } },
+  { label: 'Add work', icon: 'add_photo_alternate', to: { name: 'work-new' } },
+  { label: 'New post', icon: 'post_add', to: { name: 'post-new' } },
+]
+
 const metrics = computed(() => [
   {
     label: 'Saved leads',
@@ -143,11 +150,18 @@ const queue = computed(() => followUps.value.slice(0, 3))
 
       <div class="card flex flex-col justify-between gap-4 p-5 lg:col-span-3">
         <h2 class="t-label border-b-2 border-line pb-2">Quick actions</h2>
-        <div class="flex flex-col gap-3">
-          <BaseButton variant="primary" size="lg" icon="add_circle" :to="{ name: 'lead-new' }" block>
-            Add lead
+        <div class="grid grid-cols-2 gap-3">
+          <BaseButton
+            v-for="action in quickActions"
+            :key="action.label"
+            variant="primary"
+            size="sm"
+            :icon="action.icon"
+            :to="action.to"
+            class="min-h-16 flex-col px-1!"
+          >
+            {{ action.label }}
           </BaseButton>
-          <BaseButton size="lg" icon="manage_search" block> Browse leads </BaseButton>
         </div>
         <p class="t-micro border-t-2 border-line pt-2 text-center text-muted">
           {{ plural(directory.length, 'business', 'businesses') }} in the directory

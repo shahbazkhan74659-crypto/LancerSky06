@@ -852,3 +852,12 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision (owner): add "Saved" after Browse in the account menu.
 - Reasoning: None given.
 - Consequences: It does nothing; what it will hold is not decided.
+
+## Decision: Daily tasks expire at midnight in India and are deleted
+
+- Status: Table built 2026-12-13; the rule is not implemented yet
+- Date: 2026-12-13
+- Context: The Daily note card keeps nothing. The owner wants each day's tasks written that day and gone afterwards, with a message.
+- Decision (owner approved the plan): one row per task in `daily_tasks`; a task is valid only on its `task_date` in India; older ones are deleted when Home is next opened, after counting them for the message.
+- Reasoning: Rows keep ticking and removing single tasks simple and safe. Deleting on opening needs no scheduled job on a computer that is not always on.
+- Consequences: Nothing carries over and past tasks cannot be looked back at.

@@ -75,7 +75,7 @@ describe('home page', () => {
   it('does not navigate from links to pages that are not built', async () => {
     const router = await openHome()
 
-    for (const label of ['Terms of Service', 'Browse leads']) {
+    for (const label of ['Terms of Service']) {
       await button(label).trigger('click')
     }
     await flushPromises()
@@ -88,7 +88,9 @@ describe('home page', () => {
       '#content',
       '/',
       '/blog',
+      '/blog/new',
       '/experience',
+      '/experience/new',
       '/leads',
       '/leads/1',
       '/leads/2',
@@ -96,6 +98,7 @@ describe('home page', () => {
       '/leads/new',
       '/leads?view=board',
       '/library',
+      '/library/new',
       '/services',
     ])
   })

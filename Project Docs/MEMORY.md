@@ -4,9 +4,21 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-13
 
-**Latest: Home's welcome card connected** (place and work type from the profile, follow-up sentence from the leads; no backend change). Committed and pushed.
+### Latest: Home cards and daily tasks (read this first, then the sections below)
 
-### Latest: header order and server clock (read this first, then the sections below)
+1. **Welcome card connected** (town, state and work type from the profile; follow-up sentence from the leads). Committed and pushed (`6701c28`).
+2. **Quick actions:** a 2 x 2 grid of blue buttons: Add lead, Add experience, Add work (in place of "Add service": the owner expects 5 to 7 fixed services), New post. "Browse leads" removed.
+3. **Daily note card read** at the owner's request: sample tasks, nothing saved.
+4. **Daily tasks:** the owner wants each day's tasks to expire at midnight and be deleted with a message. `daily_tasks` table (7 columns) migrated; nothing else built.
+5. Docs brought up to date. `PHASES.md` untouched.
+
+Compiles; no test files; suites not run. All **committed and pushed**.
+
+**Next:** `DailyTask` model and `User::dailyTasks()`, then validation, controller, routes, the message and the card.
+
+Learning questions given, not yet answered: what date `now()` and `now('Asia/Kolkata')` give at 1 a.m. in India; deleting older tasks with `where('task_date', '<', ...)`.
+
+### Before that: header order and server clock
 
 1. **Experience and Browse swapped** between the header and the account menu.
 2. **Header order:** Home, Clients, Services, Experience, Projects (static, back after 2026-12-04), Library, Blog.
