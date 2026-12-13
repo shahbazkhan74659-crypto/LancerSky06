@@ -1,6 +1,6 @@
 <script setup>
-// The box for writing a comment or a reply: a name and the text, both required. A name other
-// than the signed-in user's is remembered in this browser for next time.
+// The box for writing a comment or a reply. While only the owner can sign in, the name is
+// their profile name and cannot be changed. It stays open, with the text, if saving fails.
 import { computed, ref, watch } from 'vue'
 
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -8,75 +8,52 @@ import BaseDialog from '@/components/ui/BaseDialog.vue'
 import BaseField from '@/components/ui/BaseField.vue'
 import { useProfileStore } from '@/stores/profile'
 
-const MAX_NAME = 50
 const MAX_BODY = 500
-const REMEMBERED = 'lancersky:comment-name'
 
 const open = defineModel('open', { type: Boolean, default: false })
-// The name of the person replied to; '' for a new comment.
-const props = defineProps({ replyTo: { type: String, default: '' } })
-const emit = defineEmits(['post'])
+const props = defineProps({
+  // The name of the person replied to; '' for a new comment.
+  replyTo: { type: String, default: '' },
+  // Saves the text: resolves to { ok } or { ok: false, error }.
+  send: { type: Function, required: true },
+})
 
 const profile = useProfileStore()
-const ownName = computed(() => profile.profile?.name ?? '')
-const name = ref('')
+const name = computed(() => profile.profile?.name || 'You')
 const body = ref('')
 const attempted = ref(false)
-
-// Storage can be switched off in a browser; the name is then simply not remembered.
-function remembered() {
-  try {
-    return localStorage.getItem(REMEMBERED) ?? ''
-  } catch {
-    return ''
-  }
-}
-function remember(value) {
-  try {
-    if (value === ownName.value) localStorage.removeItem(REMEMBERED)
-    else localStorage.setItem(REMEMBERED, value)
-  } catch {
-    // not remembered
-  }
-}
+const refused = ref('')
+const sending = ref(false)
 
 watch(open, (isOpen) => {
   if (!isOpen) return
-  name.value = remembered() || ownName.value
   body.value = ''
   attempted.value = false
+  refused.value = ''
+})
+watch(body, () => (refused.value = ''))
+
+const error = computed(() => {
+  if (refused.value) return refused.value
+  return attempted.value && !body.value.trim() ? 'Write a comment first.' : ''
 })
 
-const errors = computed(() =>
-  attempted.value
-    ? {
-        name: name.value.trim() ? '' : 'Enter your name.',
-        body: body.value.trim() ? '' : 'Write a comment first.',
-      }
-    : { name: '', body: '' },
-)
-
-function post() {
+async function post() {
+  if (sending.value) return
   attempted.value = true
-  if (errors.value.name || errors.value.body) return
-  const author = name.value.trim()
-  remember(author)
-  emit('post', { name: author, body: body.value.trim(), mine: author.toLowerCase() === ownName.value.trim().toLowerCase() })
-  open.value = false
+  if (!body.value.trim()) return
+  sending.value = true
+  const result = await props.send(body.value.trim())
+  sending.value = false
+  if (result.ok) open.value = false
+  else refused.value = result.error
 }
 </script>
 
 <template>
   <BaseDialog v-model:open="open" icon="chat" :title="replyTo ? `Reply to ${replyTo}` : 'Add a comment'">
     <form class="flex flex-col gap-4" novalidate @submit.prevent="post">
-      <BaseField
-        v-model="name"
-        label="Name"
-        required
-        :maxlength="MAX_NAME"
-        :error="errors.name"
-        autocomplete="name"
-      />
+      <BaseField :model-value="name" label="Name" readonly />
       <BaseField
         v-model="body"
         label="Comment"
@@ -85,11 +62,11 @@ function post() {
         required
         counter
         :maxlength="MAX_BODY"
-        :error="errors.body"
+        :error="error"
       />
       <div class="flex justify-end gap-3">
         <BaseButton size="sm" @click="open = false">Cancel</BaseButton>
-        <BaseButton variant="primary" size="sm" type="submit">Post</BaseButton>
+        <BaseButton variant="primary" size="sm" type="submit" :loading="sending">Post</BaseButton>
       </div>
     </form>
   </BaseDialog>

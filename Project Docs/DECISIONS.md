@@ -890,9 +890,18 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: Comments are written in a centred dialog and listed plainly on both detail pages
 
-- Status: Built 2026-12-13, frontend only (not yet checked by the owner)
+- Status: Built 2026-12-13; connected to the server the same day (not yet checked by the owner). The point about the typed name is replaced by the decision below on the owner's name
 - Date: 2026-12-13
 - Context: Blog posts and Library works need the same way to read and write comments.
 - Decision (owner): on the Blog, Like, Comment and Share in a sidebar row with a plain list below, no card and no open comment box; the Library page uses the same list beside More work. A name is required. The dialog was Claude's recommendation over a small pop-up. The owner's avatar is always blue, others grey.
 - Reasoning: A dialog has room for two fields, works on a phone and serves replies too; one component keeps both pages alike.
 - Consequences: The owner's photo is not shown beside comments. Telling the owner apart by the typed name is only safe while nothing is saved; the server must decide from the login.
+
+## Decision: The signed-in owner always comments under their own name
+
+- Status: Built 2026-12-13
+- Date: 2026-12-13
+- Context: The dialog's name was editable while comments were only in memory.
+- Decision (owner): once saved, the owner's comments are always theirs; the name is shown locked. The invented sample comments were removed. Delete beside Reply was Claude's addition in the approved plan.
+- Reasoning: Only the owner can sign in, and a comment under another name could later pass for a real person's.
+- Consequences: Visitors' typed names need the server to accept `name` when pages become public.

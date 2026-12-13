@@ -14,7 +14,8 @@ import BaseChip from '@/components/ui/BaseChip.vue'
 import PageStrip from '@/components/ui/PageStrip.vue'
 import SectionHead from '@/components/ui/SectionHead.vue'
 import { WORK_TYPES } from '@/data/constants'
-import { sampleComments } from '@/data/sample'
+import { useToast } from '@/composables/useToast'
+import { useCommentsStore } from '@/stores/comments'
 import { useLibraryStore } from '@/stores/library'
 import { useProfileStore } from '@/stores/profile'
 import { formatDate } from '@/utils/dates'
@@ -28,9 +29,16 @@ const profile = useProfileStore()
 
 const work = computed(() => store.byId(props.id))
 
-// Sample comments, on the first featured work only, until they are read from the server.
-const samples = computed(() => (work.value?.featuredPosition === 1 ? sampleComments : []))
 const comments = ref(null)
+
+const feedback = useCommentsStore()
+const toast = useToast()
+const thread = computed(() => `work-${props.id}`)
+const likes = computed(() => feedback.threads[thread.value])
+async function like() {
+  const result = await feedback.toggleLike(thread.value)
+  if (!result.ok) toast.error(result.error)
+}
 
 // The same type first, then the newest.
 const more = computed(() =>
@@ -83,8 +91,14 @@ const more = computed(() =>
         </div>
 
         <div class="grid grid-cols-3 gap-2 border-t border-rule pt-4">
-          <!-- Likes and comments are not connected yet: Like only shows, comments stay in the page. -->
-          <BaseButton size="sm">Like 0</BaseButton>
+          <BaseButton
+            size="sm"
+            icon="thumb_up"
+            :variant="likes?.liked ? 'primary' : 'neutral'"
+            :aria-pressed="!!likes?.liked"
+            @click="like"
+            >Like {{ likes?.likes ?? 0 }}</BaseButton
+          >
           <BaseButton size="sm" @click="comments.compose()">Comment</BaseButton>
           <ShareMenu :title="work.title">
             <BaseButton size="sm" icon="share">Share</BaseButton>
@@ -125,7 +139,6 @@ const more = computed(() =>
         <WorkComments
           ref="comments"
           :thread="`work-${work.id}`"
-          :samples="samples"
           class="scroll-area pr-2 max-lg:max-h-96 lg:absolute lg:inset-0"
           tabindex="0"
         />

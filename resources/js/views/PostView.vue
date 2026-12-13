@@ -11,8 +11,9 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseChip from '@/components/ui/BaseChip.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
 import { useClipboard } from '@/composables/useClipboard'
+import { useToast } from '@/composables/useToast'
 import { POST_SECTIONS } from '@/data/constants'
-import { sampleComments } from '@/data/sample'
+import { useCommentsStore } from '@/stores/comments'
 import { usePostsStore } from '@/stores/posts'
 import { formatDate, formatDateTime } from '@/utils/dates'
 import { downloadText } from '@/utils/files'
@@ -27,10 +28,16 @@ const post = computed(() => store.byId(props.id))
 const content = computed(() => renderMarkdown(post.value?.body))
 const minutes = computed(() => textStats(post.value?.body).minutes || post.value?.minutes || 1)
 
-// Sample comments, on the newest post only (the one the list features), until they are read
-// from the server.
-const samples = computed(() => (post.value === store.sorted[0] ? sampleComments : []))
 const comments = ref(null)
+
+const feedback = useCommentsStore()
+const toast = useToast()
+const thread = computed(() => `post-${props.id}`)
+const likes = computed(() => feedback.threads[thread.value])
+async function like() {
+  const result = await feedback.toggleLike(thread.value)
+  if (!result.ok) toast.error(result.error)
+}
 
 // Neighbours by post date.
 const position = computed(() => store.sorted.findIndex((item) => item === post.value))
@@ -197,9 +204,16 @@ onBeforeUnmount(() => window.removeEventListener('scroll', mark))
           </ul>
         </nav>
         <hr v-if="content.headings.length" class="border-t-2 border-line" />
-        <!-- Likes and comments are not connected yet: Like only shows, comments stay in the page. -->
-        <div class="grid grid-cols-3 gap-2">
-          <BaseButton size="sm" icon="thumb_up" class="px-1!">Like 0</BaseButton>
+                <div class="grid grid-cols-3 gap-2">
+          <BaseButton
+            size="sm"
+            icon="thumb_up"
+            class="px-1!"
+            :variant="likes?.liked ? 'primary' : 'neutral'"
+            :aria-pressed="!!likes?.liked"
+            @click="like"
+            >Like {{ likes?.likes ?? 0 }}</BaseButton
+          >
           <BaseButton size="sm" icon="chat" class="px-1!" @click="comments.compose()"
             >Comment</BaseButton
           >
@@ -207,7 +221,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', mark))
             <BaseButton size="sm" icon="share" class="px-1!">Share</BaseButton>
           </ShareMenu>
         </div>
-        <WorkComments ref="comments" :thread="`post-${post.id}`" :samples="samples" />
+        <WorkComments ref="comments" :thread="`post-${post.id}`" />
       </aside>
     </div>
   </div>

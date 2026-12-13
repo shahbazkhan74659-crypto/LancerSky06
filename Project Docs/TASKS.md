@@ -2,21 +2,19 @@
 
 ## Active
 
-**Where things stand (2026-12-13, latest):** everything is committed and pushed, including the comment screens on both detail pages and these docs. Dev servers are running (Laravel 8000, Vite 5173), started by Claude.
+**Where things stand (2026-12-13, latest):** everything is committed and pushed, including likes and comments connected on both detail pages. Dev servers are running (Laravel 8000, Vite 5173), started by Claude.
 
-**Comment screens (2026-12-13, frontend only):**
+**Likes and comments on the screens (2026-12-13; plan approved):**
 
-- [x] Blog reading page: Copy Markdown and Download .md moved to the top right; in the sidebar a row of Like, Comment, Share with the comments list below (several rounds of the owner's changes: no card, no box, count in the heading, avatars, blue text Reply).
-- [x] Library detail page: More work (2/3) and comments (1/3) swapped; the same comments list, scrolling on its own.
-- [x] 54 sample comments on the newest post and the first featured work.
-- [x] Centred comment and reply dialog with a required name (plan approved); the owner's avatar always blue.
-- [ ] Owner's browser check.
-- [ ] When connecting: `StoreCommentRequest` must accept `name` (required for visitors), and the server, not the typed name, decides what is the owner's.
+- [x] Comment screens on the Blog reading page and the Library detail page (layout, comments list, dialog, blue owner avatar); committed and pushed.
+- [x] Both pages connected: like and unlike, comment, reply, delete (asks first), loading and error states; the owner posts only under their own name; the 54 sample comments removed. Compiles; no tests; committed and pushed.
+- [ ] Owner's browser check: like, comment, reply, delete, reload.
+- [ ] Later, with public pages: `StoreCommentRequest` accepts and requires a visitor's `name`, approval and rate limits.
 
 Waiting on the owner:
 
-- Whether the name box should always show the owner's name while signed in (recommended), rather than a remembered one.
-- Connecting both detail pages to the likes and comments API, and whether single comments should have a Like.
+- Browser check of likes and comments.
+- Whether single comments should have their own Like.
 
 **Likes and comments (2026-12-13, one layer at a time):**
 
@@ -24,7 +22,7 @@ Waiting on the owner:
 - [x] Models `Like` and `Comment`, the trait on `Work` and `Post`, the morph map (plan approved); `php -l`, `pint` and a throwaway in-memory check; no test files; committed and pushed.
 - [x] Validation and controllers for the owner's likes and comments (plan approved); `php -l`, `pint` and a throwaway in-memory check (40 passed); no test files; committed and pushed.
 - [x] `CommentResource` and the like and comment routes for works and posts (plan approved); `route:list` and the throwaway check through the real routes; committed and pushed.
-- [ ] On the owner's say-so: the Library and Blog screens.
+- [x] Library and Blog screens connected (see above).
 - [ ] Before going public (later): a public Library and Blog, the visitor cookie, rate limits, comment approval, removing hidden data from files.
 
 - [x] Home's lead totals changed to Opportunities, Won, Lost (2026-12-13, frontend); `home.test.js` numbers updated, not run; committed and pushed.

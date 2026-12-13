@@ -4,7 +4,18 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-13
 
-### Latest: comment screens (read this first, then the sections below)
+### Latest: likes and comments connected (read this first, then the sections below)
+
+1. The owner asked to connect the finished backend to both detail pages (plan approved).
+2. Owner's choices: **always post as myself** (name shown locked), and **remove the 54 sample comments**. Delete beside Reply was added by the plan.
+3. `stores/comments.js` now uses the API; like, unlike, comment, reply and delete are saved.
+4. Docs brought up to date. `PHASES.md` untouched.
+
+Compiles; no PHP changes; no tests; not seen in a browser by Claude; **committed and pushed**.
+
+Learning question still open: `Rule::requiredIf` to require a name from visitors only.
+
+### Before that: comment screens
 
 1. **Blog reading page**, shaped over several of the owner's corrections: Markdown buttons to the top right; Like, Comment, Share in a row in the sidebar; a plain "Comments (n)" list below (not a card, no box); initials avatars; blue text "Reply".
 2. **Library detail page:** More work (2/3) and comments (1/3) swapped; the same list component, scrolling on its own.
