@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasLikesAndComments;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -21,6 +22,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 ])]
 class Work extends Model
 {
+    use HasLikesAndComments;
+
     // The Library screens (`WorkFormView.vue`, `constants.js`) have the same lists and limits.
     public const SCOPES = ['client', 'personal'];
 

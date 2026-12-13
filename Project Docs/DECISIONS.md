@@ -878,3 +878,12 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision (owner): show Opportunities, Won and Lost. Claude defined Opportunities as leads still being worked on and left "Not Interested" out of Lost. The owner chose to add no link and no server-side count.
 - Reasoning: The leads are already loaded for the rest of Home, so counting them needs no new request.
 - Consequences: The totals change when a lead's stage changes. With thousands of leads, counting on the server would be better.
+
+## Decision: Likes and comments are two shared tables that allow visitors without accounts
+
+- Status: Tables, models, controllers and routes built 2026-12-13; no screen uses them yet
+- Date: 2026-12-13
+- Context: The owner wants likes and comments on Library works and blog posts, and never wants people to make accounts. Everything stays behind login until the app is fully built, then becomes partly public.
+- Decision (owner approved the columns): polymorphic `likes` and `comments` tables; a row is the owner's (`user_id`) or a visitor's (`visitor_hash`, plus a typed name on comments, approved by the owner).
+- Reasoning: One pair of tables serves both kinds of content, and the visitor columns avoid a later change.
+- Consequences: The database cannot clean up likes and comments of a deleted work or post. A visitor who clears cookies can like again. Public pages, the cookie, spam protection and cleaning hidden data from uploaded files are needed before anything is public.

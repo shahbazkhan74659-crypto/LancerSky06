@@ -4,9 +4,21 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-13
 
-**Latest: Home's lead totals are Opportunities, Won, Lost** (were Saved, Contacted, Won). They already read the `leads` table; the owner asked to connect them, then chose no link and no server count. "Not Interested" is counted in none. Committed and pushed.
+### Latest: likes and comments backend (read this first, then the sections below)
 
-### Latest: daily tasks built end to end (read this first, then the sections below)
+1. The owner asked whether likes and comments had columns (they had none), wanted them on **works and blog posts**, and **no accounts ever** for visitors; everything stays locked until the app is fully built, then partly public.
+2. **Tables** `likes` (6) and `comments` (11), polymorphic, migrated on `lancersky06`.
+3. **Models** `Like`, `Comment`, trait `HasLikesAndComments` on `Work` and `Post`, morph map (`work`, `post`).
+4. **Controllers and validation** (owner only, one pair for both kinds), then **`CommentResource` and twelve routes**.
+5. Docs brought up to date. `PHASES.md` untouched.
+
+Checked with `php -l`, `pint`, `model:show`, `route:list` and throwaway in-memory scripts (13 model cases; 56 through the real routes). No test files; suites not run. **Committed and pushed.** The screens do not call any of it yet.
+
+Also that day: Home's lead totals became Opportunities, Won, Lost (committed and pushed, `9f80b59`).
+
+Learning questions given, not yet answered: what `morphs()` creates; why two unique indexes work side by side; what the type column holds without a morph map; why a query delete would not remove likes; why `user_id` is set in code; what `Rule::exists` protects; what the routes' `foreach` saves; why `mine` instead of `user_id`.
+
+### Before that: daily tasks built end to end
 
 1. **Model** `DailyTask` (model only, as asked), then **validation and controller** (`User::dailyTasks()`, midnight India expiry), then **resource and four routes**, each from an approved plan.
 2. **Home's card connected** with the closable expiry message; it follows the server clock's date; the five sample tasks deleted (approved).

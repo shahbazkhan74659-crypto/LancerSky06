@@ -3,11 +3,13 @@
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\ClockController;
+use App\Http\Controllers\CommentController;
 use App\Http\Controllers\DailyTaskController;
 use App\Http\Controllers\ExperienceController;
 use App\Http\Controllers\ExperienceImageController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\LeadNoteController;
+use App\Http\Controllers\LikeController;
 use App\Http\Controllers\MeController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
@@ -114,6 +116,19 @@ Route::prefix('api')->group(function () {
             Route::put('daily-tasks/{task}', 'update')->where('task', '[0-9]{1,18}');
             Route::delete('daily-tasks/{task}', 'destroy')->where('task', '[0-9]{1,18}');
         });
+
+        // Likes and comments, the same for the user's own works and posts. Visitors' come when
+        // pages are public.
+        foreach (['work', 'post'] as $thing) {
+            Route::prefix("{$thing}s/{{$thing}}")->where([$thing => '[0-9]{1,18}', 'comment' => '[0-9]{1,18}'])->group(function () {
+                Route::get('likes', [LikeController::class, 'show']);
+                Route::post('likes', [LikeController::class, 'store']);
+                Route::delete('likes', [LikeController::class, 'destroy']);
+                Route::get('comments', [CommentController::class, 'index']);
+                Route::post('comments', [CommentController::class, 'store']);
+                Route::delete('comments/{comment}', [CommentController::class, 'destroy']);
+            });
+        }
 
         // Keep this last in the group. An unknown API address answers 401 to
         // guests, like every other locked address, and 404 once signed in.
