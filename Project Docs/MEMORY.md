@@ -8,10 +8,10 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 1. Docs read; both dev servers started.
 2. **Blog backend built one layer at a time**, each from an approved step: `posts` table, 14 columns (`59bd2f4`); `Post` model and `User::posts()` (`a9d8fc8`); validation and `PostController` (`6bfdce5`); `PostResource` and routes (`73da389`). All committed and pushed, docs included.
-3. **Connected end to end** (plan approved): cover upload, the three screens on the API, loading and error states; the Blog's sample posts and seven cover pictures removed (owner: Blog only; Home's samples stay). The Blog starts empty. **Not committed; not seen in a browser; no test files; suites not run.**
+3. **Connected end to end** (plan approved): cover upload, the three screens on the API, loading and error states; the Blog's sample posts and seven cover pictures removed (owner: Blog only; Home's samples stay). The Blog starts empty. **Committed and pushed (`84499d5`); not seen in a browser; no test files; suites not run.**
 4. Docs brought up to date with all of the above. `PHASES.md` untouched.
 
-**Next:** the owner's browser check, then commit on their word; then Blog mobile design or Library.
+**Next:** the owner's browser check; then Blog mobile design or Library.
 
 **Working notes:** stopping the `npm run dev` task left its Vite child on port 5173 (stopped by its process id). A multipart form sends line breaks as CR LF.
 

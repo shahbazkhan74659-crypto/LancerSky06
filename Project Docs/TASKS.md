@@ -8,16 +8,15 @@
 - [x] Model `Post` and `User::posts()` (plan approved; checked with `php -l`, `pint` and `model:show`; no tests). Committed and pushed.
 - [x] Validation (`StorePostRequest`, `UpdatePostRequest`) and `PostController` (plan approved; `php -l`, `pint` and a throwaway in-memory check; no test files). Committed and pushed.
 - [x] `PostResource` and five `api/posts` routes (plan approved; `php -l`, `pint`, `route:list` and a throwaway HTTP check; no test files; existing suite not run). Committed and pushed.
-- [x] Cover image upload (`PostCoverService`, `GET api/posts/{id}/cover`) and the three screens connected (`stores/posts.js`, router guard, loading and error states); the Blog's sample posts and seven cover pictures removed (plan approved; owner chose Blog-only removal and cover upload). Checked with `pint`, a throwaway in-memory run with a fake disk, and a throwaway build. No test files; suites not run; **not seen in a browser; not committed**.
+- [x] Cover image upload (`PostCoverService`, `GET api/posts/{id}/cover`) and the three screens connected (`stores/posts.js`, router guard, loading and error states); the Blog's sample posts and seven cover pictures removed (plan approved; owner chose Blog-only removal and cover upload). Checked with `pint`, a throwaway in-memory run with a fake disk, and a throwaway build. No test files; suites not run; **not seen in a browser**. Committed and pushed as `84499d5`.
 - [ ] Owner's browser check: a draft with a cover, reload, edit, publish, remove the cover, delete.
 - [ ] Later: Blog mobile design; permanent tests, if wanted.
 
-**State on 2026-12-13 (latest):** the Blog is built end to end; the latest step (covers and connected screens) is not committed. Dev servers are running (Laravel 8000, Vite 5173).
+**State on 2026-12-13 (latest):** the Blog is built end to end; the latest step (covers and connected screens) is committed and pushed (`84499d5`). Dev servers are running (Laravel 8000, Vite 5173).
 
 Waiting on the owner:
 
 - Browser check of `/blog`, `/blog/new` and `/blog/<id>` in light and dark (see the Blog backend list above).
-- Whether to commit and push.
 - Next feature: Blog mobile design or Library.
 - Whether to keep the Draft / Published switch on the write page (the two bottom buttons already set the status).
 
