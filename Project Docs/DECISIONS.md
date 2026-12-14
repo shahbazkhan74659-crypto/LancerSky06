@@ -914,3 +914,21 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision (owner): remove the card from Home for now, and record the bell and Laravel's built-in `notifications` table as the way to show this. The Notifications page, the built-in notifications and building them together with public pages were Claude's recommendation.
 - Reasoning: A like or comment is news to be read and opened, which needs read and unread; a card has neither. Laravel's notifications give both ready-made. The other way, querying `likes` and `comments` with a "last read at" column, is smaller but less flexible.
 - Consequences: Until others can like or comment, such a page would be empty, and the owner's own actions should not notify them. An unlike does not remove a sent notification by itself. Shares are not recorded anywhere.
+
+## Decision: The Projects page holds every coding project, with no limit
+
+- Status: Decided, not built
+- Date: 2026-12-14
+- Context: "Projects" has been a static header item. Experiences are capped, and Blog posts and Library works already have pages.
+- Decision (owner): the Projects page shows every done or ongoing coding and web project (websites, apps, SEO, frontend design and the like), with no limit; no blogs or Library works. It has add, edit, delete, status changes, like, comment and share, and feeds Home's "running projects" card.
+- Reasoning: Experiences hold only a limited selection; the Projects page is to show all of the owner's project work in an organized way.
+- Consequences: A list with no limit will need filtering and probably paging. The "Projects" experience type overlaps with this page, and how they relate is not decided. Who besides the owner may like and comment follows the existing likes and comments decision.
+
+## Decision: The experience limit goes down from 15 to 10
+
+- Status: Decided, not built (the app still allows 15)
+- Date: 2026-12-14
+- Context: The limit was 15.
+- Decision (owner): at most 10 experiences. This replaces the earlier limit of 15.
+- Reasoning: Not stated.
+- Consequences: The number is written in `Experience::MAX_PER_USER` and `resources/js/data/constants.js`, which must change together. The owner's account held six seeded entries, so nothing should need removing (not re-checked).

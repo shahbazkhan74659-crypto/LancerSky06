@@ -2,6 +2,13 @@
 
 ## Active
 
+**Projects page and experience limit (owner, 2026-12-14; recorded, not started):**
+
+- [ ] Projects page: coding and web projects only, no limit; add, edit, delete, status changes, like, comment, share. Needs a plan first (fields, statuses, types).
+- [ ] Connect Home's "running projects" card to the real projects.
+- [ ] Lower the experience limit from 15 to 10 (`Experience::MAX_PER_USER`, `constants.js`, any tests and on-screen text).
+- [ ] Today's other task: the notifications bell and its page.
+
 **Where things stand (2026-12-13, latest):** everything is committed and pushed, including likes and comments connected on both detail pages. Dev servers are running (Laravel 8000, Vite 5173), started by Claude.
 
 **Activity card and notifications (2026-12-13):**

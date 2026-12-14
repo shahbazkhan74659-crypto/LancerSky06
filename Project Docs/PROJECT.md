@@ -73,7 +73,7 @@ Not in v1.0:
 ## Core Features (v1.0)
 
 - **Account:** sign-in by email and password; a 6-digit emailed code resets a forgotten password; "Remember me" keeps a sign-in for 30 days (added 2026-12-01). There is no sign-up during the private year (changed 2026-11-27; whether the commercial launch reopens it is not decided). Profile: name, skills, city/state, portfolio link, short bio, and an optional profile image (jpg, jpeg or png, at most 2 MB; visible only to its owner for now; it can be replaced or removed on Edit profile). (The Beginner/Intermediate/Expert level was removed on 2026-11-26 in favour of experiences.)
-- **Experiences:** a freelancer can add up to **15**. Since 2026-12-04 (owner) an experience is one of four types, **Job, Freelance, Internship or Projects**, each with its own form and detail layout; Freelance has three layouts (Logo, Thumbnail and Video; Frontend and Website; Client projects and SEO). Required: a title, a short description (200 characters, shown on the list), a start date and the company or client (not for personal projects); everything else is optional. "About" takes 2,000 characters. Lists of tags with no limit on the form are capped at 30. Pictures (certificate, screenshots, gallery; jpg or png, at most 2 MB) are visible only to their owner for now; making them public later is open. The profile page is to show 3, with a "See all" button. (Replaces the earlier plan of one name and description, one proof-of-work link and one certificate.) Which fields each type has is in `ARCHITECTURE.md`.
+- **Experiences:** a freelancer can add up to **15**. (To be lowered to **10**: owner, 2026-12-14; not built yet.) Since 2026-12-04 (owner) an experience is one of four types, **Job, Freelance, Internship or Projects**, each with its own form and detail layout; Freelance has three layouts (Logo, Thumbnail and Video; Frontend and Website; Client projects and SEO). Required: a title, a short description (200 characters, shown on the list), a start date and the company or client (not for personal projects); everything else is optional. "About" takes 2,000 characters. Lists of tags with no limit on the form are capped at 30. Pictures (certificate, screenshots, gallery; jpg or png, at most 2 MB) are visible only to their owner for now; making them public later is open. The profile page is to show 3, with a "See all" button. (Replaces the earlier plan of one name and description, one proof-of-work link and one certificate.) Which fields each type has is in `ARCHITECTURE.md`.
 - **Lead discovery:** browse, search and filter leads by category, city/state, type of need (for example "no website", "needs logo", "needs SEO") and date added.
 - **Lead sources:** both curated by the admin and submitted by freelancers (submitted leads wait for admin approval; duplicates are detected).
 - **My Leads (mini CRM):** save leads; status `New`, `Contacted`, `Replied`, `In Talks`, `Won`, `Lost`, `Not Interested`; private notes; dashboard filtered by status.
@@ -95,7 +95,7 @@ Of these, Services is built (see Current Status) and the Library is built end to
 
 | Section | Meaning | Version |
 |---|---|---|
-| Projects | A freelancer's lists of completed and ongoing projects (removed from the navigation 2026-12-04 and put back on 2026-12-13 as a static item with no page; "Projects" is also one of the experience types) | Not confirmed |
+| Projects | A freelancer's lists of completed and ongoing projects (removed from the navigation 2026-12-04 and put back on 2026-12-13 as a static item with no page; "Projects" is also one of the experience types). Meaning extended 2026-12-14: see "Projects Page" | Not confirmed |
 | Services | Services a freelancer prepares once and reuses when contacting clients | Not confirmed |
 | Saved (account menu, added 2026-12-13) | Not given yet; static | Not confirmed |
 | Library (meaning given 2026-12-11) | The images, logos, thumbnails, videos and other work the owner creates or edits as a freelancer, both for clients and as personal edits. The screens built on 2026-12-13 hold logos, thumbnails and videos; a separate image type was left out (owner) | Not confirmed |
@@ -104,6 +104,16 @@ Of these, Services is built (see Current Status) and the Library is built end to
 | Wallet (icon removed) | An internal money store with a commission; dropped from v1.0 on 2026-11-26 (see `DECISIONS.md`) | Not in v1.0 |
 
 The navigation built on 2026-12-01 also has Blog and Library (Library was called Planner until the owner renamed it on 2026-12-09; the Blog was built on 2026-12-12 and 2026-12-13, and the Library (list, detail, add and edit) was built and connected on 2026-12-13; Library's meaning is in the table above). A Browse page was built on 2026-12-02 (frontend only, map placeholder; its sample data was removed the same day, so it shows "no data" messages): a searchable, filterable directory of local businesses with a map area. It is copied from the earlier design; the owner has not yet said what Browse means for the product. **It stays static (no backend) until the owner has a payment card for Google Maps** (see "Map until the owner has a payment card"). The meaning of Clients has not been given yet. (The owner renamed the "Leads" label to "Clients" on 2026-11-27.) A Clients page (the leads and clients register at `/leads`) was built on 2026-12-11 and connected to the database the same day.
+
+## Projects Page (owner, 2026-12-14; decided, not built)
+
+- **Shows coding and web work only:** websites, apps, SEO projects, frontend design and the like. Blog posts and Library works have their own pages and are not shown here.
+- **Every project the owner has done or is doing,** with **no limit** on the number, shown in a very organized and clean way.
+- **Mechanism:** add, edit, delete, status changes, like, comment and share.
+- **Home:** the "running projects" card is connected to these projects (it is sample data today).
+- **Still open:** the fields, the list of statuses and project types, and how this relates to the "Projects" experience type.
+
+**Experience limit (owner, 2026-12-14):** to be lowered from 15 to **10**. Not built yet; the app still allows 15.
 
 ## Current Status
 
