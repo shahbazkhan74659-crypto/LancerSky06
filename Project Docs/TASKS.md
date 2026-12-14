@@ -61,7 +61,7 @@ Waiting on the owner:
 
 - Browser check of the header, the account menu, Home's cards and the connected Library.
 - What Projects and Saved should show.
-- Who may like and comment (public Library, client accounts or only the owner); likes and comments have no tables until then.
+- Who may like and comment was answered: visitors without accounts, later, with public pages; for now only the owner (tables and screens built 2026-12-13).
 - Whether to install `simple-icons` for the official logos in the Share pop-up (the install was blocked; the marks are hand-drawn).
 
 **Library backend (2026-12-13, one layer at a time):**
