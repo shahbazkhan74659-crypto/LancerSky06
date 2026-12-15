@@ -16,7 +16,11 @@
   - [x] Fixed (owner's screenshot, 2026-12-15): the empty space under the Explanation card; the Markdown box now stretches so both columns end level. Compiles; not seen in a browser by Claude; committed and pushed.
   - [x] Fixed (owner's report, 2026-12-15): the counts on the list's top card did not look like the Library's; their colours were removed. Compiles; not seen in a browser by Claude; committed and pushed.
   - [ ] Owner's browser check of the form, and of writing a Blog post (its Markdown editor is now a shared component).
-  - [ ] Database, backend and connection, one layer at a time; remove the samples.
+  - [x] `projects` migration written (16 columns, approved by the owner, 2026-12-15); checked with `php -l`, `pint` and `migrate --pretend`; committed and pushed.
+  - [x] Run on `lancersky06` at the owner's word and checked with `db:table` (16 columns, both indexes, cascade delete).
+  - [ ] Next: model `Project` and `User::projects()`, with the likes and comments trait and the `project` morph map entry.
+  - [ ] Owner: learning questions on the model (which fields are fillable and why `user_id`, `cover_path` and `is_featured` are not; the casts for `tags`, `started_on`, `ended_on`, `is_featured`; the trait and `AppServiceProvider` change for likes and comments).
+  - [ ] Then validation and controller, resource and routes, connection; remove the samples.
 - [ ] Connect Home's "running projects" card to the real projects.
 - [ ] Lower the experience limit from 15 to 10 (`Experience::MAX_PER_USER`, `constants.js`, any tests and on-screen text).
 - [ ] Today's other task: the notifications bell and its page.

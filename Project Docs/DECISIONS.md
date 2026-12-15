@@ -942,3 +942,12 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Reasoning: Not stated beyond the choices. Claude recommended sample data so the screen can be compared with its design.
 - Form rules (2026-12-15, proposed by Claude, accepted with the plan): title 80, brief 300, 8 technologies, explanation 20,000 characters; an end date is required for Live / Shipped and Archived and absent while In progress.
 - Consequences: Home's sample card uses other statuses and will follow these when connected. The featured mark needs a database rule allowing one per user. The samples must be removed when the backend is connected.
+
+## Decision: Projects are one table, with the featured mark as a nullable boolean
+
+- Status: Table built 2026-12-15 (no model or API yet)
+- Date: 2026-12-15
+- Context: The Projects screens keep samples in memory; the backend needs a table.
+- Decision (owner approved the 16 columns): one `projects` table owned by a user, `tags` as jsonb, and `is_featured` that is `true` or null, unique with `user_id`. Likes and comments use the shared tables.
+- Reasoning: Null values do not clash in a unique index, so the database itself allows only one featured project per user, without changing another table.
+- Consequences: Code must store null, never `false`, and clear the old featured project before marking a new one. Allowed values and limits are checked in Laravel. Deleting a row does not delete its screenshot file.

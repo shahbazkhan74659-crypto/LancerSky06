@@ -14,6 +14,8 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 6. Detail page committed and pushed (`6829e31`). Then the add and edit page was built: the Projects frontend is complete. The Markdown editor became a component shared with the Blog. Compiles; not seen in a browser by Claude; committed and pushed. Next: the owner's check, then the database and backend.
 7. From the owner's screenshot: the Markdown box on the add and edit page now fills the empty space below it. Committed and pushed.
 8. The list's top counts made to look like the Library's (colours removed). Committed and pushed.
+9. `projects` migration written (owner approved 16 columns), run on `lancersky06` and checked; committed and pushed. Next: the `Project` model. Learning questions on the unique index, `text` and cascade delete given, not yet answered.
+10. Docs updated at the owner's request. Learning questions given for the model, not yet answered: which fields should be fillable and why not `user_id`, `cover_path` and `is_featured`; what casts `tags`, `started_on`, `ended_on` and `is_featured` need; which one line lets a project use likes and comments, and what `AppServiceProvider` needs.
 
 **Next:** the owner's check, then the detail and add/edit pages, then the backend. Learning questions on relationships, the featured index, pagination, enums, validation and files given, not yet answered.
 
