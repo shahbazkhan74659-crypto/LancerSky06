@@ -12,7 +12,10 @@
   - [x] Detail page `/projects/<id>`, frontend only (2026-12-15); the list's name, screenshot and Comment open it. Sample comments work in memory. Compiles; no tests; not seen in a browser by Claude; checked by the owner in the browser; committed and pushed.
   - [x] Owner's browser check of the detail page (2026-12-15).
   - [ ] Owner's check of one Blog post (its "On this page" list is now a shared component).
-  - [ ] Add and edit page, frontend only.
+  - [x] Add and edit page (`/projects/new`, `/projects/<id>/edit`), frontend only (2026-12-15). The Projects frontend is complete. Compiles; no tests; not seen in a browser by Claude; committed and pushed.
+  - [x] Fixed (owner's screenshot, 2026-12-15): the empty space under the Explanation card; the Markdown box now stretches so both columns end level. Compiles; not seen in a browser by Claude; committed and pushed.
+  - [x] Fixed (owner's report, 2026-12-15): the counts on the list's top card did not look like the Library's; their colours were removed. Compiles; not seen in a browser by Claude; committed and pushed.
+  - [ ] Owner's browser check of the form, and of writing a Blog post (its Markdown editor is now a shared component).
   - [ ] Database, backend and connection, one layer at a time; remove the samples.
 - [ ] Connect Home's "running projects" card to the real projects.
 - [ ] Lower the experience limit from 15 to 10 (`Experience::MAX_PER_USER`, `constants.js`, any tests and on-screen text).

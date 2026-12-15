@@ -26,6 +26,7 @@ import LeadsView from '@/views/LeadsView.vue'
 import LibraryView from '@/views/LibraryView.vue'
 import PostFormView from '@/views/PostFormView.vue'
 import PostView from '@/views/PostView.vue'
+import ProjectFormView from '@/views/ProjectFormView.vue'
 import ProjectsView from '@/views/ProjectsView.vue'
 import ProjectView from '@/views/ProjectView.vue'
 import ProfileEditView from '@/views/ProfileEditView.vue'
@@ -111,6 +112,15 @@ export const routes = [
       { path: '', name: 'home', component: HomeView, meta: { nav: 'home', label: 'Home' } },
       { path: 'browse', name: 'browse', component: BrowseView, meta: { nav: 'browse', label: 'Browse' } },
       { path: 'projects', name: 'projects', component: ProjectsView, meta: { nav: 'projects', label: 'Projects' } },
+      { path: 'projects/new', name: 'project-new', component: ProjectFormView, meta: { nav: 'projects', label: 'New project' } },
+      {
+        path: 'projects/:id/edit',
+        name: 'project-edit',
+        component: ProjectFormView,
+        props: true,
+        beforeEnter: knownProject,
+        meta: { nav: 'projects', label: 'Edit project' },
+      },
       {
         path: 'projects/:id',
         name: 'project',
@@ -260,6 +270,8 @@ export function createAppRouter(history = createWebHistory()) {
     if (to.name === 'browse') document.title = 'Browse · LancerSky'
     if (to.name === 'projects') document.title = 'Projects · LancerSky'
     if (to.name === 'project') document.title = 'Project · LancerSky'
+    if (to.name === 'project-new') document.title = 'Add project · LancerSky'
+    if (to.name === 'project-edit') document.title = 'Edit project · LancerSky'
     if (to.name === 'blog') document.title = 'Blog · LancerSky'
     if (to.name === 'library') document.title = 'Library · LancerSky'
     if (to.name === 'work') document.title = 'Work · LancerSky'

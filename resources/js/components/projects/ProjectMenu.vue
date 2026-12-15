@@ -11,6 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from 'reka-ui'
+import { RouterLink } from 'vue-router'
 
 import BaseIcon from '@/components/ui/BaseIcon.vue'
 import { WEB_PROJECT_STATUSES } from '@/data/constants'
@@ -37,10 +38,11 @@ const item =
         :side-offset="4"
         class="z-[1050] w-56 border-2 border-line bg-surface shadow-modal"
       >
-        <!-- The edit page is not built yet. -->
         <template v-if="!noEdit">
-          <DropdownMenuItem :class="item">
-            <BaseIcon name="edit" :size="18" /> Edit
+          <DropdownMenuItem as-child>
+            <RouterLink :to="{ name: 'project-edit', params: { id: project.id } }" :class="item">
+              <BaseIcon name="edit" :size="18" /> Edit
+            </RouterLink>
           </DropdownMenuItem>
           <DropdownMenuSeparator class="h-0.5 bg-line" />
         </template>

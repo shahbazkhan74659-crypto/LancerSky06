@@ -56,8 +56,9 @@ async function confirmDelete() {
         ><BackLink :fallback="{ to: { name: 'projects' }, label: 'Projects' }"
       /></span>
       <div class="flex items-center gap-3">
-        <!-- The edit page is not built yet. -->
-        <BaseButton size="sm" icon="edit">Edit project</BaseButton>
+        <BaseButton size="sm" icon="edit" :to="{ name: 'project-edit', params: { id } }"
+          >Edit project</BaseButton
+        >
         <ProjectMenu
           :project="project"
           no-edit

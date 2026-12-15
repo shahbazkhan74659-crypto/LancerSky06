@@ -8,18 +8,16 @@ import { useRouter } from 'vue-router'
 import BackLink from '@/components/ui/BackLink.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseField from '@/components/ui/BaseField.vue'
-import BaseIcon from '@/components/ui/BaseIcon.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import FileDrop from '@/components/ui/FileDrop.vue'
+import MarkdownEditor from '@/components/ui/MarkdownEditor.vue'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
 import TagInput from '@/components/ui/TagInput.vue'
-import { useClipboard } from '@/composables/useClipboard'
 import { useToast } from '@/composables/useToast'
 import { LIMITS, POST_SECTIONS } from '@/data/constants'
 import { usePostsStore } from '@/stores/posts'
 import { formatDate, formatDateTime, toISODate } from '@/utils/dates'
 import { IMAGE_TYPES, imageToDataUrl } from '@/utils/files'
-import { codeToCopy, renderMarkdown, textStats } from '@/utils/markdown'
 import * as rules from '@/utils/validators'
 
 const props = defineProps({ id: { type: String, default: '' } })
@@ -27,12 +25,6 @@ const props = defineProps({ id: { type: String, default: '' } })
 const store = usePostsStore()
 const router = useRouter()
 const toast = useToast()
-const copy = useClipboard()
-
-function onPreviewClick(event) {
-  const code = codeToCopy(event)
-  if (code !== null) copy(code, 'Code copied')
-}
 
 // The post being edited; none when writing a new one. The router has checked that it exists.
 const post = computed(() => (props.id ? store.byId(props.id) : undefined))
@@ -83,56 +75,6 @@ const errors = computed(() => ({
   ...serverErrors.value,
 }))
 
-// ----- The body: Markdown toolbar and preview -----
-
-const mode = ref('write')
-const bodyElement = ref(null)
-const preview = computed(() => renderMarkdown(form.body).html)
-const stats = computed(() => textStats(form.body))
-
-// `line` goes before each selected line; `wrap` goes around the selection.
-const TOOL_GROUPS = [
-  [
-    { label: 'Heading 2', text: 'H2', line: '## ' },
-    { label: 'Heading 3', text: 'H3', line: '### ' },
-  ],
-  [
-    { label: 'Bold', icon: 'format_bold', wrap: ['**', '**'] },
-    { label: 'Italic', icon: 'format_italic', wrap: ['*', '*'] },
-  ],
-  [
-    { label: 'Bulleted list', icon: 'format_list_bulleted', line: '- ' },
-    { label: 'Numbered list', icon: 'format_list_numbered', line: '1. ' },
-    { label: 'Quote', icon: 'format_quote', line: '> ' },
-  ],
-  [
-    { label: 'Code block', icon: 'code', wrap: ['\n```\n', '\n```\n'] },
-    { label: 'Link', icon: 'link', wrap: ['[', '](https://)'] },
-  ],
-]
-
-async function apply(tool) {
-  const element = bodyElement.value
-  const { selectionStart: start, selectionEnd: end } = element
-  let from = start
-  let insert
-  if (tool.line) {
-    from = start ? form.body.lastIndexOf('\n', start - 1) + 1 : 0
-    insert = form.body
-      .slice(from, end)
-      .split('\n')
-      .map((line) => tool.line + line)
-      .join('\n')
-  } else {
-    insert = tool.wrap[0] + form.body.slice(start, end) + tool.wrap[1]
-  }
-  form.body = form.body.slice(0, from) + insert + form.body.slice(end)
-  await nextTick()
-  const caret = from + insert.length - (tool.wrap ? tool.wrap[1].length : 0)
-  element.focus()
-  element.setSelectionRange(caret, caret)
-}
-
 // `form.cover` is what the preview shows; the file itself travels with the next save.
 let coverFile = null
 
@@ -153,9 +95,10 @@ function removeCover() {
 // ----- Saving and deleting -----
 
 const root = ref(null)
+const editor = ref(null)
 
 async function showFirstProblem() {
-  mode.value = 'write' // the body's message is under the editor
+  editor.value.showWrite()
   await nextTick()
   const first = root.value.querySelector('[aria-invalid="true"]')
   first?.focus({ preventScroll: true })
@@ -284,70 +227,14 @@ const sectionOptions = Object.entries(POST_SECTIONS).map(([value, label]) => ({ 
             </div>
           </section>
 
-          <section class="card" aria-labelledby="body-card">
-            <div class="card-head">
-              <h2 id="body-card" class="t-h3">Body</h2>
-              <SegmentedControl
-                v-model="mode"
-                label="Editor mode"
-                :options="[
-                  { value: 'write', label: 'Write', icon: 'edit_note' },
-                  { value: 'preview', label: 'Preview', icon: 'visibility' },
-                ]"
-              />
-            </div>
-
-            <div
-              v-show="mode === 'write'"
-              class="flex flex-wrap items-center gap-y-2 border-b-2 border-line px-5 py-2.5"
-              role="toolbar"
-              aria-label="Markdown formatting"
-            >
-              <div
-                v-for="(group, index) in TOOL_GROUPS"
-                :key="index"
-                class="mr-3 flex gap-1 border-line pr-3 not-last:border-r-2"
-              >
-                <button
-                  v-for="tool in group"
-                  :key="tool.label"
-                  type="button"
-                  class="t-label flex size-9 items-center justify-center border-2 border-line hover:bg-raised"
-                  :title="tool.label"
-                  :aria-label="tool.label"
-                  @click="apply(tool)"
-                >
-                  <BaseIcon v-if="tool.icon" :name="tool.icon" :size="18" />
-                  <template v-else>{{ tool.text }}</template>
-                </button>
-              </div>
-            </div>
-
-            <div class="p-5">
-              <div v-show="mode === 'write'" class="flex flex-col gap-1.5">
-                <label for="post-body" class="sr-only">Post body in Markdown</label>
-                <textarea
-                  id="post-body"
-                  ref="bodyElement"
-                  v-model="form.body"
-                  class="control min-h-[30rem] font-mono! text-sm!"
-                  maxlength="20000"
-                  placeholder="## First section"
-                  :aria-invalid="!!errors.body"
-                />
-                <p v-if="errors.body" class="t-micro text-danger" role="alert">{{ errors.body }}</p>
-              </div>
-              <div v-if="mode === 'preview'" class="min-h-[30rem]">
-                <div v-if="form.body.trim()" class="post-prose mx-auto max-w-[70ch]" v-html="preview" @click="onPreviewClick" />
-                <p v-else class="text-muted">Nothing to preview yet.</p>
-              </div>
-            </div>
-
-            <p class="t-micro border-t-2 border-line bg-raised px-5 py-2.5 text-muted">
-              {{ stats.words }} words · {{ stats.characters }} characters · {{ stats.minutes }} min
-              read
-            </p>
-          </section>
+          <MarkdownEditor
+            ref="editor"
+            v-model="form.body"
+            title="Body"
+            label="Post body in Markdown"
+            placeholder="## First section"
+            :error="errors.body"
+          />
         </div>
 
         <div class="flex min-w-0 flex-col gap-6 lg:col-span-4">

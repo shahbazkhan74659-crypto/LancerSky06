@@ -48,14 +48,9 @@ const shown = ref(PAGE)
 watch([type, status, search, sort], () => (shown.value = PAGE))
 
 const figures = computed(() => [
-  { label: 'Total', count: store.items.length, colour: '' },
-  ...[
-    ['In progress', 'progress', 'text-accent-ink'],
-    ['Live', 'live', 'text-success'],
-    ['Archived', 'archived', 'text-muted'],
-  ].map(([label, value, colour]) => ({
+  { label: 'Total', count: store.items.length },
+  ...STATUSES.slice(1).map(({ value, label }) => ({
     label,
-    colour,
     count: store.items.filter((project) => project.status === value).length,
   })),
 ])
@@ -103,11 +98,12 @@ function confirmDelete() {
         <dl class="flex flex-wrap gap-6">
           <div v-for="figure in figures" :key="figure.label" class="flex flex-col">
             <dt class="t-micro text-subtle">{{ figure.label }}</dt>
-            <dd class="t-h2" :class="figure.colour">{{ figure.count }}</dd>
+            <dd class="t-h2">{{ figure.count }}</dd>
           </div>
         </dl>
-        <!-- The add page is not built yet. -->
-        <BaseButton variant="primary" size="lg" icon="add_circle">Add project</BaseButton>
+        <BaseButton variant="primary" size="lg" icon="add_circle" :to="{ name: 'project-new' }"
+          >Add project</BaseButton
+        >
       </div>
     </header>
 

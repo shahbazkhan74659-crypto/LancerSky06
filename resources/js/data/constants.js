@@ -121,6 +121,9 @@ export const STATUS_LOOK = {
   archived: { tone: 'neutral', icon: 'inventory_2' },
 }
 
+/** What a project on the Projects page may hold. */
+export const PROJECT_PAGE_LIMITS = { title: 80, summary: 300, tags: 8, body: 20000 }
+
 export const WORK_TYPES = {
   logo: 'Logo',
   thumbnail: 'Thumbnail',

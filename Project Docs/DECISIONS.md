@@ -940,4 +940,5 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Context: The Projects page had no fields, statuses or layout.
 - Decision (owner): statuses In progress, Live / Shipped and Archived; types Website, App, SEO and Design; one featured project shown large, the others as full-width rows with the screenshot on the left; a detail page per project. The list is built first with sample projects in memory.
 - Reasoning: Not stated beyond the choices. Claude recommended sample data so the screen can be compared with its design.
+- Form rules (2026-12-15, proposed by Claude, accepted with the plan): title 80, brief 300, 8 technologies, explanation 20,000 characters; an end date is required for Live / Shipped and Archived and absent while In progress.
 - Consequences: Home's sample card uses other statuses and will follow these when connected. The featured mark needs a database rule allowing one per user. The samples must be removed when the backend is connected.
