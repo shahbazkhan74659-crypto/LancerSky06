@@ -30,14 +30,22 @@ const SORTS = [
   { value: 'oldest', label: 'Oldest first' },
   { value: 'title', label: 'Title A to Z' },
 ]
+// By the day a project was added: ids only grow, so a higher id was added later.
 const ORDER = {
-  newest: (a, b) => b.started.localeCompare(a.started) || b.id - a.id,
-  oldest: (a, b) => a.started.localeCompare(b.started) || a.id - b.id,
+  newest: (a, b) => b.id - a.id,
+  oldest: (a, b) => a.id - b.id,
   title: (a, b) => a.title.localeCompare(b.title),
 }
 
 const store = useProjectsStore()
+store.load()
 const toast = useToast()
+
+/** Run a change on the server and say so if it fails. */
+async function run(change) {
+  const result = await change()
+  if (!result.ok) toast.error(result.error)
+}
 
 const type = ref('all')
 const status = ref('all')
@@ -80,8 +88,13 @@ function reset() {
 }
 
 const doomed = ref(null)
-function confirmDelete() {
-  store.remove(doomed.value.id)
+const deleting = ref(false)
+async function confirmDelete() {
+  if (deleting.value) return
+  deleting.value = true
+  const result = await store.remove(doomed.value.id)
+  deleting.value = false
+  if (!result.ok) return toast.error(result.error)
   doomed.value = null
   toast.success('Project deleted')
 }
@@ -123,11 +136,31 @@ function confirmDelete() {
     </div>
 
     <EmptyState
-      v-if="!store.items.length"
+      v-if="store.status === 'error' && !store.items.length"
+      icon="cloud_off"
+      eyebrow="Not loaded"
+      title="Your projects could not be loaded"
+      message="Check your connection and try again."
+    >
+      <BaseButton variant="primary" @click="store.load()">Try again</BaseButton>
+    </EmptyState>
+
+    <p
+      v-else-if="!store.items.length && store.status !== 'ready'"
+      class="t-label text-muted"
+      role="status"
+    >
+      Loading your projects…
+    </p>
+
+    <EmptyState
+      v-else-if="!store.items.length"
       icon="work"
       title="No projects yet"
       message="Your websites, apps, SEO and design work will show here."
-    />
+    >
+      <BaseButton variant="primary" :to="{ name: 'project-new' }">Add your first project</BaseButton>
+    </EmptyState>
 
     <template v-else>
       <section v-if="featured" class="flex flex-col gap-4" aria-labelledby="featured-project">
@@ -135,9 +168,9 @@ function confirmDelete() {
         <ProjectCard
           :project="featured"
           featured
-          @status="store.setStatus(featured.id, $event)"
-          @feature="store.toggleFeatured(featured.id)"
-          @like="store.toggleLike(featured.id)"
+          @status="run(() => store.setStatus(featured.id, $event))"
+          @feature="run(() => store.toggleFeatured(featured.id))"
+          @like="run(() => store.toggleLike(featured.id))"
           @delete="doomed = featured"
         />
       </section>
@@ -162,9 +195,9 @@ function confirmDelete() {
           <li v-for="project in visible" :key="project.id">
             <ProjectCard
               :project="project"
-              @status="store.setStatus(project.id, $event)"
-              @feature="store.toggleFeatured(project.id)"
-              @like="store.toggleLike(project.id)"
+              @status="run(() => store.setStatus(project.id, $event))"
+              @feature="run(() => store.toggleFeatured(project.id))"
+              @like="run(() => store.toggleLike(project.id))"
               @delete="doomed = project"
             />
           </li>
@@ -178,7 +211,8 @@ function confirmDelete() {
     <ConfirmDialog
       :open="!!doomed"
       :title="`Delete ${doomed?.title}?`"
-      message="The project is removed from this page. These are samples, so a reload brings it back."
+      message="The project, its screenshot, likes and comments are deleted. This cannot be undone."
+      :busy="deleting"
       @confirm="confirmDelete"
       @cancel="doomed = null"
     />

@@ -945,9 +945,36 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: Projects are one table, with the featured mark as a nullable boolean
 
-- Status: Table built 2026-12-15 (no model or API yet)
+- Status: Built and in use 2026-12-15
 - Date: 2026-12-15
 - Context: The Projects screens keep samples in memory; the backend needs a table.
 - Decision (owner approved the 16 columns): one `projects` table owned by a user, `tags` as jsonb, and `is_featured` that is `true` or null, unique with `user_id`. Likes and comments use the shared tables.
 - Reasoning: Null values do not clash in a unique index, so the database itself allows only one featured project per user, without changing another table.
 - Consequences: Code must store null, never `false`, and clear the old featured project before marking a new one. Allowed values and limits are checked in Laravel. Deleting a row does not delete its screenshot file.
+
+## Decision: Project screenshots use the blog cover service
+
+- Status: Built 2026-12-15 (controller only; no routes yet)
+- Date: 2026-12-15
+- Context: A project's screenshot needs the same handling as a blog cover.
+- Decision (Claude, in the approved plan): reuse `PostCoverService` unchanged; both kinds of file live under `covers/{user}/`.
+- Reasoning: A second, near-identical service would add code to read and keep in step.
+- Consequences: The class name says "post" while it serves both; renaming it, or giving projects their own folder, is a later choice.
+
+## Decision: The Projects pages are connected end to end, with 10 seeded projects and no seeded reactions
+
+- Status: Built 2026-12-15 (not yet checked by the owner in a browser)
+- Date: 2026-12-15
+- Context: The three Projects screens ran on in-memory samples while the table, API and likes and comments support existed.
+- Decision (owner): connect all three screens, including likes and comments, and seed the 10 sample projects into the real account. Claude chose to seed no likes or comments and to delete the samples file.
+- Reasoning: The owner wanted to try the real flow with content. Invented likes and comments would pass for other people's reactions, and the owner removed such samples from the Blog and Library.
+- Consequences: Like and comment counts start at zero. The seeded projects are removed only on request. Comments reuse `stores/comments.js`, and the list's comment count is refreshed whenever the list is opened.
+
+## Decision: "Newest first" on the Projects list means the day a project was added
+
+- Status: Built 2026-12-15 (not yet checked by the owner in a browser)
+- Date: 2026-12-15
+- Context: The list first sorted by start date. The owner added a project ("Test", started 2025-12-12) and expected it first, but three 2026 projects ranked above it.
+- Decision (owner, from three options): Newest and Oldest first sort by when a project was added, as the Library does. Title A to Z is unchanged.
+- Reasoning: A project just added is the one the owner looks for. The start date stays on every project and page.
+- Consequences: The list's order differs from the server's (`User::projects()` still orders by start date); the screen sorts for itself, using the id, which only grows. Ordering by start date would need a new sort option.

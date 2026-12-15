@@ -96,10 +96,13 @@ async function knownWork(to) {
   return store.status === 'ready' && store.byId(to.params.id) ? true : { name: 'library' }
 }
 
-// An unknown project goes back to the list.
-function knownProject(to) {
+// A project address with an unknown id goes back to the list, and so does one opened while the
+// projects cannot be loaded (the list then says so and offers to try again).
+async function knownProject(to) {
   if (!useAuthStore().isSignedIn) return true // the lock below handles it
-  return useProjectsStore().byId(to.params.id) ? true : { name: 'projects' }
+  const store = useProjectsStore()
+  await store.load()
+  return store.status === 'ready' && store.byId(to.params.id) ? true : { name: 'projects' }
 }
 
 export const routes = [

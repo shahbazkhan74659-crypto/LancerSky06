@@ -74,6 +74,16 @@ class User extends Authenticatable
     }
 
     /**
+     * The user's coding and web projects, newest start date first.
+     *
+     * @return HasMany<Project, $this>
+     */
+    public function projects(): HasMany
+    {
+        return $this->hasMany(Project::class)->latest('started_on')->latest('id');
+    }
+
+    /**
      * The user's Library works, newest first (the order the Library page shows).
      *
      * @return HasMany<Work, $this>

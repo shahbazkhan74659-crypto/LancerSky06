@@ -8,7 +8,7 @@ use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
- * Keeps blog post covers. As with profile photos, an image is never stored as uploaded:
+ * Keeps blog post covers and project screenshots, together under `covers/{user}/`. As with profile photos, an image is never stored as uploaded:
  * ImageRedrawer makes a new JPEG. Files live on the private `local` disk, never on a public link.
  */
 class PostCoverService

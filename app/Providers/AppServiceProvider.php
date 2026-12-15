@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Post;
+use App\Models\Project;
 use App\Models\Work;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -31,7 +32,7 @@ class AppServiceProvider extends ServiceProvider
 
         // The names kept in the `likeable_type` and `commentable_type` columns, so a renamed
         // class does not orphan the rows.
-        Relation::morphMap(['work' => Work::class, 'post' => Post::class]);
+        Relation::morphMap(['work' => Work::class, 'post' => Post::class, 'project' => Project::class]);
 
         // Signing in: 5 a minute per email from one IP, 20 per 15 minutes per IP.
         // The email limit includes the IP, so a stranger guessing from elsewhere

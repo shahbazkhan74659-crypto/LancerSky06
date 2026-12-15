@@ -18,10 +18,25 @@
   - [ ] Owner's browser check of the form, and of writing a Blog post (its Markdown editor is now a shared component).
   - [x] `projects` migration written (16 columns, approved by the owner, 2026-12-15); checked with `php -l`, `pint` and `migrate --pretend`; committed and pushed.
   - [x] Run on `lancersky06` at the owner's word and checked with `db:table` (16 columns, both indexes, cascade delete).
-  - [ ] Next: model `Project` and `User::projects()`, with the likes and comments trait and the `project` morph map entry.
+  - [x] Model `app/Models/Project.php` (model only, as asked), with the likes and comments trait; `php -l`, `pint`, `model:show`; no tests; committed and pushed.
+  - [x] `User::projects()`, the three requests and `ProjectController` (2026-12-15, plan approved); `php -l`, `pint` and a throwaway in-memory check (31 passed); no test files. The `Project` model and this step are **committed and pushed**.
+    - Checked: create with trimmed tags and LF line breaks; featured moves and stores null; 10 refusals (empty form, end date while in progress, missing end date, end before start, year 0000, bad links, nine tags, duplicate tag, long title, unknown type and status); status changes fill and clear the end date; screenshot saved, replaced, removed and deleted with the project; a PDF refused; another user's id is 404 for all eight actions. Nothing written to `lancersky06`.
+    - Not covered: simultaneous requests, and the routes (none exist yet).
+  - [ ] Owner: learning questions (why `projects()` is `hasMany` and in which order; what happens to a like saved as `App\Models\Project` if the class is renamed; why `feature()` validates only after finding the project).
+  - [x] `ProjectResource`, eight `api/projects` routes and `project` added to the likes and comments routes and the morph map (2026-12-15, plan approved); `php -l`, `pint`, `route:list` (14 project routes) and a throwaway check through the real routes on in-memory SQLite (33 passed); no test files; PHP suite not run; committed and pushed.
+    - Checked: guests refused (401); the answer's shape and that it hides `user_id` and the file path; like, comment and reply on a project; a reply under another project refused; types stored as `project`; list counts and order in few queries; status, feature and update answers keep the counts; another user's id is 404 on all ten addresses; deleting a project deletes its likes, comments and screenshot.
+  - [x] **Connected end to end (2026-12-15, plan approved):** `stores/projects.js` rewritten over the API; `stores/comments.js` serves projects like works and posts (its in-memory branch removed); list, detail and form load, save and delete on the server with loading, error and empty states, server messages under fields and a Save spinner; the router guard loads from the server. Compiles (throwaway build); not seen in a browser by Claude; no JS tests; committed and pushed.
+  - [x] `ProjectSeeder` tried on a throwaway in-memory database first (10 rows, one featured, nine screenshots, a second run refused), then **run on `lancersky06`** (owner's choice, plan approved): 10 projects, ids 1 to 10, no likes or comments. A read-only look at the real API showed the list, a project, its screenshot (404 for the one without) and empty comments and likes.
+  - [x] `data/projectSamples.js` deleted (nothing imported it any more; covered by the approved plan).
+  - [x] Fixed (owner's report, 2026-12-15): "Newest first" sorted by start date, so a project just added (Test, started 2025-12-12) was not first. The owner chose date added: Newest and Oldest first now go by when a project was added (its id). Compiles; not seen in a browser by Claude; committed and pushed.
+  - Seen in the real database (2026-12-15): the owner added a project called "Test" (id 11, in progress, started 2025-12-12) through the new form, so saving from the screen works. It is the owner's own entry, not seeded, and is not in `seeded-projects.json`.
+  - Files of the connection: `stores/projects.js` (rewritten), `stores/comments.js` (in-memory branch and `localCount` removed), `ProjectsView.vue`, `ProjectView.vue`, `ProjectFormView.vue`, `ProjectCard.vue` (comment count from the project), `router/index.js` (async `knownProject`), `database/seeders/ProjectSeeder.php` and `data/projects.json`; `data/projectSamples.js` deleted.
+  - [ ] Remove the seeded projects when the owner asks (ids in `storage/app/private/seeded-projects.json`).
+  - [ ] Owner's browser check: open the list and a project, like, comment, reply and delete a comment, change a status, feature another, add a project with a screenshot, edit, delete, reload (everything stays), both themes.
+  - [ ] Owner: learning questions on the seeder (why it is run by name; why it goes through `StoreProjectRequest`; what the record file protects).
   - [ ] Owner: learning questions on the model (which fields are fillable and why `user_id`, `cover_path` and `is_featured` are not; the casts for `tags`, `started_on`, `ended_on`, `is_featured`; the trait and `AppServiceProvider` change for likes and comments).
-  - [ ] Then validation and controller, resource and routes, connection; remove the samples.
-- [ ] Connect Home's "running projects" card to the real projects.
+  - [ ] Then connect the screens and remove the samples.
+- [ ] Connect Home's "running projects" card to the real projects (the Projects page itself is connected).
 - [ ] Lower the experience limit from 15 to 10 (`Experience::MAX_PER_USER`, `constants.js`, any tests and on-screen text).
 - [ ] Today's other task: the notifications bell and its page.
 

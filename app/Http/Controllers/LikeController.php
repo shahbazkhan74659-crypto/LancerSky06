@@ -4,12 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\FindsOwnThing;
 use App\Models\Post;
+use App\Models\Project;
 use App\Models\Work;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
 
 /**
- * The owner's like on their own work or post. Every answer is the count and whether the owner
+ * The owner's like on their own work, post or project. Every answer is the count and whether the owner
  * has liked it. Visitors' likes come when pages are public.
  */
 class LikeController extends Controller
@@ -51,7 +52,7 @@ class LikeController extends Controller
     }
 
     /** @return array{likes: int, liked: bool} */
-    private function state(Request $request, Work|Post $thing): array
+    private function state(Request $request, Work|Post|Project $thing): array
     {
         return [
             'likes' => $thing->likes()->count(),

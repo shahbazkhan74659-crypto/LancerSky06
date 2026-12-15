@@ -105,14 +105,14 @@ Of these, Services is built (see Current Status) and the Library is built end to
 
 The navigation built on 2026-12-01 also has Blog and Library (Library was called Planner until the owner renamed it on 2026-12-09; the Blog was built on 2026-12-12 and 2026-12-13, and the Library (list, detail, add and edit) was built and connected on 2026-12-13; Library's meaning is in the table above). A Browse page was built on 2026-12-02 (frontend only, map placeholder; its sample data was removed the same day, so it shows "no data" messages): a searchable, filterable directory of local businesses with a map area. It is copied from the earlier design; the owner has not yet said what Browse means for the product. **It stays static (no backend) until the owner has a payment card for Google Maps** (see "Map until the owner has a payment card"). The meaning of Clients has not been given yet. (The owner renamed the "Leads" label to "Clients" on 2026-11-27.) A Clients page (the leads and clients register at `/leads`) was built on 2026-12-11 and connected to the database the same day.
 
-## Projects Page (owner, 2026-12-14; screens built 2026-12-15, frontend only)
+## Projects Page (owner, 2026-12-14; built end to end 2026-12-15)
 
 - **Shows coding and web work only:** websites, apps, SEO projects, frontend design and the like. Blog posts and Library works have their own pages and are not shown here.
 - **Every project the owner has done or is doing,** with **no limit** on the number, shown in a very organized and clean way.
 - **Mechanism:** add, edit, delete, status changes, like, comment and share.
 - **Home:** the "running projects" card is connected to these projects (it is sample data today).
 - **Statuses (owner, 2026-12-15):** In progress, Live / Shipped, Archived. **Types:** Website, App, SEO, Design. **One featured project**, the rest as full-width rows; a project has its own detail page.
-- **Built so far:** the list, detail and add/edit screens (frontend only, sample projects). Nothing is saved.
+- **Built (2026-12-15): the list, detail and add/edit screens, end to end.** Projects are saved in the database with a private screenshot; likes and comments (the owner's) work on them. The owner's account holds 10 invented projects seeded for development (removable on request). Home's running projects card is still sample data. "Newest first" and "Oldest first" on the list go by when a project was added (owner, 2026-12-15), not by its start date.
 - **Still open:** how this relates to the "Projects" experience type, and the other statuses on Home's sample card.
 
 **Experience limit (owner, 2026-12-14):** to be lowered from 15 to **10**. Not built yet; the app still allows 15.

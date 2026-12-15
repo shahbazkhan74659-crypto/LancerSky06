@@ -10,13 +10,11 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseChip from '@/components/ui/BaseChip.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
 import { STATUS_LOOK, WEB_PROJECT_STATUSES, WEB_PROJECT_TYPES } from '@/data/constants'
-import { useCommentsStore } from '@/stores/comments'
 import { formatDate } from '@/utils/dates'
 
 const props = defineProps({ project: { type: Object, required: true }, featured: Boolean })
 const emit = defineEmits(['status', 'feature', 'like', 'delete'])
 
-const comments = useCommentsStore()
 const page = computed(() => ({ name: 'project', params: { id: props.project.id } }))
 const address = computed(() => `/projects/${props.project.id}`)
 
@@ -130,9 +128,7 @@ const action = 't-label flex items-center gap-1.5 hover:text-ink'
               <BaseIcon name="thumb_up" :size="17" /> Like ({{ project.likes }})
             </button>
             <RouterLink :to="page" :class="action">
-              <BaseIcon name="chat" :size="17" /> Comment ({{
-                comments.localCount(`project-${project.id}`)
-              }})
+              <BaseIcon name="chat" :size="17" /> Comment ({{ project.comments }})
             </RouterLink>
             <ShareMenu :title="project.title" :url="address">
               <button type="button" :class="action">

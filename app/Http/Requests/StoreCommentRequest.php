@@ -5,19 +5,20 @@ namespace App\Http\Requests;
 use App\Http\Controllers\Concerns\FindsOwnThing;
 use App\Models\Comment;
 use App\Models\Post;
+use App\Models\Project;
 use App\Models\Work;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
 /**
- * A comment or reply by the owner on their own work or post. A reply goes under a top-level
+ * A comment or reply by the owner on their own work, post or project. A reply goes under a top-level
  * comment of the same thing, so there is only one level of replies.
  */
 class StoreCommentRequest extends FormRequest
 {
     use FindsOwnThing;
 
-    private Work|Post|null $thing = null;
+    private Work|Post|Project|null $thing = null;
 
     public function authorize(): bool
     {
@@ -30,8 +31,8 @@ class StoreCommentRequest extends FormRequest
         $this->thing();
     }
 
-    /** The work or post being commented on. */
-    public function thing(): Work|Post
+    /** The work, post or project being commented on. */
+    public function thing(): Work|Post|Project
     {
         return $this->thing ??= $this->ownThing($this);
     }

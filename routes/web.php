@@ -13,6 +13,7 @@ use App\Http\Controllers\LikeController;
 use App\Http\Controllers\MeController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\WorkController;
 use Illuminate\Support\Facades\Route;
@@ -97,6 +98,19 @@ Route::prefix('api')->group(function () {
             Route::get('posts/{post}/cover', 'cover')->where('post', '[0-9]{1,18}');
         });
 
+        // The signed-in user's own projects. Ids are digits only, as above. A change that carries
+        // a screenshot is sent as a POST with `_method=PUT`.
+        Route::controller(ProjectController::class)->group(function () {
+            Route::get('projects', 'index');
+            Route::post('projects', 'store');
+            Route::get('projects/{project}', 'show')->where('project', '[0-9]{1,18}');
+            Route::put('projects/{project}', 'update')->where('project', '[0-9]{1,18}');
+            Route::delete('projects/{project}', 'destroy')->where('project', '[0-9]{1,18}');
+            Route::patch('projects/{project}/status', 'updateStatus')->where('project', '[0-9]{1,18}');
+            Route::put('projects/{project}/featured', 'feature')->where('project', '[0-9]{1,18}');
+            Route::get('projects/{project}/cover', 'cover')->where('project', '[0-9]{1,18}');
+        });
+
         // The signed-in user's own Library works. Ids are digits only, as above. A change that
         // carries a file is sent as a POST with `_method=PUT`.
         Route::controller(WorkController::class)->group(function () {
@@ -117,9 +131,9 @@ Route::prefix('api')->group(function () {
             Route::delete('daily-tasks/{task}', 'destroy')->where('task', '[0-9]{1,18}');
         });
 
-        // Likes and comments, the same for the user's own works and posts. Visitors' come when
-        // pages are public.
-        foreach (['work', 'post'] as $thing) {
+        // Likes and comments, the same for the user's own works, posts and projects. Visitors'
+        // come when pages are public.
+        foreach (['work', 'post', 'project'] as $thing) {
             Route::prefix("{$thing}s/{{$thing}}")->where([$thing => '[0-9]{1,18}', 'comment' => '[0-9]{1,18}'])->group(function () {
                 Route::get('likes', [LikeController::class, 'show']);
                 Route::post('likes', [LikeController::class, 'store']);

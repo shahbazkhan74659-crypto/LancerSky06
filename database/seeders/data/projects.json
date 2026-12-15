@@ -1,0 +1,189 @@
+[
+  {
+    "title": "Saffron & Stone Bistro",
+    "type": "website",
+    "status": "live",
+    "summary": "Restaurant website with a seasonal online menu, allergen filters and direct table booking, built to replace commission-charging ordering apps.",
+    "body": "## Overview\n\nSaffron & Stone is an independent 48-seat restaurant that needed its seasonal menu, takeaway orders and table bookings under one fast website. Before this, diners moved between an old PDF menu, a slow delivery portal and a separate booking widget.\n\n## The problem\n\nOrdering platforms took a large cut of every takeaway order and kept the customers' details. The kitchen also changes dishes weekly, so a PDF menu was out of date within days.\n\n- Guests with allergies had to phone, because the menu did not mark allergens.\n- Friday tables were sometimes booked twice.\n- Ordering on a phone took five screens before payment.\n\n> We wanted guests to feel they were reading our printed menu, and to finish booking before the light turns green.\n\n## What I built\n\nA Next.js application with PostgreSQL and Stripe Checkout. Every dish has dietary marks and an availability switch that changes the site at once.\n\n### Menu filters\n\nGuests filter by gluten-free, dairy-free or vegetarian without reloading. A sold-out dish stays visible with a quiet label.\n\n### Table booking\n\nA slot is locked for a moment while the guest confirms, so two people cannot take the same table.\n\n## How it works\n\nA booking is checked and saved in one transaction:\n\n```typescript\nexport async function reserve(slotId: string, party: number) {\n  return db.$transaction(async (tx) => {\n    const slot = await tx.slot.findUniqueOrThrow({ where: { id: slotId } })\n    if (slot.seats < party) throw new Error('SLOT_FULL')\n    return tx.slot.update({ where: { id: slotId }, data: { seats: { decrement: party } } })\n  })\n}\n```\n\n## Result\n\nWithin three months most takeaway orders came directly through the website.\n\n| Measure | Before | After |\n| --- | --- | --- |\n| Menu load time on a phone | 4.6 s | 0.7 s |\n| Direct takeaway orders | 22% | 74% |\n| Tables booked twice a month | 3 to 5 | 0 |",
+    "tags": [
+      "Next.js",
+      "TypeScript",
+      "Tailwind CSS",
+      "Stripe",
+      "PostgreSQL"
+    ],
+    "started": "2025-03-10",
+    "ended": "2025-11-21",
+    "liveUrl": "https://example.com",
+    "sourceUrl": "https://example.com",
+    "colour": "#b4462b",
+    "featured": true
+  },
+  {
+    "title": "Pinecone Homestay",
+    "type": "app",
+    "status": "progress",
+    "summary": "Homestay booking app with instant cabin availability, host and guest messaging, and scheduled payouts for rural hosts.",
+    "body": "## Overview\n\nA booking app for a group of rural homestays.\n\n## What I built\n\nLive cabin availability, messages between host and guest, and scheduled payouts.\n\n## Result\n\nStill in progress: payouts are being tested.",
+    "tags": [
+      "Vue",
+      "Laravel",
+      "PostgreSQL",
+      "Mapbox"
+    ],
+    "started": "2026-01-12",
+    "ended": null,
+    "liveUrl": "https://example.com",
+    "sourceUrl": null,
+    "colour": "#1f6f50",
+    "featured": false
+  },
+  {
+    "title": "Brightleaf Dental SEO",
+    "type": "seo",
+    "status": "live",
+    "summary": "Local SEO across four neighbourhood clinics: structured data, citation cleanup and service pages for each area.",
+    "body": "## Overview\n\nLocal search work for four dental clinics.\n\n## What I built\n\nStructured data, citation cleanup and a service page for each neighbourhood.\n\n## Result\n\nAll four clinics now appear for searches in their own area.",
+    "tags": [
+      "Technical SEO",
+      "Schema.org",
+      "GA4",
+      "Search Console"
+    ],
+    "started": "2025-08-04",
+    "ended": "2026-02-18",
+    "liveUrl": "https://example.com",
+    "sourceUrl": null,
+    "colour": "#1d6fa5",
+    "featured": false
+  },
+  {
+    "title": "Kestrel Studio Portfolio",
+    "type": "design",
+    "status": "live",
+    "summary": "Portfolio redesign for an industrial design studio with grid-based case studies, spec sheets and prototype galleries.",
+    "body": "## Overview\n\nA new portfolio site for an industrial design studio.\n\n## What I built\n\nGrid-based case studies, spec sheets and prototype galleries.\n\n## Result\n\nThe studio now adds a case study without a developer.",
+    "tags": [
+      "Figma",
+      "Astro",
+      "CSS Grid",
+      "Vite"
+    ],
+    "started": "2025-05-19",
+    "ended": "2025-10-02",
+    "liveUrl": "https://example.com",
+    "sourceUrl": null,
+    "colour": "#6a3fa0",
+    "featured": false
+  },
+  {
+    "title": "Harborline Freight Portal",
+    "type": "app",
+    "status": "progress",
+    "summary": "Shipment tracker and customs document upload portal for a regional freight forwarder, with live container milestones.",
+    "body": "## Overview\n\nA portal for a freight forwarder and its clients.\n\n## What I built\n\nShipment tracking and customs document uploads with container milestones.\n\n## Result\n\nStill in progress: the milestone feed is being connected.",
+    "tags": [
+      "Vue",
+      "TypeScript",
+      "Redis",
+      "Docker"
+    ],
+    "started": "2026-02-09",
+    "ended": null,
+    "liveUrl": null,
+    "sourceUrl": null,
+    "colour": "#0f6b78",
+    "featured": false
+  },
+  {
+    "title": "Verve Roasters Storefront",
+    "type": "website",
+    "status": "live",
+    "summary": "Coffee subscription storefront with a grind selector, a roast-date calendar and one-click delivery skipping.",
+    "body": "## Overview\n\nA coffee subscription storefront.\n\n## What I built\n\nA grind selector, a roast-date calendar and one-click delivery skipping.\n\n## Result\n\nSubscribers manage deliveries themselves instead of emailing.",
+    "tags": [
+      "Shopify",
+      "Liquid",
+      "Alpine.js",
+      "Tailwind CSS"
+    ],
+    "started": "2025-02-03",
+    "ended": "2025-07-15",
+    "liveUrl": "https://example.com",
+    "sourceUrl": null,
+    "colour": "#7a4a22",
+    "featured": false
+  },
+  {
+    "title": "Northside Plumbing Local Pack",
+    "type": "seo",
+    "status": "archived",
+    "summary": "Local search audit, citation cleanup and twelve service-area landing pages for a residential plumbing co-op.",
+    "body": "## Overview\n\nA local search campaign for a plumbing co-op.\n\n## What I built\n\nA search audit, citation cleanup and twelve service-area pages.\n\n## Result\n\nArchived after the co-op was acquired.",
+    "tags": [
+      "Local SEO",
+      "WordPress",
+      "Yoast"
+    ],
+    "started": "2024-09-02",
+    "ended": "2025-01-24",
+    "liveUrl": null,
+    "sourceUrl": null,
+    "colour": "#4c5a6b",
+    "featured": false
+  },
+  {
+    "title": "Finch Accounting UI",
+    "type": "design",
+    "status": "progress",
+    "summary": "Component library, invoice builder screens and keyboard-first ledger tables for a small bookkeeping tool.",
+    "body": "",
+    "tags": [
+      "Figma",
+      "Design tokens",
+      "Storybook"
+    ],
+    "started": "2026-03-16",
+    "ended": null,
+    "liveUrl": null,
+    "sourceUrl": null,
+    "colour": null,
+    "featured": false
+  },
+  {
+    "title": "Meadowbrook Trail Guide",
+    "type": "website",
+    "status": "archived",
+    "summary": "Community trail conditions site with elevation profiles, seasonal closure notices and offline route downloads.",
+    "body": "## Overview\n\nA community site about trail conditions.\n\n## What I built\n\nElevation profiles, closure notices and offline route downloads.\n\n## Result\n\nArchived; volunteers keep their own copy.",
+    "tags": [
+      "Eleventy",
+      "Leaflet",
+      "GeoJSON"
+    ],
+    "started": "2024-04-08",
+    "ended": "2024-11-29",
+    "liveUrl": null,
+    "sourceUrl": "https://example.com",
+    "colour": "#3f6b2f",
+    "featured": false
+  },
+  {
+    "title": "Lumen Clinic Booking",
+    "type": "app",
+    "status": "live",
+    "summary": "Appointment booking for a physiotherapy clinic with reminders, rescheduling and a day view for the front desk.",
+    "body": "## Overview\n\nAppointment booking for a physiotherapy clinic.\n\n## What I built\n\nReminders, rescheduling and a day view for the front desk.\n\n## Result\n\nMissed appointments fell after reminders were switched on.",
+    "tags": [
+      "React",
+      "Node.js",
+      "PostgreSQL"
+    ],
+    "started": "2024-06-10",
+    "ended": "2024-12-06",
+    "liveUrl": "https://example.com",
+    "sourceUrl": null,
+    "colour": "#8a2f57",
+    "featured": false
+  }
+]

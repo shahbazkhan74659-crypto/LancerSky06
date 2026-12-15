@@ -39,12 +39,22 @@ function onArticleClick(event) {
   if (code !== null) copy(code, 'Code copied')
 }
 
+/** Run a change on the server and say so if it fails. */
+async function run(change) {
+  const result = await change()
+  if (!result.ok) toast.error(result.error)
+}
+
 const asking = ref(false)
+const deleting = ref(false)
 async function confirmDelete() {
-  const { id } = project.value
+  if (deleting.value) return
+  deleting.value = true
+  const result = await store.remove(project.value.id)
+  deleting.value = false
+  if (!result.ok) return toast.error(result.error)
   asking.value = false
   await router.replace({ name: 'projects' })
-  store.remove(id)
   toast.success('Project deleted')
 }
 </script>
@@ -62,8 +72,8 @@ async function confirmDelete() {
         <ProjectMenu
           :project="project"
           no-edit
-          @status="store.setStatus(project.id, $event)"
-          @feature="store.toggleFeatured(project.id)"
+          @status="run(() => store.setStatus(project.id, $event))"
+          @feature="run(() => store.toggleFeatured(project.id))"
           @delete="asking = true"
         />
       </div>
@@ -157,7 +167,7 @@ async function confirmDelete() {
             class="px-1!"
             :variant="project.liked ? 'primary' : 'neutral'"
             :aria-pressed="project.liked"
-            @click="store.toggleLike(project.id)"
+            @click="run(() => store.toggleLike(project.id))"
             >Like {{ project.likes }}</BaseButton
           >
           <BaseButton size="sm" icon="chat" class="px-1!" @click="comments.compose()"
@@ -174,7 +184,8 @@ async function confirmDelete() {
     <ConfirmDialog
       :open="asking"
       :title="`Delete ${project.title}?`"
-      message="The project is removed. These are samples, so a reload brings it back."
+      message="The project, its screenshot, likes and comments are deleted. This cannot be undone."
+      :busy="deleting"
       @confirm="confirmDelete"
       @cancel="asking = false"
     />

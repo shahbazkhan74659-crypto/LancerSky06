@@ -2,7 +2,7 @@
 // Add a project (/projects/new) and edit one (/projects/<id>/edit): the same page. Errors appear
 // only after Save is pressed, then follow what is filled in. Saving goes through
 // stores/projects.js, which keeps everything in memory for now.
-import { computed, nextTick, reactive, ref } from 'vue'
+import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 
 import BackLink from '@/components/ui/BackLink.vue'
@@ -56,27 +56,36 @@ const dirty = computed(() => JSON.stringify(form) !== loaded)
 const unfinished = computed(() => form.status === 'progress')
 
 const attempted = ref(false)
+// What the server refused on the last Save, by field; cleared as soon as the form changes.
+const serverErrors = ref({})
+watch(form, () => (serverErrors.value = {}), { deep: true })
 const errors = computed(() => {
-  if (!attempted.value) return {}
-  const found = {
+  const found = {}
+  if (attempted.value) Object.assign(found, {
     title: rules.required(form.title, 'Title'),
     summary: rules.required(form.summary, 'Brief'),
     started: rules.required(form.started, 'Start date'),
     liveUrl: rules.url(form.liveUrl),
     sourceUrl: rules.url(form.sourceUrl),
-  }
-  if (!unfinished.value) {
+  })
+  if (attempted.value && !unfinished.value) {
     found.ended = rules.required(form.ended, 'End date')
     // Dates are YYYY-MM-DD, so they compare as text.
     if (form.ended && form.ended < form.started) found.ended = 'End date is before the start.'
   }
-  return Object.fromEntries(Object.entries(found).filter(([, message]) => message))
+  return Object.fromEntries(
+    Object.entries({ ...found, ...serverErrors.value }).filter(([, message]) => message),
+  )
 })
 const problems = computed(() => Object.keys(errors.value).length)
+
+// `form.cover` is what the preview shows; the file itself travels with the next save.
+let coverFile = null
 
 async function setCover(file) {
   try {
     form.cover = await imageToDataUrl(file, 1280, 720)
+    coverFile = file
   } catch {
     toast.error('That image could not be read')
   }
@@ -93,19 +102,36 @@ async function showFirstProblem() {
   first?.scrollIntoView({ block: 'center' })
 }
 
-function save() {
+const saving = ref(false)
+
+async function save() {
+  if (saving.value) return
   attempted.value = true
   if (problems.value) return showFirstProblem()
 
-  const id = store.save(source?.id ?? null, {
-    ...form,
-    title: form.title.trim(),
-    summary: form.summary.trim(),
-    tags: [...form.tags],
-    ended: unfinished.value ? '' : form.ended,
-    liveUrl: form.liveUrl.trim(),
-    sourceUrl: form.sourceUrl.trim(),
-  })
+  saving.value = true
+  const result = await store.save(
+    source?.id ?? null,
+    {
+      ...form,
+      title: form.title.trim(),
+      summary: form.summary.trim(),
+      tags: [...form.tags],
+      ended: unfinished.value ? '' : form.ended,
+      liveUrl: form.liveUrl.trim(),
+      sourceUrl: form.sourceUrl.trim(),
+    },
+    { coverFile, removeCover: !form.cover && !!source?.cover },
+  )
+  saving.value = false
+  if (!result.ok) {
+    await nextTick() // after the watcher that clears old messages
+    serverErrors.value = result.fieldErrors
+    toast.error(result.error)
+    return showFirstProblem()
+  }
+
+  const id = result.project.id
   toast.success('Project saved')
   // Back to the project's page if that is where Edit was pressed, so Back does not repeat it.
   if (window.history.state?.back === `/projects/${id}`) router.back()
@@ -113,10 +139,15 @@ function save() {
 }
 
 const asking = ref(false)
+const deleting = ref(false)
 async function confirmDelete() {
+  if (deleting.value) return
+  deleting.value = true
+  const result = await store.remove(source.id)
+  deleting.value = false
+  if (!result.ok) return toast.error(result.error)
   asking.value = false
   await router.replace({ name: 'projects' })
-  store.remove(source.id)
   toast.success('Project deleted')
 }
 </script>
@@ -185,6 +216,7 @@ async function confirmDelete() {
             label="Project explanation in Markdown"
             :maxlength="LIMIT.body"
             placeholder="## Overview"
+            :error="errors.body"
             hint="H2 headings become the On this page list."
           />
         </div>
@@ -261,6 +293,7 @@ async function confirmDelete() {
                 :types="IMAGE_TYPES"
                 @select="setCover"
               />
+              <p v-if="errors.cover" class="t-micro text-danger" role="alert">{{ errors.cover }}</p>
             </div>
           </section>
 
@@ -311,7 +344,9 @@ async function confirmDelete() {
         </div>
         <div class="ml-auto flex flex-wrap gap-3">
           <BaseButton size="sm" @click="goBack">Cancel</BaseButton>
-          <BaseButton variant="primary" size="sm" icon="save" type="submit">Save project</BaseButton>
+          <BaseButton variant="primary" size="sm" icon="save" type="submit" :loading="saving"
+            >Save project</BaseButton
+          >
         </div>
       </div>
     </div>
@@ -319,7 +354,8 @@ async function confirmDelete() {
     <ConfirmDialog
       :open="asking"
       :title="`Delete ${source?.title}?`"
-      message="The project is removed. These are samples, so a reload brings it back."
+      message="The project, its screenshot, likes and comments are deleted. This cannot be undone."
+      :busy="deleting"
       @confirm="confirmDelete"
       @cancel="asking = false"
     />
