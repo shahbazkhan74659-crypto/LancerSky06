@@ -926,12 +926,12 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: The experience limit goes down from 15 to 10
 
-- Status: Decided, not built (the app still allows 15)
+- Status: Built 2026-12-15 (server and screens)
 - Date: 2026-12-14
 - Context: The limit was 15.
 - Decision (owner): at most 10 experiences. This replaces the earlier limit of 15.
 - Reasoning: Not stated.
-- Consequences: The number is written in `Experience::MAX_PER_USER` and `resources/js/data/constants.js`, which must change together. The owner's account held six seeded entries, so nothing should need removing (not re-checked).
+- Consequences: The number is written in `Experience::MAX_PER_USER` and `resources/js/data/constants.js`, which must change together. The owner's account held six seeded entries, so nothing should need removing (not re-checked). Done on 2026-12-15 in both places; the 409 message and every wording on the Experience pages read the constants. The owner's six entries are under the limit. A user already above 10 (none exists) would keep their entries but could add no more.
 
 ## Decision: Projects have three statuses, four types and one featured project
 

@@ -49,7 +49,7 @@ async function knownExperience(to) {
 }
 
 // At the limit there is nothing to add: the list explains why. When the list cannot be loaded
-// the page opens, and the server still refuses a sixteenth entry on Save.
+// the page opens, and the server still refuses an eleventh entry on Save.
 async function roomForAnother() {
   if (!useAuthStore().isSignedIn) return true // the lock below handles it
   const store = useExperiencesStore()

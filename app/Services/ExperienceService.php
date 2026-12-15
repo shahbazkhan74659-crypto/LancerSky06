@@ -28,7 +28,7 @@ class ExperienceService
     {
         return DB::transaction(function () use ($user, $data) {
             // Locking the user's row makes two saves at once wait for each other, so both
-            // cannot see 14 and make 16. (SQLite ignores the lock.)
+            // cannot see 9 and make 11. (SQLite ignores the lock.)
             User::whereKey($user->id)->lockForUpdate()->first();
 
             if ($user->experiences()->count() >= Experience::MAX_PER_USER) {

@@ -48,12 +48,12 @@ describe('adding an experience', () => {
   })
 
   it('opens below the limit', async () => {
-    const router = await open(14)
+    const router = await open(9)
     expect(router.currentRoute.value.name).toBe('experience-new')
   })
 
   it('goes back to the list at the limit', async () => {
-    const router = await open(15)
+    const router = await open(10)
     expect(router.currentRoute.value.name).toBe('experience')
   })
 

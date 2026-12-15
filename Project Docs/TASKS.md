@@ -46,7 +46,9 @@
   - Expected with the owner's data: 4 running (Finch Accounting UI, Harborline Freight Portal, Pinecone Homestay, Test; the card shows three rows, then scrolls) and 5 completed.
   - Tests updated, **not run**: `tests/js/home.test.js` answers `/api/projects` with two running and one live project (checks the filter, the order and the link; the expected link list gained `/projects/1` and `/projects/2`); `tests/js/profile.test.js` answers it too and has a new test for the tiles (`00, 02, 01, 00`).
   - [ ] Owner's check: Home (the card, opening a project from it, a reload, a status change on Projects then Home again) and the Profile tiles.
-- [ ] Lower the experience limit from 15 to 10 (`Experience::MAX_PER_USER`, `constants.js`, any tests and on-screen text).
+- [x] Experience limit lowered from 15 to 10 (owner, 2026-12-15; plan approved): `Experience::MAX_PER_USER` and `experiencesMax` in `constants.js` (every message, the bar and the guard read them); comments in `ExperienceService` and `router/index.js`; `tests/js/experience.test.js` now uses 9 and 10 entries (**not run**). Checked with `php -l`, `pint`, a throwaway in-memory check through `ExperienceService` (10 created, the 11th refused with 409 "You have reached the limit of 10 experiences.", a delete makes room again) and a throwaway build. No PHP experience tests exist; the PHP suite was not run. The owner's account holds 6 experiences. Committed and pushed.
+  - [ ] Owner's check of the Experience list (the "N / 10" bar and wording).
+  - [ ] Owner: learning questions on the limit (why `create()` locks the user's row before counting; why the limit is a constant on the model).
 - [ ] Today's other task: the notifications bell and its page.
 
 **Where things stand (2026-12-13, latest):** everything is committed and pushed, including likes and comments connected on both detail pages. Dev servers are running (Laravel 8000, Vite 5173), started by Claude.

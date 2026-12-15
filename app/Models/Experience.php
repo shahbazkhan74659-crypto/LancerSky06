@@ -30,7 +30,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Experience extends Model
 {
     /** The most one user may have. */
-    public const MAX_PER_USER = 15;
+    public const MAX_PER_USER = 10;
 
     /**
      * Get the attributes that should be cast.
