@@ -1,7 +1,7 @@
 // The owner's coding and web projects. Sample data in memory for now, so changes are lost on
 // reload; the server calls will replace the bodies of these functions. A project has: id, title,
-// type, status, summary, tags, started, ended ('' while unfinished), cover, liveUrl, sourceUrl,
-// likes, liked, comments (a count) and featured (only one at a time).
+// type, status, summary, body (Markdown), tags, started, ended ('' while unfinished), cover, liveUrl, sourceUrl,
+// likes, liked and featured (only one at a time).
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
 
@@ -11,7 +11,8 @@ export const useProjectsStore = defineStore('projects', () => {
   const items = ref(projectSamples())
 
   const featured = computed(() => items.value.find((project) => project.featured))
-  const byId = (id) => items.value.find((project) => project.id === id)
+  // Ids are numbers here but strings in an address, so they are compared as text.
+  const byId = (id) => items.value.find((project) => String(project.id) === String(id))
 
   function setStatus(id, status) {
     const project = byId(id)

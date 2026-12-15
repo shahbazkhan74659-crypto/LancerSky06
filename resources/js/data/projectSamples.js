@@ -1,5 +1,6 @@
-// Invented projects for the Projects page, used until it is connected to the server.
+// Invented projects for the Projects pages, used until they are connected to the server.
 // The screenshots are simple drawings made here.
+import { addDays, toISODate } from '@/utils/dates'
 
 /** A drawn web page in one colour: a browser bar, a headline and three blocks. */
 function screenshot(colour, paper = '#f6f4ee') {
@@ -14,6 +15,105 @@ function screenshot(colour, paper = '#f6f4ee') {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`
 }
 
+/** A short explanation, for the projects without a written one. */
+const write = (overview, built, result) => `## Overview
+
+${overview}
+
+## What I built
+
+${built}
+
+## Result
+
+${result}`
+
+const BISTRO = `## Overview
+
+Saffron & Stone is an independent 48-seat restaurant that needed its seasonal menu, takeaway orders and table bookings under one fast website. Before this, diners moved between an old PDF menu, a slow delivery portal and a separate booking widget.
+
+## The problem
+
+Ordering platforms took a large cut of every takeaway order and kept the customers' details. The kitchen also changes dishes weekly, so a PDF menu was out of date within days.
+
+- Guests with allergies had to phone, because the menu did not mark allergens.
+- Friday tables were sometimes booked twice.
+- Ordering on a phone took five screens before payment.
+
+> We wanted guests to feel they were reading our printed menu, and to finish booking before the light turns green.
+
+## What I built
+
+A Next.js application with PostgreSQL and Stripe Checkout. Every dish has dietary marks and an availability switch that changes the site at once.
+
+### Menu filters
+
+Guests filter by gluten-free, dairy-free or vegetarian without reloading. A sold-out dish stays visible with a quiet label.
+
+### Table booking
+
+A slot is locked for a moment while the guest confirms, so two people cannot take the same table.
+
+## How it works
+
+A booking is checked and saved in one transaction:
+
+\`\`\`typescript
+export async function reserve(slotId: string, party: number) {
+  return db.$transaction(async (tx) => {
+    const slot = await tx.slot.findUniqueOrThrow({ where: { id: slotId } })
+    if (slot.seats < party) throw new Error('SLOT_FULL')
+    return tx.slot.update({ where: { id: slotId }, data: { seats: { decrement: party } } })
+  })
+}
+\`\`\`
+
+## Result
+
+Within three months most takeaway orders came directly through the website.
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Menu load time on a phone | 4.6 s | 0.7 s |
+| Direct takeaway orders | 22% | 74% |
+| Tables booked twice a month | 3 to 5 | 0 |`
+
+const BODIES = {
+  1: BISTRO,
+  2: write('A booking app for a group of rural homestays.', 'Live cabin availability, messages between host and guest, and scheduled payouts.', 'Still in progress: payouts are being tested.'),
+  3: write('Local search work for four dental clinics.', 'Structured data, citation cleanup and a service page for each neighbourhood.', 'All four clinics now appear for searches in their own area.'),
+  4: write('A new portfolio site for an industrial design studio.', 'Grid-based case studies, spec sheets and prototype galleries.', 'The studio now adds a case study without a developer.'),
+  5: write('A portal for a freight forwarder and its clients.', 'Shipment tracking and customs document uploads with container milestones.', 'Still in progress: the milestone feed is being connected.'),
+  6: write('A coffee subscription storefront.', 'A grind selector, a roast-date calendar and one-click delivery skipping.', 'Subscribers manage deliveries themselves instead of emailing.'),
+  7: write('A local search campaign for a plumbing co-op.', 'A search audit, citation cleanup and twelve service-area pages.', 'Archived after the co-op was acquired.'),
+  9: write('A community site about trail conditions.', 'Elevation profiles, closure notices and offline route downloads.', 'Archived; volunteers keep their own copy.'),
+  10: write('Appointment booking for a physiotherapy clinic.', 'Reminders, rescheduling and a day view for the front desk.', 'Missed appointments fell after reminders were switched on.'),
+}
+
+const comment = (id, name, daysAgo, body, replies = []) => ({
+  id,
+  name,
+  body,
+  mine: !name,
+  date: addDays(toISODate(), -daysAgo),
+  replies,
+})
+
+/** The sample comments of one project, newest first; a comment without a name is the owner's. */
+export function projectComments(id) {
+  const threads = {
+    1: [
+      comment(101, 'Tariq Khoury', 2, 'Clean solution for the booking. Do abandoned checkouts release the seats?', [
+        comment(102, '', 1, 'Yes, a hold ends after eight minutes and the seats go back.'),
+      ]),
+      comment(103, 'Anika Rao', 5, 'Keeping sold-out dishes visible is a smart touch for regulars.'),
+    ],
+    2: [comment(201, 'Anika Rao', 3, 'The availability calendar is very clear.')],
+    4: [comment(401, 'Tariq Khoury', 9, 'The case study grid reads really well.')],
+  }
+  return threads[id] ?? []
+}
+
 const project = (id, values) => ({
   id,
   ended: '',
@@ -22,9 +122,9 @@ const project = (id, values) => ({
   cover: '',
   likes: 0,
   liked: false,
-  comments: 0,
   featured: false,
   ...values,
+  body: BODIES[id] ?? '',
 })
 
 export const projectSamples = () => [
@@ -41,7 +141,6 @@ export const projectSamples = () => [
     liveUrl: 'https://example.com',
     sourceUrl: 'https://example.com',
     likes: 42,
-    comments: 9,
     featured: true,
   }),
   project(2, {
@@ -55,7 +154,6 @@ export const projectSamples = () => [
     cover: screenshot('#1f6f50'),
     liveUrl: 'https://example.com',
     likes: 18,
-    comments: 4,
   }),
   project(3, {
     title: 'Brightleaf Dental SEO',
@@ -69,7 +167,6 @@ export const projectSamples = () => [
     cover: screenshot('#1d6fa5'),
     liveUrl: 'https://example.com',
     likes: 27,
-    comments: 6,
   }),
   project(4, {
     title: 'Kestrel Studio Portfolio',
@@ -83,7 +180,6 @@ export const projectSamples = () => [
     cover: screenshot('#6a3fa0'),
     liveUrl: 'https://example.com',
     likes: 34,
-    comments: 7,
   }),
   project(5, {
     title: 'Harborline Freight Portal',
@@ -95,7 +191,6 @@ export const projectSamples = () => [
     started: '2026-02-09',
     cover: screenshot('#0f6b78'),
     likes: 11,
-    comments: 2,
   }),
   project(6, {
     title: 'Verve Roasters Storefront',
@@ -109,7 +204,6 @@ export const projectSamples = () => [
     cover: screenshot('#7a4a22'),
     liveUrl: 'https://example.com',
     likes: 29,
-    comments: 5,
   }),
   project(7, {
     title: 'Northside Plumbing Local Pack',
@@ -122,7 +216,6 @@ export const projectSamples = () => [
     ended: '2025-01-24',
     cover: screenshot('#4c5a6b'),
     likes: 8,
-    comments: 1,
   }),
   project(8, {
     title: 'Finch Accounting UI',
@@ -133,7 +226,6 @@ export const projectSamples = () => [
     tags: ['Figma', 'Design tokens', 'Storybook'],
     started: '2026-03-16',
     likes: 6,
-    comments: 3,
   }),
   project(9, {
     title: 'Meadowbrook Trail Guide',
@@ -147,7 +239,6 @@ export const projectSamples = () => [
     cover: screenshot('#3f6b2f'),
     sourceUrl: 'https://example.com',
     likes: 15,
-    comments: 2,
   }),
   project(10, {
     title: 'Lumen Clinic Booking',
@@ -161,6 +252,5 @@ export const projectSamples = () => [
     cover: screenshot('#8a2f57'),
     liveUrl: 'https://example.com',
     likes: 21,
-    comments: 4,
   }),
 ]

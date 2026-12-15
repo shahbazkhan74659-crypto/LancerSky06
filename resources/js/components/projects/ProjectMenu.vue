@@ -15,7 +15,8 @@ import {
 import BaseIcon from '@/components/ui/BaseIcon.vue'
 import { WEB_PROJECT_STATUSES } from '@/data/constants'
 
-defineProps({ project: { type: Object, required: true } })
+// `noEdit` leaves Edit out where the page has its own button for it.
+defineProps({ project: { type: Object, required: true }, noEdit: Boolean })
 const emit = defineEmits(['status', 'feature', 'delete'])
 
 const item =
@@ -37,8 +38,12 @@ const item =
         class="z-[1050] w-56 border-2 border-line bg-surface shadow-modal"
       >
         <!-- The edit page is not built yet. -->
-        <DropdownMenuItem :class="item"> <BaseIcon name="edit" :size="18" /> Edit </DropdownMenuItem>
-        <DropdownMenuSeparator class="h-0.5 bg-line" />
+        <template v-if="!noEdit">
+          <DropdownMenuItem :class="item">
+            <BaseIcon name="edit" :size="18" /> Edit
+          </DropdownMenuItem>
+          <DropdownMenuSeparator class="h-0.5 bg-line" />
+        </template>
         <DropdownMenuLabel class="t-micro block px-3 pt-2 pb-1 text-subtle"
           >Change status</DropdownMenuLabel
         >

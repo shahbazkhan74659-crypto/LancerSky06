@@ -1,24 +1,24 @@
 <script setup>
 // One project: a full-width row with its screenshot on the left, or the large Featured card
-// (`featured`). The project's own page is not built yet, so the title and picture do nothing.
+// (`featured`). The title, picture and Comment open the project's own page.
 import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
 
 import ShareMenu from '@/components/library/ShareMenu.vue'
 import ProjectMenu from '@/components/projects/ProjectMenu.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseChip from '@/components/ui/BaseChip.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
-import { WEB_PROJECT_STATUSES, WEB_PROJECT_TYPES } from '@/data/constants'
+import { STATUS_LOOK, WEB_PROJECT_STATUSES, WEB_PROJECT_TYPES } from '@/data/constants'
+import { useCommentsStore } from '@/stores/comments'
 import { formatDate } from '@/utils/dates'
 
 const props = defineProps({ project: { type: Object, required: true }, featured: Boolean })
 const emit = defineEmits(['status', 'feature', 'like', 'delete'])
 
-const STATUS_LOOK = {
-  progress: { tone: 'accent', icon: 'autorenew' },
-  live: { tone: 'success', icon: 'check_circle' },
-  archived: { tone: 'neutral', icon: 'inventory_2' },
-}
+const comments = useCommentsStore()
+const page = computed(() => ({ name: 'project', params: { id: props.project.id } }))
+const address = computed(() => `/projects/${props.project.id}`)
 
 const month = (value) => formatDate(value, { month: 'short', year: 'numeric' })
 const period = computed(
@@ -35,8 +35,8 @@ const action = 't-label flex items-center gap-1.5 hover:text-ink'
     :class="featured ? 'grid lg:grid-cols-12' : 'flex flex-col md:flex-row'"
   >
     <!-- The same click as the title, so the keyboard skips it. -->
-    <button
-      type="button"
+    <RouterLink
+      :to="page"
       tabindex="-1"
       :aria-label="`Open ${project.title}`"
       class="block cursor-pointer text-left hover:brightness-110"
@@ -56,7 +56,7 @@ const action = 't-label flex items-center gap-1.5 hover:text-ink'
       >
         <BaseIcon name="image" :size="40" label="No screenshot" />
       </span>
-    </button>
+    </RouterLink>
 
     <div
       class="flex min-w-0 flex-col gap-2.5"
@@ -65,9 +65,9 @@ const action = 't-label flex items-center gap-1.5 hover:text-ink'
       <div class="flex items-start justify-between gap-3">
         <div class="flex min-w-0 flex-wrap items-center gap-2">
           <h3 v-if="!featured" class="t-h3 break-words">
-            <button type="button" class="cursor-pointer text-left text-link hover:underline">
+            <RouterLink :to="page" class="text-link hover:underline">
               {{ project.title }}
-            </button>
+            </RouterLink>
           </h3>
           <BaseChip v-if="featured" tone="accent" solid icon="star">Featured</BaseChip>
           <BaseChip v-if="featured">{{ WEB_PROJECT_TYPES[project.type] }}</BaseChip>
@@ -87,9 +87,9 @@ const action = 't-label flex items-center gap-1.5 hover:text-ink'
       </div>
 
       <h3 v-if="featured" class="t-h2 break-words">
-        <button type="button" class="cursor-pointer text-left text-link hover:underline">
-          {{ project.title }}
-        </button>
+        <RouterLink :to="page" class="text-link hover:underline">
+              {{ project.title }}
+            </RouterLink>
       </h3>
 
       <p v-if="!featured" class="t-micro text-muted">
@@ -129,11 +129,12 @@ const action = 't-label flex items-center gap-1.5 hover:text-ink'
             >
               <BaseIcon name="thumb_up" :size="17" /> Like ({{ project.likes }})
             </button>
-            <!-- Comments are saved on the server, which has no projects yet. -->
-            <button type="button" :class="action">
-              <BaseIcon name="chat" :size="17" /> Comment ({{ project.comments }})
-            </button>
-            <ShareMenu :title="project.title">
+            <RouterLink :to="page" :class="action">
+              <BaseIcon name="chat" :size="17" /> Comment ({{
+                comments.localCount(`project-${project.id}`)
+              }})
+            </RouterLink>
+            <ShareMenu :title="project.title" :url="address">
               <button type="button" :class="action">
                 <BaseIcon name="share" :size="17" /> Share
               </button>

@@ -9,7 +9,9 @@
   - [x] List page `/projects`, frontend only with 10 sample projects (2026-12-15). Compiles; no tests; not seen in a browser by Claude; committed and pushed.
   - [x] The screenshot on the featured card and each row is clickable, the same as the project name (owner's request, 2026-12-15). Compiles; both do nothing until the detail page exists.
   - [ ] Owner's browser check of the list page.
-  - [ ] Detail page `/projects/<id>`, frontend only; point the project name and screenshot to it.
+  - [x] Detail page `/projects/<id>`, frontend only (2026-12-15); the list's name, screenshot and Comment open it. Sample comments work in memory. Compiles; no tests; not seen in a browser by Claude; checked by the owner in the browser; committed and pushed.
+  - [x] Owner's browser check of the detail page (2026-12-15).
+  - [ ] Owner's check of one Blog post (its "On this page" list is now a shared component).
   - [ ] Add and edit page, frontend only.
   - [ ] Database, backend and connection, one layer at a time; remove the samples.
 - [ ] Connect Home's "running projects" card to the real projects.

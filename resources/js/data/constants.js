@@ -114,6 +114,13 @@ export const WEB_PROJECT_STATUSES = {
   archived: 'Archived',
 }
 
+/** The chip colour and icon of each project status. */
+export const STATUS_LOOK = {
+  progress: { tone: 'accent', icon: 'autorenew' },
+  live: { tone: 'success', icon: 'check_circle' },
+  archived: { tone: 'neutral', icon: 'inventory_2' },
+}
+
 export const WORK_TYPES = {
   logo: 'Logo',
   thumbnail: 'Thumbnail',

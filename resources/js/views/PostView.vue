@@ -1,7 +1,7 @@
 <script setup>
 // Reading one post (/blog/<id>): the article with no card around it, and a sidebar that stays
 // in view with its sections and the Markdown actions. The router has checked that the id exists.
-import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
 import ShareMenu from '@/components/library/ShareMenu.vue'
@@ -10,6 +10,7 @@ import BackLink from '@/components/ui/BackLink.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseChip from '@/components/ui/BaseChip.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
+import OnThisPage from '@/components/ui/OnThisPage.vue'
 import { useClipboard } from '@/composables/useClipboard'
 import { useToast } from '@/composables/useToast'
 import { POST_SECTIONS } from '@/data/constants'
@@ -62,27 +63,7 @@ function onArticleClick(event) {
   if (code !== null) copy(code, 'Code copied')
 }
 
-// ----- "On this page": marks the section being read -----
-
 const article = ref(null)
-const current = ref('')
-
-function mark() {
-  const headings = [...(article.value?.querySelectorAll('h2[id]') ?? [])]
-  // The last heading above the upper third of the window; at the very bottom, the last one.
-  const passed = headings.filter((item) => item.getBoundingClientRect().top < window.innerHeight / 3)
-  const atEnd = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2
-  const found = atEnd && window.scrollY > 0 ? headings.at(-1) : (passed.at(-1) ?? headings[0])
-  current.value = found?.id ?? ''
-}
-
-const jump = (id) => article.value.querySelector(`#${id}`)?.scrollIntoView()
-
-onMounted(() => {
-  mark()
-  window.addEventListener('scroll', mark, { passive: true })
-})
-onBeforeUnmount(() => window.removeEventListener('scroll', mark))
 </script>
 
 <template>
@@ -183,26 +164,7 @@ onBeforeUnmount(() => window.removeEventListener('scroll', mark))
       <aside
         class="scroll-area flex w-[22rem] max-w-full shrink-0 flex-col gap-5 pr-2 pb-2 *:shrink-0 lg:sticky lg:top-[calc(3.25rem/var(--page-zoom,1)+1.5rem)] lg:max-h-[calc((100dvh-3.25rem)/var(--page-zoom,1)-3rem)]"
       >
-        <nav v-if="content.headings.length" aria-label="On this page">
-          <h2 class="t-label text-muted">On this page</h2>
-          <ul class="mt-3 flex flex-col gap-2.5">
-            <li v-for="heading in content.headings" :key="heading.id">
-              <button
-                type="button"
-                class="block w-full border-l-4 pl-3 text-left text-sm hover:text-ink"
-                :class="
-                  current === heading.id
-                    ? 'border-accent font-bold'
-                    : 'border-transparent text-muted'
-                "
-                :aria-current="current === heading.id ? 'location' : undefined"
-                @click="jump(heading.id)"
-              >
-                {{ heading.text }}
-              </button>
-            </li>
-          </ul>
-        </nav>
+        <OnThisPage :headings="content.headings" :article="article" />
         <hr v-if="content.headings.length" class="border-t-2 border-line" />
                 <div class="grid grid-cols-3 gap-2">
           <BaseButton

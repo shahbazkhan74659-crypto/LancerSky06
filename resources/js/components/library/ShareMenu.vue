@@ -7,12 +7,16 @@ import { ref } from 'vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
 import { useClipboard } from '@/composables/useClipboard'
 
-const props = defineProps({ title: { type: String, required: true } })
+// `url` is the address to send when it is not the page being looked at.
+const props = defineProps({
+  title: { type: String, required: true },
+  url: { type: String, default: '' },
+})
 
 const open = ref(false)
 const copy = useClipboard()
 
-const address = () => window.location.href
+const address = () => new URL(props.url || window.location.href, window.location.origin).href
 const query = (values) => new URLSearchParams(values).toString()
 const visit = (url) => window.open(url, '_blank', 'noopener,noreferrer')
 

@@ -10,6 +10,7 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 2. Owner's choices: statuses In progress, Live / Shipped, Archived; types Website, App, SEO, Design; one featured project, the rest as rows; detail page on its own.
 3. `/projects` built (list only) with 10 sample projects in memory (owner chose samples). Compiles; no tests; not seen in a browser by Claude; committed and pushed.
 4. The owner asked for the website picture to be clickable like the project name; done on the featured card and rows. Both wait for the detail page.
+5. List page committed and pushed (`f4f4c9b`). Then the detail page was built, frontend only, on the same samples; "On this page" became a shared component. Compiles; not seen in a browser by Claude; committed and pushed. The owner checked the detail page in the browser. Next: the add and edit page.
 
 **Next:** the owner's check, then the detail and add/edit pages, then the backend. Learning questions on relationships, the featured index, pagination, enums, validation and files given, not yet answered.
 
