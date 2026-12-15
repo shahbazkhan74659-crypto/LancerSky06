@@ -6,16 +6,126 @@ import { addDays, toISODate } from '@/utils/dates'
 
 export const sampleUnreadNotifications = 6
 
-/** Every running project: client work (owner 'client') and the owner's own ('mine'). */
+/** A drawn web page in one colour (a browser bar, a headline, three blocks), as a small picture. */
+function screenshot(colour) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+<rect width="640" height="360" fill="#f6f4ee"/><rect width="640" height="34" fill="#0b1622"/>
+<rect x="32" y="60" width="576" height="130" fill="${colour}"/>
+<g fill="#ffffff"><rect x="58" y="92" width="270" height="20"/><rect x="58" y="124" width="190" height="10" opacity="0.7"/><rect x="58" y="148" width="92" height="22"/></g>
+<g fill="${colour}" opacity="0.28"><rect x="32" y="212" width="178" height="116"/><rect x="231" y="212" width="178" height="116"/><rect x="430" y="212" width="178" height="116"/></g>
+</svg>`
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`
+}
+
+/**
+ * The projects Home could list, in the shape of the real ones (status 'progress' means running).
+ * Only the running ones are shown; the others are here so that filter can be seen at work.
+ */
 export const sampleProjects = [
-  { id: 'p-1', name: 'Sainath Restaurant website', type: 'Client website', status: 'In progress', owner: 'client' },
-  { id: 'p-2', name: 'GreenEarth brand pack', type: 'Logo & branding', status: 'In progress', owner: 'client' },
-  { id: 'p-3', name: 'Vanguard product catalogue', type: 'Client web app', status: 'Planning', owner: 'client' },
-  { id: 'p-4', name: 'LancerSky', type: 'Personal web app', status: 'In progress', owner: 'mine' },
-  { id: 'p-5', name: 'Technology explainers', type: 'Personal blog', status: 'In review', owner: 'mine' },
-  { id: 'p-6', name: 'Portfolio website', type: 'Personal portfolio', status: 'On hold', owner: 'mine' },
-  { id: 'p-7', name: 'Homestay booking page', type: 'Client website', status: 'In review', owner: 'client' },
-  { id: 'p-8', name: 'Local business map', type: 'Personal tool', status: 'Planning', owner: 'mine' },
+  {
+    id: 'p-1',
+    title: 'Sainath Restaurant website',
+    type: 'website',
+    status: 'progress',
+    summary: 'A simple website with an online menu and a QR code for each table.',
+    tags: ['Vue', 'Laravel', 'Tailwind CSS', 'QR codes'],
+    started: addDays(toISODate(), -75),
+    cover: screenshot('#b4462b'),
+    liveUrl: 'https://example.com',
+    likes: 6,
+    comments: 2,
+  },
+  {
+    id: 'p-2',
+    title: 'GreenEarth brand pack',
+    type: 'design',
+    status: 'progress',
+    summary: 'Logo, colours and social media templates for an organic farm.',
+    tags: ['Figma', 'Branding'],
+    started: addDays(toISODate(), -40),
+    cover: screenshot('#1f6f50'),
+    liveUrl: '',
+    likes: 3,
+    comments: 0,
+  },
+  {
+    id: 'p-3',
+    title: 'Vanguard product catalogue',
+    type: 'app',
+    status: 'progress',
+    summary: 'A searchable product catalogue with price lists and enquiry forms for a manufacturer.',
+    tags: ['Vue', 'Laravel', 'PostgreSQL', 'Search', 'PDF export'],
+    started: addDays(toISODate(), -120),
+    cover: '',
+    liveUrl: '',
+    likes: 1,
+    comments: 1,
+  },
+  {
+    id: 'p-4',
+    title: 'LancerSky',
+    type: 'app',
+    status: 'progress',
+    summary: 'My own workspace for clients, services, projects, the blog and the library.',
+    tags: ['Laravel', 'Vue', 'PostgreSQL', 'Tailwind CSS', 'Pinia'],
+    started: addDays(toISODate(), -380),
+    cover: screenshot('#1d6fa5'),
+    liveUrl: '',
+    likes: 12,
+    comments: 4,
+  },
+  {
+    id: 'p-5',
+    title: 'Local SEO for Naroli clinics',
+    type: 'seo',
+    status: 'progress',
+    summary: 'Search listings, structured data and service pages for three neighbourhood clinics.',
+    tags: ['Technical SEO', 'Schema.org', 'GA4'],
+    started: addDays(toISODate(), -18),
+    cover: screenshot('#6a3fa0'),
+    liveUrl: 'https://example.com',
+    likes: 0,
+    comments: 0,
+  },
+  {
+    id: 'p-6',
+    title: 'Portfolio website',
+    type: 'website',
+    status: 'live',
+    summary: 'My personal portfolio.',
+    tags: ['Astro'],
+    started: addDays(toISODate(), -300),
+    cover: '',
+    liveUrl: 'https://example.com',
+    likes: 9,
+    comments: 1,
+  },
+  {
+    id: 'p-7',
+    title: 'Homestay booking page',
+    type: 'website',
+    status: 'archived',
+    summary: 'A booking page for a homestay.',
+    tags: ['Vue'],
+    started: addDays(toISODate(), -500),
+    cover: '',
+    liveUrl: '',
+    likes: 2,
+    comments: 0,
+  },
+  {
+    id: 'p-8',
+    title: 'Local business map',
+    type: 'app',
+    status: 'live',
+    summary: 'A small map of local businesses.',
+    tags: ['Leaflet'],
+    started: addDays(toISODate(), -200),
+    cover: '',
+    liveUrl: '',
+    likes: 4,
+    comments: 1,
+  },
 ]
 
 /** Anonymous reactions to published work (sample): counts and new likes only. */

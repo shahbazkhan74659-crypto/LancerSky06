@@ -43,6 +43,22 @@ export const formatDateTime = (value) =>
     minute: '2-digit',
   })
 
+/** How long ago something started, in whole units: "12 days", "3 months", "1 year 2 months". */
+export function runningFor(started, today = toISODate()) {
+  const from = parseDate(started)
+  const to = parseDate(today)
+  if (!from || !to) return ''
+  let months = (to.getFullYear() - from.getFullYear()) * 12 + to.getMonth() - from.getMonth()
+  if (to.getDate() < from.getDate()) months -= 1
+  const unit = (count, word) => `${count} ${word}${count === 1 ? '' : 's'}`
+  if (months >= 12) {
+    const years = Math.floor(months / 12)
+    return months % 12 ? `${unit(years, 'year')} ${unit(months % 12, 'month')}` : unit(years, 'year')
+  }
+  if (months >= 1) return unit(months, 'month')
+  return unit(Math.max(0, daysBetween(started, today)), 'day')
+}
+
 export function relativeDay(value, today = toISODate()) {
   if (!value) return 'Not scheduled'
   const diff = daysBetween(today, value)

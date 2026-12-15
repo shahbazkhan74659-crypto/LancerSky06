@@ -69,7 +69,7 @@ describe('home page', () => {
     expect(wrapper.text()).toContain('1 overdue')
     expect(wrapper.text()).toContain('Current Clients')
     expect(wrapper.text()).toContain('My running projects')
-    expect(wrapper.findAll('[aria-label="Running projects"] li')).toHaveLength(8)
+    expect(wrapper.findAll('[aria-label="Running projects"] li')).toHaveLength(5)
   })
 
   it('does not navigate from links to pages that are not built', async () => {

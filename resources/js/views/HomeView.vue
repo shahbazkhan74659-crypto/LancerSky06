@@ -2,13 +2,14 @@
 import { computed } from 'vue'
 
 import DailyTasksCard from '@/components/home/DailyTasksCard.vue'
+import RunningProjectsCard from '@/components/home/RunningProjectsCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseChip from '@/components/ui/BaseChip.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import PageLink from '@/components/ui/PageLink.vue'
 import { useHomeData } from '@/composables/useHomeData'
-import { CLOSED_STAGES, LEAD_STAGES, PROJECT_STATUSES, TERRITORY } from '@/data/constants'
+import { CLOSED_STAGES, LEAD_STAGES, TERRITORY } from '@/data/constants'
 import { useProfileStore } from '@/stores/profile'
 import { useServerClock } from '@/composables/useServerClock'
 import { daysBetween, formatDate, formatDayMonth, relativeDay } from '@/utils/dates'
@@ -331,44 +332,7 @@ const queue = computed(() => followUps.value.slice(0, 3))
 
     <!-- Running projects and today's tasks -->
     <section class="grid gap-6 lg:grid-cols-12">
-      <div class="card lg:col-span-8">
-        <div class="card-head">
-          <div>
-            <p class="t-micro text-link">Projects</p>
-            <h2 class="t-h2">My running projects</h2>
-          </div>
-          <p class="t-h3 text-accent-ink">{{ projects.length }} running</p>
-        </div>
-        <EmptyState
-          v-if="!projects.length"
-          class="m-4"
-          icon="folder_open"
-          title="No running projects"
-          message="Projects you start, for clients or for yourself, will be listed here."
-        />
-        <!-- Four rows (4 x 4.5rem) show at once; the rest scroll inside the card. -->
-        <ul
-          v-else
-          class="scroll-area max-h-[18rem]"
-          tabindex="0"
-          role="region"
-          aria-label="Running projects"
-        >
-          <li
-            v-for="project in projects"
-            :key="project.id"
-            class="flex h-[4.5rem] items-center justify-between gap-3 border-b-2 border-line px-4 last:border-b-0"
-          >
-            <div class="min-w-0">
-              <p class="t-label truncate">{{ project.name }}</p>
-              <p class="truncate text-[13px] text-muted">{{ project.type }}</p>
-            </div>
-            <BaseChip :tone="PROJECT_STATUSES[project.status]" class="shrink-0">{{
-              project.status
-            }}</BaseChip>
-          </li>
-        </ul>
-      </div>
+      <RunningProjectsCard class="lg:col-span-8" :projects="projects" />
 
       <div class="lg:col-span-4 [&>.card]:h-full">
         <DailyTasksCard :today="clockDate" />

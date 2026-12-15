@@ -978,3 +978,12 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision (owner, from three options): Newest and Oldest first sort by when a project was added, as the Library does. Title A to Z is unchanged.
 - Reasoning: A project just added is the one the owner looks for. The start date stays on every project and page.
 - Consequences: The list's order differs from the server's (`User::projects()` still orders by start date); the screen sorts for itself, using the id, which only grows. Ordering by start date would need a new sort option.
+
+## Decision: Home lists only running projects, in a card with more detail
+
+- Status: Redesigned 2026-12-15 on sample data (frontend pass); not connected yet
+- Date: 2026-12-15
+- Context: The card listed every sample project (planned, in review, on hold) as a two-line row with a status chip.
+- Decision (owner): list only running projects and show enough about each to be useful. Claude defined "running" as status In progress (the Projects page has no other active status) and chose the contents: screenshot, name, type, time running, brief, technologies, reactions and live link.
+- Reasoning: Finished and archived work is on the Projects page; the status chip would be the same on every row.
+- Consequences: The sample data has the real projects' shape, so connecting is a change of source and a filter. A row's name opens the project only after connecting (sample ids are not real). Home's other statuses (Planning, In review, On hold) no longer appear anywhere.

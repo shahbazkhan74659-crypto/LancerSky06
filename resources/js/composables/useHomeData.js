@@ -28,6 +28,13 @@ export function useHomeData() {
   /** The clients being worked with now: three at a time. */
   const clients = sampleClients.slice(0, 3)
 
+  /** Only the projects that are running (in progress), the one started last first. */
+  const projects = computed(() =>
+    sampleProjects
+      .filter((project) => project.status === 'progress')
+      .sort((a, b) => b.started.localeCompare(a.started)),
+  )
+
   return {
     today,
     leads,
@@ -39,7 +46,7 @@ export function useHomeData() {
     overdue: computed(() => followUps.value.filter(isOverdue)),
     isOverdue,
     clients,
-    projects: sampleProjects,
+    projects,
     activity: sampleActivity,
   }
 }
