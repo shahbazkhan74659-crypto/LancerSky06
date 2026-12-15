@@ -4,12 +4,14 @@
 // list shows every match, so no project is ever on the page twice.
 import { computed, ref, watch } from 'vue'
 
+import PageSkeleton from '@/components/skeletons/PageSkeleton.vue'
 import ProjectCard from '@/components/projects/ProjectCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseField from '@/components/ui/BaseField.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
+import { useFirstLoad } from '@/composables/useFirstLoad'
 import { useKeptList } from '@/composables/useKeptList'
 import { useToast } from '@/composables/useToast'
 import { WEB_PROJECT_TYPES } from '@/data/constants'
@@ -39,6 +41,11 @@ const ORDER = {
 }
 
 const store = useProjectsStore()
+// The first load of this page: nothing stored yet, so the whole page shows as a skeleton.
+const loading = useFirstLoad(
+  () => store.status,
+  () => store.items.length > 0,
+)
 store.load()
 useKeptList(() => store.load())
 const toast = useToast()
@@ -103,7 +110,12 @@ async function confirmDelete() {
 </script>
 
 <template>
-  <div class="shell flex flex-col gap-8 py-6">
+  <PageSkeleton
+    v-if="loading"
+    label="Loading your projects…"
+    :figures="3" body="featured-rows"
+  />
+  <div v-else class="shell flex flex-col gap-8 py-6">
     <header class="card flex flex-wrap items-end justify-between gap-5 p-5 sm:p-8">
       <div class="min-w-0">
         <h1 class="t-display">Projects</h1>
@@ -147,13 +159,6 @@ async function confirmDelete() {
       <BaseButton variant="primary" @click="store.load()">Try again</BaseButton>
     </EmptyState>
 
-    <p
-      v-else-if="!store.items.length && store.status !== 'ready'"
-      class="t-label text-muted"
-      role="status"
-    >
-      Loading your projects…
-    </p>
 
     <EmptyState
       v-else-if="!store.items.length"

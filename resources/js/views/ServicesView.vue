@@ -6,6 +6,7 @@
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
+import PageSkeleton from '@/components/skeletons/PageSkeleton.vue'
 import { fillPitch } from '@/components/services/pitch'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseChip from '@/components/ui/BaseChip.vue'
@@ -13,6 +14,7 @@ import BaseField from '@/components/ui/BaseField.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import { useFirstLoad } from '@/composables/useFirstLoad'
 import { useClipboard } from '@/composables/useClipboard'
 import { useKeptList } from '@/composables/useKeptList'
 import { useToast } from '@/composables/useToast'
@@ -23,6 +25,11 @@ import { useServicesStore } from '@/stores/services'
 import { pad2, plural, whatsappHref } from '@/utils/format'
 
 const store = useServicesStore()
+// The first load of this page: nothing stored yet, so the whole page shows as a skeleton.
+const loading = useFirstLoad(
+  () => store.status,
+  () => store.items.length > 0,
+)
 store.load()
 const profileStore = useProfileStore()
 const copy = useClipboard()
@@ -89,7 +96,12 @@ async function confirmDelete() {
 </script>
 
 <template>
-  <div class="shell flex flex-col gap-6 py-6">
+  <PageSkeleton
+    v-if="loading"
+    label="Loading your services…"
+    :filters="false" body="cards"
+  />
+  <div v-else class="shell flex flex-col gap-6 py-6">
     <header class="card p-5 sm:p-6">
       <div class="flex flex-wrap items-center justify-between gap-5">
         <div class="min-w-0">
@@ -133,13 +145,6 @@ async function confirmDelete() {
       <BaseButton variant="primary" @click="store.load()">Try again</BaseButton>
     </EmptyState>
 
-    <p
-      v-else-if="!store.items.length && store.status !== 'ready'"
-      class="t-label text-muted"
-      role="status"
-    >
-      Loading your services…
-    </p>
 
     <EmptyState
       v-else-if="!store.items.length"

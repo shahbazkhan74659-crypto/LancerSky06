@@ -11,6 +11,7 @@ import {
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
+import PageSkeleton from '@/components/skeletons/PageSkeleton.vue'
 import BackLink from '@/components/ui/BackLink.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseChip from '@/components/ui/BaseChip.vue'
@@ -21,6 +22,7 @@ import PageLink from '@/components/ui/PageLink.vue'
 import PageStrip from '@/components/ui/PageStrip.vue'
 import ProgressBar from '@/components/ui/ProgressBar.vue'
 import { LIMITS } from '@/data/constants'
+import { useFirstLoad } from '@/composables/useFirstLoad'
 import { useKeptList } from '@/composables/useKeptList'
 import { useToast } from '@/composables/useToast'
 import { useExperiencesStore } from '@/stores/experiences'
@@ -30,6 +32,11 @@ import { displayUrl, pad2, plural } from '@/utils/format'
 
 const profileStore = useProfileStore()
 const store = useExperiencesStore()
+// The first load of this page: nothing stored yet, so the whole page shows as a skeleton.
+const loading = useFirstLoad(
+  () => store.status,
+  () => items.value.length > 0,
+)
 const toast = useToast()
 store.load()
 useKeptList(() => store.load())
@@ -56,7 +63,12 @@ const menuItem =
 </script>
 
 <template>
-  <div class="shell flex flex-col gap-5 py-6">
+  <PageSkeleton
+    v-if="loading"
+    label="Loading your experiences…"
+    strip body="cards"
+  />
+  <div v-else class="shell flex flex-col gap-5 py-6">
     <PageStrip>
       <BackLink :fallback="{ to: { name: 'profile' }, label: 'Profile' }" />
       <span aria-hidden="true">/</span><span>Experience register</span>
@@ -122,9 +134,6 @@ const menuItem =
       <BaseButton variant="primary" @click="store.load()">Try again</BaseButton>
     </EmptyState>
 
-    <p v-else-if="!items.length && store.status !== 'ready'" class="t-label text-muted" role="status">
-      Loading your experiences…
-    </p>
 
     <EmptyState
       v-else-if="!items.length"

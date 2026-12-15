@@ -6,6 +6,7 @@
 import { storeToRefs } from 'pinia'
 import { computed, onMounted } from 'vue'
 
+import ProfilePageSkeleton from '@/components/skeletons/ProfilePageSkeleton.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseChip from '@/components/ui/BaseChip.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
@@ -13,6 +14,8 @@ import EmptyState from '@/components/ui/EmptyState.vue'
 import PageLink from '@/components/ui/PageLink.vue'
 import PageStrip from '@/components/ui/PageStrip.vue'
 import SectionHead from '@/components/ui/SectionHead.vue'
+import LoadingRegion from '@/components/ui/LoadingRegion.vue'
+import SkeletonBlock from '@/components/ui/SkeletonBlock.vue'
 import UserAvatar from '@/components/shell/UserAvatar.vue'
 import { useClipboard } from '@/composables/useClipboard'
 import { AVAILABILITY } from '@/data/constants'
@@ -30,6 +33,15 @@ const store = useProfileStore()
 const experiences = useExperiencesStore()
 const projects = useProjectsStore()
 const { status } = storeToRefs(store)
+// The page reads the profile, the experiences and the projects (the stat tiles). Until each has
+// arrived the first time (or failed), the whole page is a skeleton, so no tile shows a zero.
+const loadingProfile = computed(() =>
+  [
+    [store.profile !== null, status.value],
+    [experiences.items.length > 0, experiences.status],
+    [projects.items.length > 0, projects.status],
+  ].some(([hasData, state]) => !hasData && (state === 'idle' || state === 'loading')),
+)
 const copy = useClipboard()
 
 // With no profile row the whole page still shows, with "-" and "Nothing to show yet" where
@@ -104,7 +116,8 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="shell flex flex-col gap-6 py-6">
+  <ProfilePageSkeleton v-if="loadingProfile" />
+  <div v-else class="shell flex flex-col gap-6 py-6">
     <PageStrip>
       <BaseChip tone="primary" solid>Profile</BaseChip>
       <span v-if="hasProfile">Owner: {{ profile.city }}</span>
@@ -115,7 +128,7 @@ onMounted(() => {
       >
     </PageStrip>
 
-    <!-- No loading screen: the page shows at once and fills in when the profile arrives. -->
+    <!-- The whole page is a skeleton until the profile arrives (see loadingProfile). -->
     <EmptyState
       v-if="status === 'error'"
       icon="warning"
@@ -309,7 +322,13 @@ onMounted(() => {
         <p v-else-if="experiences.status === 'error'" class="px-5 py-12 text-center text-muted">
           Your experiences could not be loaded.
         </p>
-        <p v-else class="px-5 py-12 text-center text-muted" role="status">Loading…</p>
+        <LoadingRegion v-else label="Loading your experiences…" class="flex flex-col">
+          <div v-for="n in 3" :key="n" class="flex flex-col gap-2 border-b border-line px-5 py-5">
+            <SkeletonBlock class="h-4 w-1/2" />
+            <SkeletonBlock class="h-3 w-1/3" />
+            <SkeletonBlock class="h-3 w-full" />
+          </div>
+        </LoadingRegion>
       </section>
 
       <aside class="card flex flex-wrap items-center justify-between gap-4 p-4">

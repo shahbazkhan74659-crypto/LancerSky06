@@ -7,6 +7,7 @@ import { forgetOtherLists, listRedirect, listScroll, rememberList } from '@/rout
 import AppLayout from '@/layouts/AppLayout.vue'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 import { LIMITS } from '@/data/constants'
+import { gated } from '@/router/recordGate'
 import { useAuthStore } from '@/stores/auth'
 import { useExperiencesStore } from '@/stores/experiences'
 import { useLeadsStore } from '@/stores/leads'
@@ -38,75 +39,46 @@ import ServicesView from '@/views/ServicesView.vue'
 import WorkFormView from '@/views/WorkFormView.vue'
 import WorkView from '@/views/WorkView.vue'
 
-// An address without a known id goes back to the list. When the list cannot be loaded the page
-// itself says so.
-async function knownExperience(to) {
-  if (!useAuthStore().isSignedIn) return true // the lock below handles it
-  const id = experienceId(to.params.slug)
-  if (id === null) return { name: 'experience' }
-  const store = useExperiencesStore()
-  await store.load()
-  return store.status === 'error' || store.find(id) ? true : { name: 'experience' }
+// An experience address that has no id at all goes back to the list. Whether the id belongs to a
+// real entry is checked once the page is open and the entries have loaded (see ./recordGate.js).
+function validExperienceAddress(to) {
+  return experienceId(to.params.slug) === null ? { name: 'experience' } : true
 }
 
-// At the limit there is nothing to add: the list explains why. When the list cannot be loaded
-// the page opens, and the server still refuses an eleventh entry on Save.
-async function roomForAnother() {
-  if (!useAuthStore().isSignedIn) return true // the lock below handles it
-  const store = useExperiencesStore()
-  await store.load()
-  return store.status === 'error' || store.items.length < LIMITS.experiencesMax
-    ? true
-    : { name: 'experience' }
-}
+// Pages about one record open at once with a skeleton and check the record when it has loaded.
+const byIdIn = (store) => (props, records) => !!records.byId(props.id)
+const page = (View, store, fallback, skeleton, label, strip = false, thread = null) =>
+  gated(View, { store, may: byIdIn(store), fallback, skeleton, label, strip, thread })
 
-// A service address with an unknown id goes back to the list, and so does one opened while the
-// services cannot be loaded (the list then says so and offers to try again; an edit form that
-// could not find its service would otherwise save a new one).
-async function knownService(to) {
-  if (!useAuthStore().isSignedIn) return true // the lock below handles it
-  const store = useServicesStore()
-  await store.load()
-  return store.status === 'ready' && store.byId(to.params.id) ? true : { name: 'services' }
-}
+const ProjectPage = page(ProjectView, useProjectsStore, 'projects', 'detail', 'Loading your project…', false, (props) => `project-${props.id}`)
+const ProjectEditPage = page(ProjectFormView, useProjectsStore, 'projects', 'form', 'Loading your project…')
+const WorkPage = page(WorkView, useLibraryStore, 'library', 'detail', 'Loading your work…', true, (props) => `work-${props.id}`)
+const WorkEditPage = page(WorkFormView, useLibraryStore, 'library', 'form', 'Loading your work…', true)
+const PostPage = page(PostView, usePostsStore, 'blog', 'detail', 'Loading your post…', false, (props) => `post-${props.id}`)
+const PostEditPage = page(PostFormView, usePostsStore, 'blog', 'form', 'Loading your post…')
+const LeadPage = page(LeadDetailView, useLeadsStore, 'leads', 'detail', 'Loading your lead…', true)
+const LeadEditPage = page(LeadFormView, useLeadsStore, 'leads', 'form', 'Loading your lead…', true)
+const ServicePage = page(ServiceDetailView, useServicesStore, 'services', 'detail', 'Loading your service…', true)
+const ServiceEditPage = page(ServiceFormView, useServicesStore, 'services', 'form', 'Loading your service…', true)
 
-// A lead address with an unknown id goes back to the register, and so does one opened while the
-// leads cannot be loaded (the register then says so and offers to try again).
-async function knownLead(to) {
-  if (!useAuthStore().isSignedIn) return true // the lock below handles it
-  const store = useLeadsStore()
-  await store.load()
-  return store.status === 'ready' && store.byId(to.params.id) ? true : { name: 'leads' }
-}
+// Experiences open even when the list could not be loaded (the page then says so); at the limit
+// there is nothing to add, so the new-entry page goes back to the list.
+const knownEntry = (props, records) => !!records.find(experienceId(props.slug))
+const ExperiencePage = gated(ExperienceDetailView, {
+  store: useExperiencesStore, may: knownEntry, fallback: 'experience', skeleton: 'detail',
+  label: 'Loading your entry…', strip: true, openOnError: true,
+})
+const ExperienceEditPage = gated(ExperienceFormView, {
+  store: useExperiencesStore, may: knownEntry, fallback: 'experience', skeleton: 'form',
+  label: 'Loading your entry…', strip: true, openOnError: true,
+})
+const ExperienceNewPage = gated(ExperienceFormView, {
+  store: useExperiencesStore,
+  may: (_, records) => records.items.length < LIMITS.experiencesMax,
+  fallback: 'experience', skeleton: 'form', label: 'Loading…', strip: true, openOnError: true,
+})
 
-// A post address with an unknown id goes back to the list, and so does one opened while the
-// posts cannot be loaded (the list then says so and offers to try again).
-async function knownPost(to) {
-  if (!useAuthStore().isSignedIn) return true // the lock below handles it
-  const store = usePostsStore()
-  await store.load()
-  return store.status === 'ready' && store.byId(to.params.id) ? true : { name: 'blog' }
-}
-
-// A work address with an unknown id goes back to the Library, and so does one opened while the
-// works cannot be loaded (the Library then says so and offers to try again).
-async function knownWork(to) {
-  if (!useAuthStore().isSignedIn) return true // the lock below handles it
-  const store = useLibraryStore()
-  await store.load()
-  return store.status === 'ready' && store.byId(to.params.id) ? true : { name: 'library' }
-}
-
-// A project address with an unknown id goes back to the list, and so does one opened while the
-// projects cannot be loaded (the list then says so and offers to try again).
-async function knownProject(to) {
-  if (!useAuthStore().isSignedIn) return true // the lock below handles it
-  const store = useProjectsStore()
-  await store.load()
-  return store.status === 'ready' && store.byId(to.params.id) ? true : { name: 'projects' }
-}
-
-export const routes = [
+const routes = [
   { path: '/login', name: 'login', component: AuthLayout },
   {
     // Signed-in pages are children of the shell. meta.nav is the nav item to highlight.
@@ -120,17 +92,15 @@ export const routes = [
       {
         path: 'projects/:id/edit',
         name: 'project-edit',
-        component: ProjectFormView,
+        component: ProjectEditPage,
         props: true,
-        beforeEnter: knownProject,
         meta: { nav: 'projects', label: 'Edit project' },
       },
       {
         path: 'projects/:id',
         name: 'project',
-        component: ProjectView,
+        component: ProjectPage,
         props: true,
-        beforeEnter: knownProject,
         meta: { nav: 'projects', label: 'Project' },
       },
       { path: 'library', name: 'library', component: LibraryView, meta: { nav: 'library', label: 'Library' } },
@@ -138,17 +108,15 @@ export const routes = [
       {
         path: 'library/:id',
         name: 'work',
-        component: WorkView,
+        component: WorkPage,
         props: true,
-        beforeEnter: knownWork,
         meta: { nav: 'library', label: 'Work' },
       },
       {
         path: 'library/:id/edit',
         name: 'work-edit',
-        component: WorkFormView,
+        component: WorkEditPage,
         props: true,
-        beforeEnter: knownWork,
         meta: { nav: 'library', label: 'Edit work' },
       },
       { path: 'blog', name: 'blog', component: BlogView, meta: { nav: 'blog', label: 'Blog' } },
@@ -156,17 +124,15 @@ export const routes = [
       {
         path: 'blog/:id',
         name: 'post',
-        component: PostView,
+        component: PostPage,
         props: true,
-        beforeEnter: knownPost,
         meta: { nav: 'blog', label: 'Post' },
       },
       {
         path: 'blog/:id/edit',
         name: 'post-edit',
-        component: PostFormView,
+        component: PostEditPage,
         props: true,
-        beforeEnter: knownPost,
         meta: { nav: 'blog', label: 'Edit post' },
       },
       { path: 'leads', name: 'leads', component: LeadsView, meta: { nav: 'leads', label: 'Clients' } },
@@ -174,17 +140,15 @@ export const routes = [
       {
         path: 'leads/:id',
         name: 'lead',
-        component: LeadDetailView,
+        component: LeadPage,
         props: true,
-        beforeEnter: knownLead,
         meta: { nav: 'leads', label: 'Case file' },
       },
       {
         path: 'leads/:id/edit',
         name: 'lead-edit',
-        component: LeadFormView,
+        component: LeadEditPage,
         props: true,
-        beforeEnter: knownLead,
         meta: { nav: 'leads', label: 'Edit lead' },
       },
       { path: 'services', name: 'services', component: ServicesView, meta: { nav: 'services', label: 'Services' } },
@@ -193,17 +157,15 @@ export const routes = [
         // An unknown id goes back to the list.
         path: 'services/:id',
         name: 'service-detail',
-        component: ServiceDetailView,
+        component: ServicePage,
         props: true,
-        beforeEnter: knownService,
         meta: { nav: 'services', label: 'Service' },
       },
       {
         path: 'services/:id/edit',
         name: 'service-edit',
-        component: ServiceFormView,
+        component: ServiceEditPage,
         props: true,
-        beforeEnter: knownService,
         meta: { nav: 'services', label: 'Edit service' },
       },
       // Profile is in the account menu, not the navigation, so no nav item is highlighted.
@@ -218,25 +180,24 @@ export const routes = [
       {
         path: 'experience/new',
         name: 'experience-new',
-        component: ExperienceFormView,
-        beforeEnter: roomForAnother,
+        component: ExperienceNewPage,
         meta: { nav: 'experience', label: 'New entry' },
       },
       {
         // :slug is the id and the title, e.g. 12-billing-console.
         path: 'experience/:slug',
         name: 'experience-detail',
-        component: ExperienceDetailView,
+        component: ExperiencePage,
         props: true,
-        beforeEnter: knownExperience,
+        beforeEnter: validExperienceAddress,
         meta: { nav: 'experience', label: 'Entry' },
       },
       {
         path: 'experience/:slug/edit',
         name: 'experience-edit',
-        component: ExperienceFormView,
+        component: ExperienceEditPage,
         props: true,
-        beforeEnter: knownExperience,
+        beforeEnter: validExperienceAddress,
         meta: { nav: 'experience', label: 'Edit entry' },
       },
     ],

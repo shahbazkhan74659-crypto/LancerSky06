@@ -1005,3 +1005,31 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision (owner): every list should come back exactly as it was left, for those three ways of returning. Claude chose to keep the list component alive (Vue's `KeepAlive`) while the current page belongs to its section, to remember the list's address and scroll in the router, and to forget them when the owner leaves the section.
 - Reasoning: Keeping the component keeps all its state with no per-page saving code, and covers filters, selections and everything added later. Saving each page's filters by hand would need new code in six places and miss new state.
 - Consequences: A list is reloaded when shown again, so changes made on a record's page appear at once. Scrolling boxes inside a list are restored by a helper, best effort. The same behaviour applies when the owner uses the header link from a page of the section. A new list in a section must be added to `KEPT_LISTS`.
+
+
+## Decision: Record pages open at once with a skeleton, and the record is checked after it loads
+
+- Status: Built 2026-12-16 (not yet checked by the owner in a browser)
+- Date: 2026-12-16
+- Context: Detail and edit pages were held back by the router until their list had loaded, so the old page stayed on screen and a loading skeleton could never show.
+- Decision (owner): these pages render at once with a skeleton. Claude put the check in one wrapper (`router/recordGate.js`) around each real view instead of changing the twelve views.
+- Reasoning: The views assume their record exists when they are created (forms copy it into their fields). A wrapper keeps that true, keeps the same outcomes (unknown id or unloadable list goes back to the list, so an edit form never saves a new record by mistake) and needs no change in the views.
+- Consequences: The list is asked again each time a record page opens; what is stored shows meanwhile with no skeleton. A new record page is added with `gated(...)` in `router/index.js`. A page that loads only on a direct visit now shows its skeleton in the same place the old wait happened.
+
+## Decision: A page's skeleton covers everything between the header and the footer
+
+- Status: Built 2026-12-16 (not yet checked by the owner in a browser)
+- Date: 2026-12-16
+- Context: The first version put skeletons only under each page's title card, so the strip, title card, counts, filters and stat tiles showed at once (with zeros or placeholders on Home and Profile).
+- Decision (owner): the skeleton covers the whole main area, every component, top to bottom; the header and footer never show one. Claude made each view swap its whole root between a page skeleton and the real page, only on a store's first load.
+- Reasoning: One root at a time keeps `KeepAlive` working and needs no per-card loading states; first-load only means a kept list returns instantly.
+- Consequences: A page skeleton must mirror its page's layout (a new page needs its own); real titles and buttons are not shown while loading. The add-new forms for project, post, work and lead, Browse and the sign-in screens have no data to wait for and show at once.
+
+## Decision: A skeleton shows on a page's first load only
+
+- Status: Built 2026-12-16 (the owner asked why Clients and Library showed none; not yet checked again in a browser)
+- Date: 2026-12-16
+- Context: Stores keep their data for the whole browser session and `App.vue` and Home load some of it early (the profile at sign-in, the leads on Home), so a page opened later often has its data already.
+- Decision: Claude made the skeleton appear only while a page's stores have nothing stored and are still loading (`composables/useFirstLoad.js`), and not on every visit. The owner was offered "on every visit" and has not chosen it. Pages whose data comes from several stores wait for all of them (Home: leads and projects; Profile: profile, experiences and projects; record pages with comments: the list and the thread).
+- Reasoning: Lists are kept alive so they return exactly as they were left (see "A list page is kept alive"); a skeleton on every return would undo that.
+- Consequences: A reload of the tab shows the skeleton on the page you are on; moving between pages whose data is stored shows no skeleton. If the owner wants it on every visit, `useFirstLoad` is the one place to change, and kept lists would flash a skeleton on return.

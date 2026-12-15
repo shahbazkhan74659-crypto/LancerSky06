@@ -4,6 +4,7 @@
 import { computed, ref } from 'vue'
 import { RouterLink, useRoute, useRouter } from 'vue-router'
 
+import PageSkeleton from '@/components/skeletons/PageSkeleton.vue'
 import FollowUpDialog from '@/components/leads/FollowUpDialog.vue'
 import StatusChip from '@/components/leads/StatusChip.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -12,6 +13,7 @@ import BaseField from '@/components/ui/BaseField.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
+import { useFirstLoad } from '@/composables/useFirstLoad'
 import { useKeptList } from '@/composables/useKeptList'
 import { useToast } from '@/composables/useToast'
 import { CATEGORIES, CITIES, CLOSED_STAGES, LEAD_STAGES, TERRITORY } from '@/data/constants'
@@ -20,6 +22,11 @@ import { formatDate, formatDateTime, relativeDay, toISODate } from '@/utils/date
 import { formatINR, pad2, telHref } from '@/utils/format'
 
 const store = useLeadsStore()
+// The first load of this page: nothing stored yet, so the whole page shows as a skeleton.
+const loading = useFirstLoad(
+  () => store.status,
+  () => store.leads.length > 0,
+)
 store.load()
 useKeptList(() => store.load())
 const toast = useToast()
@@ -119,7 +126,12 @@ const STAGE_TEXT = {
 </script>
 
 <template>
-  <div class="shell flex flex-col gap-5 py-6">
+  <PageSkeleton
+    v-if="loading"
+    label="Loading your leads…"
+    body="table" :filters="false" :figures="1"
+  />
+  <div v-else class="shell flex flex-col gap-5 py-6">
     <section class="card">
       <div class="flex flex-wrap items-center justify-between gap-5 p-5 sm:p-6">
         <div class="min-w-0">
@@ -231,13 +243,6 @@ const STAGE_TEXT = {
       <BaseButton variant="primary" @click="store.load()">Try again</BaseButton>
     </EmptyState>
 
-    <p
-      v-else-if="!store.leads.length && store.status !== 'ready'"
-      class="t-label text-muted"
-      role="status"
-    >
-      Loading your leads…
-    </p>
 
     <EmptyState
       v-else-if="!store.leads.length"

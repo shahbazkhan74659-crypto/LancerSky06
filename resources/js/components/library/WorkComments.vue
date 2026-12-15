@@ -70,7 +70,7 @@ defineExpose({ compose })
       <button type="button" class="text-link underline" @click="store.load(thread)">Try again</button>
     </div>
     <p
-      v-else-if="!comments.length && current?.status !== 'ready'"
+      v-else-if="!comments.length && !current"
       class="mt-3 text-sm text-muted"
       role="status"
     >

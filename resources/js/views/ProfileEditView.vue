@@ -13,6 +13,7 @@ import {
 import { computed, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 
+import PageSkeleton from '@/components/skeletons/PageSkeleton.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseChip from '@/components/ui/BaseChip.vue'
 import BaseField from '@/components/ui/BaseField.vue'
@@ -22,6 +23,7 @@ import FileDrop from '@/components/ui/FileDrop.vue'
 import PageStrip from '@/components/ui/PageStrip.vue'
 import SectionHead from '@/components/ui/SectionHead.vue'
 import TagInput from '@/components/ui/TagInput.vue'
+import { useFirstLoad } from '@/composables/useFirstLoad'
 import { useGoBack } from '@/composables/useGoBack'
 import { useToast } from '@/composables/useToast'
 import { AVAILABILITY, CITIES, LIMITS } from '@/data/constants'
@@ -184,12 +186,28 @@ async function save() {
 onMounted(() => {
   store.load()
   experienceStore.load()
-  if (route.hash === '#photo') document.getElementById('photo')?.scrollIntoView()
 })
+
+// The whole page is a skeleton until the profile has loaded the first time. A link to #photo
+// scrolls to the photo once the form is on the page.
+const loading = useFirstLoad(
+  () => store.status,
+  () => store.profile !== null,
+)
+watch(
+  loading,
+  async (isLoading) => {
+    if (isLoading) return
+    await nextTick()
+    if (route.hash === '#photo') document.getElementById('photo')?.scrollIntoView()
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
-  <form class="flex flex-col" novalidate @submit.prevent="save">
+  <PageSkeleton v-if="loading" label="Loading your profile…" strip body="form" />
+  <form v-else class="flex flex-col" novalidate @submit.prevent="save">
     <div class="shell flex flex-col gap-6 py-6">
       <PageStrip>
         <span class="size-2.5 bg-accent" aria-hidden="true" /><span>Profile register // DNH</span

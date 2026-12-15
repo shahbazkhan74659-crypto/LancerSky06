@@ -9,6 +9,8 @@ import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseChip from '@/components/ui/BaseChip.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import LoadingRegion from '@/components/ui/LoadingRegion.vue'
+import SkeletonBlock from '@/components/ui/SkeletonBlock.vue'
 import { WEB_PROJECT_TYPES } from '@/data/constants'
 import { formatDate, runningFor } from '@/utils/dates'
 
@@ -51,13 +53,20 @@ const SHOWN_TAGS = 3
       <BaseButton variant="primary" size="sm" @click="$emit('retry')">Try again</BaseButton>
     </EmptyState>
 
-    <p
+    <LoadingRegion
       v-else-if="!projects.length && status !== 'ready'"
-      class="t-label px-4 py-6 text-muted"
-      role="status"
+      label="Loading your projects…"
+      class="flex flex-col"
     >
-      Loading your projects…
-    </p>
+      <div v-for="n in 4" :key="n" class="flex items-center gap-3 border-b border-line px-4 py-4">
+        <SkeletonBlock class="size-10 shrink-0" />
+        <div class="flex flex-1 flex-col gap-2">
+          <SkeletonBlock class="h-4 w-1/2" />
+          <SkeletonBlock class="h-3 w-1/3" />
+        </div>
+        <SkeletonBlock class="h-6 w-16" />
+      </div>
+    </LoadingRegion>
 
     <EmptyState
       v-else-if="!projects.length"

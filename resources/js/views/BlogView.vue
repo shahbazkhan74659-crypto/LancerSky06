@@ -4,6 +4,7 @@
 import { computed, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 
+import PageSkeleton from '@/components/skeletons/PageSkeleton.vue'
 import PostCard from '@/components/blog/PostCard.vue'
 import PostCover from '@/components/blog/PostCover.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -11,12 +12,18 @@ import BaseChip from '@/components/ui/BaseChip.vue'
 import BaseField from '@/components/ui/BaseField.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
+import { useFirstLoad } from '@/composables/useFirstLoad'
 import { useKeptList } from '@/composables/useKeptList'
 import { POST_SECTIONS } from '@/data/constants'
 import { usePostsStore } from '@/stores/posts'
 import { formatDate } from '@/utils/dates'
 
 const store = usePostsStore()
+// The first load of this page: nothing stored yet, so the whole page shows as a skeleton.
+const loading = useFirstLoad(
+  () => store.status,
+  () => posts.value.length > 0,
+)
 store.load()
 useKeptList(() => store.load())
 const posts = computed(() => store.sorted)
@@ -65,7 +72,12 @@ function reset() {
 </script>
 
 <template>
-  <div class="shell flex flex-col gap-8 py-6">
+  <PageSkeleton
+    v-if="loading"
+    label="Loading your posts…"
+    body="featured-cards"
+  />
+  <div v-else class="shell flex flex-col gap-8 py-6">
     <header class="card p-5 sm:p-8">
       <div class="flex flex-wrap items-end justify-between gap-5">
         <div class="min-w-0">
@@ -116,9 +128,6 @@ function reset() {
       <BaseButton variant="primary" @click="store.load()">Try again</BaseButton>
     </EmptyState>
 
-    <p v-else-if="!posts.length && store.status !== 'ready'" class="t-label text-muted" role="status">
-      Loading your posts…
-    </p>
 
     <EmptyState
       v-else-if="!posts.length"

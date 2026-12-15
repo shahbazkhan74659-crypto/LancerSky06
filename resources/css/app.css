@@ -437,3 +437,20 @@
     box-shadow: none;
   }
 }
+
+/* Loading skeletons: a quiet block that pulses while a page waits for its data. The global
+   reduced-motion rule above already makes the pulse still for people who ask for that. */
+@keyframes skeleton-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@utility skeleton {
+  background: var(--highest);
+  animation: skeleton-pulse 1.4s ease-in-out infinite;
+}

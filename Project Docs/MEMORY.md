@@ -4,7 +4,18 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-16
 
-### Latest: lists come back as they were left (read this first)
+### Latest: loading skeletons across the app (read this first)
+
+0. **Round two (owner, same day): the skeleton covers the whole main area, header and footer excluded.** `PageSkeleton`, `HomePageSkeleton`, `ProfilePageSkeleton`, `useFirstLoad`; record pages and Edit profile too. Compiles; not seen in a browser; no tests run; not committed. Servers stopped for the work.
+
+1. The owner asked for a loading skeleton on every page; plan approved (detail and edit pages open at once; shape-matched blocks with a soft pulse).
+2. Built, frontend only: `SkeletonBlock`, `LoadingRegion`, `components/skeletons/*`, the `skeleton` style, `router/recordGate.js` (the old router waits removed), and skeletons on the six lists, Home, Profile and the record pages. No skeleton on sign-in, Browse, Edit profile or the "new" forms.
+3. Compiles (throwaway build); not seen in a browser by Claude; no tests run; **not committed**. The dev servers I started were stopped for the work and are not running. Next: the owner's check with a throttled network.
+4. **The owner's checks, same day:** (a) Clients and Library showed no skeleton: by design (first load only; Home already loads the leads); a tab reload on the page shows it; "every visit" was offered, not chosen. (b) The Library work page had a skeleton only in Comments: record pages with comments (work, post, project) now also wait for their likes and comments (`recordGate.js` `thread` option). (c) The Profile skeleton almost never showed (the profile loads at sign-in): the page now waits for the profile, experiences and projects. (d) An editor warning on `css/app.css` (Tailwind rules unknown to the editor's CSS checker) was silenced with a local, git-ignored `.vscode/settings.json`.
+5. A temporary 4-second delay on every data request (not `/api/me`) was put in `lib/http.js` twice for the owner's checks and removed both times (the file matches git). The dev servers were stopped for each implementation and started on request; **Laravel (8000) and Vite (5173) are running now.** Everything is compiled with a throwaway build, not committed, no tests run (`home.test.js` and `profile.test.js` may meet the skeleton and were not run). No PHP changed, so no learning notes. Docs updated at the owner's request; `PHASES.md` untouched.
+
+### Before that: lists come back as they were left
+
 
 1. The owner asked that a list (starting with Clients) look exactly as it was left when they return from a record by Cancel, Save/Update or a backlink, on all pages.
 2. Built (frontend only, plan approved): Vue's keep-alive on the list of the current section (Clients, Services, Experience, Library, Blog, Projects), a router memory of the list's address and scroll (`router/listMemory.js`), `composables/useKeptList.js` (reload and inner scroll), one line in each list view. Leaving the section starts the list fresh. No PHP, no learning notes (frontend only).

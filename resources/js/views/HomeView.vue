@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 
+import HomePageSkeleton from '@/components/skeletons/HomePageSkeleton.vue'
 import DailyTasksCard from '@/components/home/DailyTasksCard.vue'
 import RunningProjectsCard from '@/components/home/RunningProjectsCard.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -8,6 +9,7 @@ import BaseChip from '@/components/ui/BaseChip.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import PageLink from '@/components/ui/PageLink.vue'
+import { useFirstLoad } from '@/composables/useFirstLoad'
 import { useHomeData } from '@/composables/useHomeData'
 import { CLOSED_STAGES, LEAD_STAGES, TERRITORY } from '@/data/constants'
 import { useProfileStore } from '@/stores/profile'
@@ -20,6 +22,17 @@ import { pad2, plural } from '@/utils/format'
 const profile = computed(() => useProfileStore().profile)
 const { today, leads, directory, counts, failed, ready, followUps, overdue, isOverdue, projects, projectsStatus, reloadProjects } =
   useHomeData()
+
+// The whole page is a skeleton until the leads and the projects have loaded the first time.
+const leadsLoading = useFirstLoad(
+  () => (ready.value ? 'ready' : failed.value ? 'error' : 'loading'),
+  () => leads.value.length > 0,
+)
+const projectsLoading = useFirstLoad(
+  () => projectsStatus.value,
+  () => projects.value.length > 0,
+)
+const loading = computed(() => leadsLoading.value || projectsLoading.value)
 
 // The welcome card: the town and work type come from the profile, the sentence from the leads'
 // follow-ups. The fixed words stand in while there is no profile.
@@ -104,7 +117,8 @@ const queue = computed(() => followUps.value.slice(0, 3))
 </script>
 
 <template>
-  <div class="shell flex flex-col gap-6 py-6">
+  <HomePageSkeleton v-if="loading" />
+  <div v-else class="shell flex flex-col gap-6 py-6">
     <div
       class="flex flex-wrap items-center justify-between gap-3 bg-plinth px-4 py-3 text-plinth-ink"
     >
