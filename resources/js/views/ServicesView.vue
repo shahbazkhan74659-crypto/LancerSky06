@@ -14,6 +14,7 @@ import BaseIcon from '@/components/ui/BaseIcon.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import { useClipboard } from '@/composables/useClipboard'
+import { useKeptList } from '@/composables/useKeptList'
 import { useToast } from '@/composables/useToast'
 import { TERRITORY } from '@/data/constants'
 import { useLeadsStore } from '@/stores/leads'
@@ -32,6 +33,10 @@ const TAG_TONES = ['accent', 'success', 'neutral']
 // The leads to pitch to: those still open.
 const leads = useLeadsStore()
 leads.load()
+useKeptList(() => {
+  store.load()
+  leads.load()
+})
 const leadOptions = computed(() => [
   { value: '', label: 'No specific lead' },
   ...leads.open.map((item) => ({ value: item.id, label: `${item.name} (${item.city})` })),

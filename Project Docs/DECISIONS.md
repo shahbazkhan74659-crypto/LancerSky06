@@ -996,3 +996,12 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision (owner chose from three options when connecting Home's card): Running counts projects In progress and Completed counts projects Live / Shipped; archived projects are in neither. Clients and Connections stay 00.
 - Reasoning: The mapping follows the three statuses and what the tile notes say ("Active projects", "Delivered projects"). Clients would need the leads counted, which was not asked for.
 - Consequences: The tiles are counted in the browser from the same projects the Projects page loads. Archived work disappears from both tiles; a separate tile would be needed to show it.
+
+## Decision: A list page is kept alive while the owner is in its section
+
+- Status: Built 2026-12-16 (not yet checked by the owner in a browser)
+- Date: 2026-12-16
+- Context: Opening a record from a list and coming back (Cancel, Save, a backlink) rebuilt the list: the Clients page lost its selected record, and after a Save its filters; the other lists lost their filters, search, sort and "Load more".
+- Decision (owner): every list should come back exactly as it was left, for those three ways of returning. Claude chose to keep the list component alive (Vue's `KeepAlive`) while the current page belongs to its section, to remember the list's address and scroll in the router, and to forget them when the owner leaves the section.
+- Reasoning: Keeping the component keeps all its state with no per-page saving code, and covers filters, selections and everything added later. Saving each page's filters by hand would need new code in six places and miss new state.
+- Consequences: A list is reloaded when shown again, so changes made on a record's page appear at once. Scrolling boxes inside a list are restored by a helper, best effort. The same behaviour applies when the owner uses the header link from a page of the section. A new list in a section must be added to `KEPT_LISTS`.

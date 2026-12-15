@@ -10,6 +10,7 @@ import BaseField from '@/components/ui/BaseField.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
+import { useKeptList } from '@/composables/useKeptList'
 import { useToast } from '@/composables/useToast'
 import { WEB_PROJECT_TYPES } from '@/data/constants'
 import { useProjectsStore } from '@/stores/projects'
@@ -39,6 +40,7 @@ const ORDER = {
 
 const store = useProjectsStore()
 store.load()
+useKeptList(() => store.load())
 const toast = useToast()
 
 /** Run a change on the server and say so if it fails. */

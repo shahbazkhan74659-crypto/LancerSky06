@@ -12,6 +12,7 @@ import BaseField from '@/components/ui/BaseField.vue'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
+import { useKeptList } from '@/composables/useKeptList'
 import { useToast } from '@/composables/useToast'
 import { CATEGORIES, CITIES, CLOSED_STAGES, LEAD_STAGES, TERRITORY } from '@/data/constants'
 import { useLeadsStore } from '@/stores/leads'
@@ -20,6 +21,7 @@ import { formatINR, pad2, telHref } from '@/utils/format'
 
 const store = useLeadsStore()
 store.load()
+useKeptList(() => store.load())
 const toast = useToast()
 const route = useRoute()
 const router = useRouter()

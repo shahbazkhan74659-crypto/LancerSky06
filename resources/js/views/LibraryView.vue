@@ -10,6 +10,7 @@ import BaseField from '@/components/ui/BaseField.vue'
 import ConfirmDialog from '@/components/ui/ConfirmDialog.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
+import { useKeptList } from '@/composables/useKeptList'
 import { useToast } from '@/composables/useToast'
 import { useLibraryStore } from '@/stores/library'
 
@@ -38,6 +39,7 @@ const ORDER = {
 
 const store = useLibraryStore()
 store.load()
+useKeptList(() => store.load())
 const toast = useToast()
 
 const type = ref('all')

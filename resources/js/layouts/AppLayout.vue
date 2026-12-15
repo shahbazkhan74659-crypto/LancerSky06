@@ -1,12 +1,18 @@
 <script setup>
-// The shell of every signed-in page: fixed header, the page in <main>, footer.
+// The shell of every signed-in page: fixed header, the page in <main>, footer. The list of the
+// section the owner is in is kept alive, so coming back to it from one of its records (Cancel,
+// Save, a backlink) shows it exactly as it was left; leaving the section forgets it.
 import { RouterView } from 'vue-router'
 
 import AppFooter from '@/components/shell/AppFooter.vue'
 import AppHeader from '@/components/shell/AppHeader.vue'
 import { useLoginScale } from '@/composables/useLoginScale'
+import { KEPT_LISTS } from '@/router/listMemory'
 
 const scale = useLoginScale()
+
+/** The names of the page components to keep: only the list of the current section. */
+const kept = (route) => [KEPT_LISTS[route.meta.nav]].filter(Boolean)
 </script>
 
 <template>
@@ -23,7 +29,9 @@ const scale = useLoginScale()
       <div :style="scale < 1 ? { zoom: scale, '--page-zoom': scale } : undefined">
         <RouterView v-slot="{ Component, route }">
           <!-- A new key per path resets screen state when moving between records. -->
-          <component :is="Component" :key="route.path" />
+          <KeepAlive :include="kept(route)">
+            <component :is="Component" :key="route.path" />
+          </KeepAlive>
         </RouterView>
       </div>
     </main>

@@ -2,6 +2,19 @@
 
 ## Active
 
+**Home's Current Clients section hidden (owner, 2026-12-16):**
+
+- [x] The section has no backend, so it is hidden, not removed: moved unchanged into `components/home/CurrentClientsSection.vue` (a `clients` prop; a note at the top explains how to show it again) and no longer rendered by `HomeView.vue`, which keeps a comment where it was. `useHomeData` and `sampleClients` in `data/sample.js` are kept. `home.test.js` now expects no "Current Clients" text (**not run**). Compiles (throwaway build); not seen in a browser by Claude; committed and pushed.
+  - Details: the section's markup was cut out of `HomeView.vue` and pasted into the component with only its indentation changed; its imports (`BaseChip`, `BaseIcon`, `PageLink`, `formatDate`, `relativeDay`) moved with it, and `HomeView.vue` still needs its own copies of the same imports for other cards. `useHomeData().clients` still returns three sample clients but nothing reads it. No server involved.
+- [ ] Later, on the owner's word: show it again and connect it to real clients (leads that are won).
+- [ ] Owner's check of Home: the Current Clients section is gone and the cards above it are unchanged.
+
+**Lists come back as they were left (owner, 2026-12-16; plan approved):**
+
+- [x] Clients, Services, Experience, Library, Blog and Projects lists are kept alive while the owner is in their section and come back unchanged after Cancel, Save/Update or a backlink; leaving the section starts the list fresh. Files: `layouts/AppLayout.vue` (the keep-alive), `router/listMemory.js` (new: kept lists, remembered address and scroll), `router/index.js`, `composables/useKeptList.js` (new), and one line in each of the six list views. Clients filters and view survive a Save through a router redirect to the remembered address, so `LeadFormView.vue` and `LeadDetailView.vue` did not need changes (the plan named a helper `utils/listLocation.js`; this replaced it). Compiles (throwaway build); not seen in a browser by Claude; no tests; committed and pushed.
+  - Details: the kept list is chosen by `route.meta.nav` (`KEPT_LISTS` maps `leads`, `services`, `experience`, `library`, `blog`, `projects` to their view's name); `rememberList`, `listRedirect`, `listScroll` and `forgetOtherLists` in `router/listMemory.js` are called from the router's `beforeEach`, `afterEach` and `scrollBehavior`; `useKeptList` uses `onBeforeRouteLeave` to read the inner scroll positions before the page is hidden and `onActivated` to reload and restore them (the first activation is the page's own start and is skipped). Not covered: a box that is rebuilt because its data changed loses its position, and the browser cannot scroll a detached page.
+- [ ] Owner's check on each of the six lists: set a filter or search, select or scroll, open a record, return by Cancel, Save and a backlink (the list unchanged), then go to Home and back with the header (a fresh list). On Clients also the board view and a filter that stays after Update.
+
 **Projects page and experience limit (owner, 2026-12-14; recorded, not started):**
 
 - [ ] Projects page: coding and web projects only, no limit; add, edit, delete, status changes, like, comment, share.

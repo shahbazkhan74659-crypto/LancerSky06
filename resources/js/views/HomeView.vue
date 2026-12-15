@@ -15,10 +15,10 @@ import { useServerClock } from '@/composables/useServerClock'
 import { daysBetween, formatDate, formatDayMonth, relativeDay } from '@/utils/dates'
 import { pad2, plural } from '@/utils/format'
 
-// The leads, daily tasks, name and town are the signed-in user's own; the projects and current
-// clients are still sample data (see data/sample.js).
+// The leads, daily tasks, running projects, name and town are the signed-in user's own. The
+// Current Clients section is hidden (see its file), so its sample `clients` are not used here.
 const profile = computed(() => useProfileStore().profile)
-const { today, leads, directory, counts, failed, ready, followUps, overdue, isOverdue, clients, projects, projectsStatus, reloadProjects } =
+const { today, leads, directory, counts, failed, ready, followUps, overdue, isOverdue, projects, projectsStatus, reloadProjects } =
   useHomeData()
 
 // The welcome card: the town and work type come from the profile, the sentence from the leads'
@@ -344,62 +344,7 @@ const queue = computed(() => followUps.value.slice(0, 3))
       </div>
     </section>
 
-    <!-- Current clients (three at a time) -->
-    <section v-if="clients.length" aria-labelledby="current-clients">
-      <div class="mb-4 flex flex-wrap items-end justify-between gap-3 border-b-2 border-line pb-3">
-        <div>
-          <h2 id="current-clients" class="t-h2 flex items-center gap-2">
-            <span class="size-3 bg-primary" aria-hidden="true" /> Current Clients
-          </h2>
-          <p class="text-[13px] text-muted">The clients you are working with right now.</p>
-        </div>
-        <PageLink class="t-label flex items-center gap-1 py-1 text-link hover:underline">
-          View Full History <BaseIcon name="arrow_forward" :size="16" />
-        </PageLink>
-      </div>
-      <ul class="grid gap-6 md:grid-cols-3">
-        <li v-for="client in clients" :key="client.id" class="card flex flex-col">
-          <div class="card-head py-2!">
-            <BaseChip tone="accent" solid>{{ client.service }}</BaseChip>
-            <span class="t-micro text-muted">{{ client.city }}</span>
-          </div>
-          <div class="flex flex-1 flex-col gap-3 p-4">
-            <div class="flex items-start justify-between gap-3">
-              <div class="min-w-0">
-                <h3 class="t-h3 uppercase">{{ client.name }}</h3>
-                <p class="text-[13px] text-muted">{{ client.category }} · {{ client.area }}</p>
-              </div>
-              <BaseChip tone="accent" class="shrink-0">In progress</BaseChip>
-            </div>
-            <div class="flex-1 border-2 border-line bg-raised p-3">
-              <p class="t-micro text-muted">Requirement</p>
-              <p class="text-[13px]">{{ client.requirement }}</p>
-            </div>
-            <p class="t-micro flex items-center justify-between gap-2 text-danger">
-              <span class="flex items-center gap-1"><BaseIcon name="event" :size="13" /> Deadline</span>
-              <span>
-                {{ formatDate(client.deadline) }} · {{ relativeDay(client.deadline) }}
-              </span>
-            </p>
-            <div>
-              <p class="t-micro flex justify-between text-muted">
-                <span>Progress</span>
-                <span class="text-success">{{ client.progress }}%</span>
-              </p>
-              <div
-                class="mt-1 h-2 border-2 border-line bg-highest"
-                role="progressbar"
-                aria-label="Project progress"
-                aria-valuemin="0"
-                aria-valuemax="100"
-                :aria-valuenow="client.progress"
-              >
-                <div class="h-full bg-success" :style="{ width: `${client.progress}%` }" />
-              </div>
-            </div>
-          </div>
-        </li>
-      </ul>
-    </section>
+    <!-- Current clients: hidden for now (no backend). The section is kept, unchanged, in
+         components/home/CurrentClientsSection.vue; see the note at its top to show it again. -->
   </div>
 </template>

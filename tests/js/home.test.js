@@ -95,7 +95,8 @@ describe('home page', () => {
     expect(totals.map((total) => total.text())).toEqual(['02', '01', '00'])
     expect(wrapper.text()).toContain('2 follow-ups scheduled')
     expect(wrapper.text()).toContain('1 overdue')
-    expect(wrapper.text()).toContain('Current Clients')
+    // The Current Clients section is hidden for now (components/home/CurrentClientsSection.vue).
+    expect(wrapper.text()).not.toContain('Current Clients')
     expect(wrapper.text()).toContain('My running projects')
     // Only the two running projects are listed, the newest start first, and each opens its page.
     const rows = wrapper.findAll('[aria-label="Running projects"] li')

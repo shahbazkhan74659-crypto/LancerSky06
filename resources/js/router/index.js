@@ -3,6 +3,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
 import { setScreen } from '@/composables/useAuthScreen'
+import { forgetOtherLists, listRedirect, listScroll, rememberList } from '@/router/listMemory'
 import AppLayout from '@/layouts/AppLayout.vue'
 import AuthLayout from '@/layouts/AuthLayout.vue'
 import { LIMITS } from '@/data/constants'
@@ -251,6 +252,9 @@ export function createAppRouter(history = createWebHistory()) {
     // Edit profile) returns a page to where it was left.
     scrollBehavior(to, from, savedPosition) {
       if (savedPosition) return savedPosition
+      // Back to a list from one of its own pages (also after a Save): where it was left.
+      const listAt = listScroll(to, from)
+      if (listAt !== null) return { top: listAt, left: 0 }
       if (to.hash) return false // the page scrolls to its own anchor
       if (to.name === 'leads' && from.name === 'leads') return false // a filter changed
       return { top: 0, left: 0 }
@@ -258,14 +262,17 @@ export function createAppRouter(history = createWebHistory()) {
   })
 
   // Locked by default: every route except 'login' needs a signed-in user.
-  router.beforeEach((to) => {
+  router.beforeEach((to, from) => {
+    rememberList(from, to)
     const auth = useAuthStore()
     if (to.name !== 'login' && !auth.isSignedIn) return { name: 'login' }
     if (to.name === 'login' && auth.isSignedIn) return { name: 'home' }
-    return true
+    // A bare address for a list (a Save replaces the page with it) gets the filters it had.
+    return listRedirect(to, from) ?? true
   })
 
   router.afterEach((to) => {
+    forgetOtherLists(to)
     if (to.name === 'home') {
       setScreen('sign-in') // the next visit to /login starts at the beginning
       document.title = 'Home · LancerSky'

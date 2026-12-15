@@ -2,6 +2,16 @@
 
 Running log of progress, learning and what comes next. Newest day first. Facts only; detail lives in the other docs files.
 
+## 2026-12-16
+
+### Latest: lists come back as they were left (read this first)
+
+1. The owner asked that a list (starting with Clients) look exactly as it was left when they return from a record by Cancel, Save/Update or a backlink, on all pages.
+2. Built (frontend only, plan approved): Vue's keep-alive on the list of the current section (Clients, Services, Experience, Library, Blog, Projects), a router memory of the list's address and scroll (`router/listMemory.js`), `composables/useKeptList.js` (reload and inner scroll), one line in each list view. Leaving the section starts the list fresh. No PHP, no learning notes (frontend only).
+3. Compiles; not seen in a browser by Claude; no tests; committed and pushed. Next: the owner's check (see `TASKS.md`).
+4. Home's Current Clients section hidden at the owner's request (no backend): moved unchanged into `components/home/CurrentClientsSection.vue` and no longer rendered; nothing deleted; `home.test.js` updated, not run. Compiles; not seen in a browser by Claude; committed and pushed.
+5. Docs updated at the owner's request for both of today's changes (the lists kept alive and the hidden Current Clients section). New files: `router/listMemory.js`, `composables/useKeptList.js`, `components/home/CurrentClientsSection.vue`. Changed: `layouts/AppLayout.vue`, `router/index.js`, the six list views, `views/HomeView.vue`, `tests/js/home.test.js` (not run). Neither change touched the server, so there are no learning notes. Both are compiled with a throwaway build and not yet checked by the owner in a browser; committed and pushed.
+
 ## 2026-12-15
 
 ### Latest: Projects list page built, frontend only (read this first)

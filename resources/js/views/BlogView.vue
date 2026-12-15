@@ -11,12 +11,14 @@ import BaseChip from '@/components/ui/BaseChip.vue'
 import BaseField from '@/components/ui/BaseField.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
+import { useKeptList } from '@/composables/useKeptList'
 import { POST_SECTIONS } from '@/data/constants'
 import { usePostsStore } from '@/stores/posts'
 import { formatDate } from '@/utils/dates'
 
 const store = usePostsStore()
 store.load()
+useKeptList(() => store.load())
 const posts = computed(() => store.sorted)
 
 const status = ref('all')

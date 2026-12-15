@@ -21,6 +21,7 @@ import PageLink from '@/components/ui/PageLink.vue'
 import PageStrip from '@/components/ui/PageStrip.vue'
 import ProgressBar from '@/components/ui/ProgressBar.vue'
 import { LIMITS } from '@/data/constants'
+import { useKeptList } from '@/composables/useKeptList'
 import { useToast } from '@/composables/useToast'
 import { useExperiencesStore } from '@/stores/experiences'
 import { useProfileStore } from '@/stores/profile'
@@ -31,6 +32,7 @@ const profileStore = useProfileStore()
 const store = useExperiencesStore()
 const toast = useToast()
 store.load()
+useKeptList(() => store.load())
 
 const items = computed(() => store.items)
 const isFull = computed(() => items.value.length >= LIMITS.experiencesMax)
