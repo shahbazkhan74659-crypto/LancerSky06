@@ -26,11 +26,12 @@ const SERVER_PROFILE = {
 
 let wrapper
 
-async function openProfile(answer) {
-  // The page also asks for the experiences (there are none here); everything else is the profile.
+async function openProfile(answer, projects = []) {
+  // The page also asks for the experiences and the projects; everything else is the profile.
   const get = vi.spyOn(http, 'get')
   get.mockImplementation((url) => {
     if (url === '/api/experiences') return Promise.resolve({ data: [] })
+    if (url === '/api/projects') return Promise.resolve({ data: projects })
     return answer instanceof Error ? Promise.reject(answer) : Promise.resolve({ data: answer })
   })
 
@@ -80,6 +81,14 @@ describe('profile page', () => {
     expect(card.text()).toContain('No primary experience selected yet.')
     // With none chosen there is no button or link in the card.
     expect(card.findAll('a, button')).toHaveLength(0)
+  })
+
+  it('counts the running and completed projects in the stats', async () => {
+    const project = (status) => ({ status, tags: [], started: '2026-01-01' })
+    await openProfile(SERVER_PROFILE, [project('progress'), project('progress'), project('live'), project('archived')])
+
+    // Clients, Running, Completed, Connections: archived projects are in neither count.
+    expect(wrapper.findAll('dl dd.text-4xl').map((item) => item.text())).toEqual(['00', '02', '01', '00'])
   })
 
   it('says so when no profile has been made yet', async () => {

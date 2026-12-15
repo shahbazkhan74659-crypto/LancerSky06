@@ -981,9 +981,18 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: Home lists only running projects, in a card with more detail
 
-- Status: Redesigned 2026-12-15 on sample data (frontend pass); not connected yet
+- Status: Redesigned 2026-12-15 on sample data, then connected to the real projects the same day
 - Date: 2026-12-15
 - Context: The card listed every sample project (planned, in review, on hold) as a two-line row with a status chip.
 - Decision (owner): list only running projects and show enough about each to be useful. Claude defined "running" as status In progress (the Projects page has no other active status) and chose the contents: screenshot, name, type, time running, brief, technologies, reactions and live link.
 - Reasoning: Finished and archived work is on the Projects page; the status chip would be the same on every row.
 - Consequences: The sample data has the real projects' shape, so connecting is a change of source and a filter. A row's name opens the project only after connecting (sample ids are not real). Home's other statuses (Planning, In review, On hold) no longer appear anywhere.
+
+## Decision: The Profile's Running and Completed tiles count real projects
+
+- Status: Built 2026-12-15 (not yet checked by the owner in a browser)
+- Date: 2026-12-15
+- Context: The Profile's Stats tiles showed 00 "until leads and projects exist". Projects now exist.
+- Decision (owner chose from three options when connecting Home's card): Running counts projects In progress and Completed counts projects Live / Shipped; archived projects are in neither. Clients and Connections stay 00.
+- Reasoning: The mapping follows the three statuses and what the tile notes say ("Active projects", "Delivered projects"). Clients would need the leads counted, which was not asked for.
+- Consequences: The tiles are counted in the browser from the same projects the Projects page loads. Archived work disappears from both tiles; a separate tile would be needed to show it.

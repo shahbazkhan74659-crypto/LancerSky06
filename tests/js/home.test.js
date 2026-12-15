@@ -22,10 +22,38 @@ const lead = (id, status, followUp = null) => ({
   followUpNote: '',
 })
 
+const project = (id, title, status, started) => ({
+  id,
+  title,
+  type: 'website',
+  status,
+  summary: 'A brief.',
+  tags: ['Vue', 'Laravel', 'PostgreSQL', 'Tailwind CSS'],
+  started,
+  ended: status === 'progress' ? '' : '2026-01-01',
+  cover: '',
+  liveUrl: '',
+  sourceUrl: '',
+  featured: false,
+  likes: 2,
+  liked: false,
+  comments: 1,
+})
+
 async function openHome() {
-  vi.spyOn(http, 'get').mockResolvedValue({
-    data: [lead(1, 'contacted', '2000-01-01'), lead(2, 'won'), lead(3, 'new', '2999-01-01')],
-  })
+  // The page asks for the leads and for the projects; two of the three projects are running.
+  vi.spyOn(http, 'get').mockImplementation((url) =>
+    Promise.resolve({
+      data:
+        url === '/api/projects'
+          ? [
+              project(1, 'Older running', 'progress', '2026-01-01'),
+              project(2, 'Newer running', 'progress', '2026-03-01'),
+              project(3, 'Finished one', 'live', '2025-01-01'),
+            ]
+          : [lead(1, 'contacted', '2000-01-01'), lead(2, 'won'), lead(3, 'new', '2999-01-01')],
+    }),
+  )
   const pinia = createPinia()
   setActivePinia(pinia)
   useAuthStore().user = { id: 1, email: 'owner@example.com' }
@@ -69,7 +97,14 @@ describe('home page', () => {
     expect(wrapper.text()).toContain('1 overdue')
     expect(wrapper.text()).toContain('Current Clients')
     expect(wrapper.text()).toContain('My running projects')
-    expect(wrapper.findAll('[aria-label="Running projects"] li')).toHaveLength(5)
+    // Only the two running projects are listed, the newest start first, and each opens its page.
+    const rows = wrapper.findAll('[aria-label="Running projects"] li')
+    expect(rows).toHaveLength(2)
+    expect(rows[0].text()).toContain('Newer running')
+    expect(rows[1].text()).toContain('Older running')
+    expect(rows[0].find('a[href="/projects/2"]').exists()).toBe(true)
+    expect(wrapper.text()).not.toContain('Finished one')
+    expect(wrapper.text()).toContain('2 running')
   })
 
   it('does not navigate from links to pages that are not built', async () => {
@@ -100,6 +135,8 @@ describe('home page', () => {
       '/library',
       '/library/new',
       '/projects',
+      '/projects/1',
+      '/projects/2',
       '/services',
     ])
   })

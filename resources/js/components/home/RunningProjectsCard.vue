@@ -1,7 +1,8 @@
 <script setup>
 // Home's "My running projects": only the projects that are in progress, each with its
 // screenshot, how long it has been running, a short brief, its technologies and its reactions.
-// Three rows show at once; the rest scroll inside the card. The projects are given by the page.
+// Three rows show at once; the rest scroll inside the card. The page gives the projects (already
+// filtered to the running ones) and whether they have loaded; a name or picture opens the project.
 import { RouterLink } from 'vue-router'
 
 import BaseButton from '@/components/ui/BaseButton.vue'
@@ -11,7 +12,12 @@ import EmptyState from '@/components/ui/EmptyState.vue'
 import { WEB_PROJECT_TYPES } from '@/data/constants'
 import { formatDate, runningFor } from '@/utils/dates'
 
-defineProps({ projects: { type: Array, required: true } })
+defineProps({
+  projects: { type: Array, required: true },
+  // 'idle', 'loading', 'ready' or 'error', as in the projects store.
+  status: { type: String, default: 'ready' },
+})
+defineEmits(['retry'])
 
 const SHOWN_TAGS = 3
 </script>
@@ -35,7 +41,26 @@ const SHOWN_TAGS = 3
     </div>
 
     <EmptyState
-      v-if="!projects.length"
+      v-if="status === 'error' && !projects.length"
+      class="m-4"
+      icon="cloud_off"
+      eyebrow="Not loaded"
+      title="Your projects could not be loaded"
+      message="Check your connection and try again."
+    >
+      <BaseButton variant="primary" size="sm" @click="$emit('retry')">Try again</BaseButton>
+    </EmptyState>
+
+    <p
+      v-else-if="!projects.length && status !== 'ready'"
+      class="t-label px-4 py-6 text-muted"
+      role="status"
+    >
+      Loading your projects…
+    </p>
+
+    <EmptyState
+      v-else-if="!projects.length"
       class="m-4"
       icon="folder_open"
       title="No running projects"
@@ -57,7 +82,13 @@ const SHOWN_TAGS = 3
         :key="project.id"
         class="flex h-[7.5rem] items-center gap-4 border-b-2 border-line px-4 last:border-b-0"
       >
-        <div class="hidden w-32 shrink-0 sm:block">
+        <!-- The same click as the name, so the keyboard skips it. -->
+        <RouterLink
+          :to="{ name: 'project', params: { id: project.id } }"
+          tabindex="-1"
+          :aria-label="`Open ${project.title}`"
+          class="hidden w-32 shrink-0 hover:brightness-110 sm:block"
+        >
           <img
             v-if="project.cover"
             :src="project.cover"
@@ -70,10 +101,16 @@ const SHOWN_TAGS = 3
           >
             <BaseIcon name="image" :size="24" label="No screenshot" />
           </div>
-        </div>
+        </RouterLink>
 
         <div class="flex min-w-0 flex-1 flex-col gap-1">
-          <p class="t-label truncate" :title="project.title">{{ project.title }}</p>
+          <p class="t-label truncate" :title="project.title">
+            <RouterLink
+              :to="{ name: 'project', params: { id: project.id } }"
+              class="hover:text-link hover:underline"
+              >{{ project.title }}</RouterLink
+            >
+          </p>
           <p class="t-micro truncate text-muted">
             {{ WEB_PROJECT_TYPES[project.type] }} · Since {{ formatDate(project.started, { month: 'short', year: 'numeric' }) }}
             · {{ runningFor(project.started) }}

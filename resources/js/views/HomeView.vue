@@ -18,7 +18,7 @@ import { pad2, plural } from '@/utils/format'
 // The leads, daily tasks, name and town are the signed-in user's own; the projects and current
 // clients are still sample data (see data/sample.js).
 const profile = computed(() => useProfileStore().profile)
-const { today, leads, directory, counts, failed, ready, followUps, overdue, isOverdue, clients, projects } =
+const { today, leads, directory, counts, failed, ready, followUps, overdue, isOverdue, clients, projects, projectsStatus, reloadProjects } =
   useHomeData()
 
 // The welcome card: the town and work type come from the profile, the sentence from the leads'
@@ -332,7 +332,12 @@ const queue = computed(() => followUps.value.slice(0, 3))
 
     <!-- Running projects and today's tasks -->
     <section class="grid gap-6 lg:grid-cols-12">
-      <RunningProjectsCard class="lg:col-span-8" :projects="projects" />
+      <RunningProjectsCard
+        class="lg:col-span-8"
+        :projects="projects"
+        :status="projectsStatus"
+        @retry="reloadProjects"
+      />
 
       <div class="lg:col-span-4 [&>.card]:h-full">
         <DailyTasksCard :today="clockDate" />

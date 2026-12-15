@@ -1,7 +1,7 @@
 <script setup>
 // The owner's profile, read from the database (GET /api/profile through the profile store).
-// The email and the joined date come from the signed-in account. The Stats tiles show 00
-// because no leads or projects exist to count yet. The Experience card shows the up to 3
+// The email and the joined date come from the signed-in account. The Running and Completed
+// Stats tiles count the real projects; Clients and Connections show 00 until they are counted. The Experience card shows the up to 3
 // experiences chosen on Edit profile (from the experiences store). Pages that do not exist yet are inert buttons (no `to`).
 import { storeToRefs } from 'pinia'
 import { computed, onMounted } from 'vue'
@@ -19,6 +19,7 @@ import { AVAILABILITY } from '@/data/constants'
 import { useAuthStore } from '@/stores/auth'
 import { useExperiencesStore } from '@/stores/experiences'
 import { useProfileStore } from '@/stores/profile'
+import { useProjectsStore } from '@/stores/projects'
 import { formatDate } from '@/utils/dates'
 import { organisation, period, typeLabel } from '@/utils/experience'
 import { displayUrl, pad2 } from '@/utils/format'
@@ -27,6 +28,7 @@ import { profileCompleteness } from '@/utils/profile'
 const auth = useAuthStore()
 const store = useProfileStore()
 const experiences = useExperiencesStore()
+const projects = useProjectsStore()
 const { status } = storeToRefs(store)
 const copy = useClipboard()
 
@@ -59,19 +61,21 @@ const availability = computed(
   () => AVAILABILITY.find((a) => a.id === profile.value?.availability) ?? AVAILABILITY[0],
 )
 
-// Real counts need the leads and projects features; until then every tile is honestly 0.
-const stats = [
+// Running and Completed are counted from the owner's projects (in progress, and live or shipped;
+// archived ones are in neither). Clients and Connections are honestly 0 until they are counted.
+const countOf = (status) => projects.items.filter((project) => project.status === status).length
+const stats = computed(() => [
   { label: 'Clients', icon: 'star', value: 0, note: 'Leads won', color: 'text-ink' },
-  { label: 'Running', icon: 'autorenew', value: 0, note: 'Active projects', color: 'text-link' },
+  { label: 'Running', icon: 'autorenew', value: countOf('progress'), note: 'Active projects', color: 'text-link' },
   {
     label: 'Completed',
     icon: 'check_box',
-    value: 0,
+    value: countOf('live'),
     note: 'Delivered projects',
     color: 'text-success',
   },
   { label: 'Connections', icon: 'hub', value: 0, note: 'Businesses saved', color: 'text-ink' },
-]
+])
 const facts = computed(() =>
   [
     { label: 'Territory focus', value: profile.value.territory },
@@ -95,6 +99,7 @@ function share() {
 onMounted(() => {
   store.load()
   experiences.load()
+  projects.load()
 })
 </script>
 
