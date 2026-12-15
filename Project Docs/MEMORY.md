@@ -4,6 +4,12 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-16
 
+### Tomorrow: Notifications (decide first, then design)
+
+1. The owner wants to design the Notification page next. Before designing, decide whether a full page is needed at all: Claude's view was a bell dropdown (latest items, unread badge, mark all as read) first, with a "See all" page only if the dropdown feels cramped, and notification preferences in Settings.
+2. Two questions for the owner to research first: (a) do platforms like Upwork, Fiverr or LinkedIn use a dedicated notifications page, and how much would it be used; (b) how many notification types LancerSky has at launch (under about five makes a full page hard to justify).
+3. Nothing built or decided yet. Dev servers (`composer run dev`) were started this session on request and stopped again at the owner's request; they are not running.
+
 ### Latest: loading skeletons across the app (read this first)
 
 0. **Owner's check (2026-12-16): the skeletons are fine in the browser. Servers stopped by the owner. Committed (`1921b04`); the owner added their own learning notes.**

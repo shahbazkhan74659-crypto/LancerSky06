@@ -370,6 +370,7 @@ The four fixes are done but **not yet seen in a browser**; waiting for the owner
 
 ## Next
 
+- [ ] Notifications (planned for 2026-12-16): first decide whether a full page is needed or a bell dropdown is enough (owner researches Upwork/Fiverr/LinkedIn and counts the launch notification types), then design it. Nothing built.
 - [x] Experience detail page (`experience/:slug`), frontend only with sample data (2026-12-03; not checked in the browser).
 - [x] Review of the first detail page: replaced by the six new layouts (2026-12-04); their browser check is listed below.
 - [x] Picture fields on the forms: certificate, screenshots and gallery exist on the types that use them (2026-12-04; nothing is stored).
