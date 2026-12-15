@@ -106,6 +106,14 @@ export const PROJECT_STATUSES = {
 }
 
 /** The kinds of work in the Library. */
+/** The Projects page: what kind of coding or web work, and where it stands. */
+export const WEB_PROJECT_TYPES = { website: 'Website', app: 'App', seo: 'SEO', design: 'Design' }
+export const WEB_PROJECT_STATUSES = {
+  progress: 'In progress',
+  live: 'Live / Shipped',
+  archived: 'Archived',
+}
+
 export const WORK_TYPES = {
   logo: 'Logo',
   thumbnail: 'Thumbnail',

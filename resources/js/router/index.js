@@ -25,6 +25,7 @@ import LeadsView from '@/views/LeadsView.vue'
 import LibraryView from '@/views/LibraryView.vue'
 import PostFormView from '@/views/PostFormView.vue'
 import PostView from '@/views/PostView.vue'
+import ProjectsView from '@/views/ProjectsView.vue'
 import ProfileEditView from '@/views/ProfileEditView.vue'
 import ProfileView from '@/views/ProfileView.vue'
 import ServiceDetailView from '@/views/ServiceDetailView.vue'
@@ -101,6 +102,7 @@ export const routes = [
     children: [
       { path: '', name: 'home', component: HomeView, meta: { nav: 'home', label: 'Home' } },
       { path: 'browse', name: 'browse', component: BrowseView, meta: { nav: 'browse', label: 'Browse' } },
+      { path: 'projects', name: 'projects', component: ProjectsView, meta: { nav: 'projects', label: 'Projects' } },
       { path: 'library', name: 'library', component: LibraryView, meta: { nav: 'library', label: 'Library' } },
       { path: 'library/new', name: 'work-new', component: WorkFormView, meta: { nav: 'library', label: 'New work' } },
       {
@@ -240,6 +242,7 @@ export function createAppRouter(history = createWebHistory()) {
       document.title = 'Home · LancerSky'
     }
     if (to.name === 'browse') document.title = 'Browse · LancerSky'
+    if (to.name === 'projects') document.title = 'Projects · LancerSky'
     if (to.name === 'blog') document.title = 'Blog · LancerSky'
     if (to.name === 'library') document.title = 'Library · LancerSky'
     if (to.name === 'work') document.title = 'Work · LancerSky'

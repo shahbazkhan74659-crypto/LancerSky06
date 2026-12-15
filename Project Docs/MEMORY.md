@@ -2,6 +2,17 @@
 
 Running log of progress, learning and what comes next. Newest day first. Facts only; detail lives in the other docs files.
 
+## 2026-12-15
+
+### Latest: Projects list page built, frontend only (read this first)
+
+1. Stitch prompts written for the list, detail and add/edit screens; all three designs are in `designs/`.
+2. Owner's choices: statuses In progress, Live / Shipped, Archived; types Website, App, SEO, Design; one featured project, the rest as rows; detail page on its own.
+3. `/projects` built (list only) with 10 sample projects in memory (owner chose samples). Compiles; no tests; not seen in a browser by Claude; committed and pushed.
+4. The owner asked for the website picture to be clickable like the project name; done on the featured card and rows. Both wait for the detail page.
+
+**Next:** the owner's check, then the detail and add/edit pages, then the backend. Learning questions on relationships, the featured index, pagination, enums, validation and files given, not yet answered.
+
 ## 2026-12-13
 
 ### Latest: Activity card removed, notifications planned (read this first, then the sections below)

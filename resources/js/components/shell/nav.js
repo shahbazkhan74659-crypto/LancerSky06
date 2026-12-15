@@ -4,7 +4,7 @@ export const NAV_ITEMS = [
   { id: 'leads', label: 'Clients', icon: 'folder_shared', to: { name: 'leads' } },
   { id: 'services', label: 'Services', icon: 'storefront', to: { name: 'services' } },
   { id: 'experience', label: 'Experience', icon: 'history_edu', to: { name: 'experience' } },
-  { id: 'projects', label: 'Projects', icon: 'work' },
+  { id: 'projects', label: 'Projects', icon: 'work', to: { name: 'projects' } },
   { id: 'library', label: 'Library', icon: 'menu_book', to: { name: 'library' } },
   { id: 'blog', label: 'Blog', icon: 'article', to: { name: 'blog' } },
 ]

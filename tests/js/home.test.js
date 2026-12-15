@@ -99,6 +99,7 @@ describe('home page', () => {
       '/leads?view=board',
       '/library',
       '/library/new',
+      '/projects',
       '/services',
     ])
   })

@@ -932,3 +932,12 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision (owner): at most 10 experiences. This replaces the earlier limit of 15.
 - Reasoning: Not stated.
 - Consequences: The number is written in `Experience::MAX_PER_USER` and `resources/js/data/constants.js`, which must change together. The owner's account held six seeded entries, so nothing should need removing (not re-checked).
+
+## Decision: Projects have three statuses, four types and one featured project
+
+- Status: List page built 2026-12-15, frontend only
+- Date: 2026-12-15
+- Context: The Projects page had no fields, statuses or layout.
+- Decision (owner): statuses In progress, Live / Shipped and Archived; types Website, App, SEO and Design; one featured project shown large, the others as full-width rows with the screenshot on the left; a detail page per project. The list is built first with sample projects in memory.
+- Reasoning: Not stated beyond the choices. Claude recommended sample data so the screen can be compared with its design.
+- Consequences: Home's sample card uses other statuses and will follow these when connected. The featured mark needs a database rule allowing one per user. The samples must be removed when the backend is connected.
