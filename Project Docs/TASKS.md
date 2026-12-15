@@ -8,14 +8,15 @@
   - [x] Stitch designs for the list, detail and add/edit screens (2026-12-15; zips in `designs/`, ignored by Git).
   - [x] List page `/projects`, frontend only with 10 sample projects (2026-12-15). Compiles; no tests; not seen in a browser by Claude; committed and pushed.
   - [x] The screenshot on the featured card and each row is clickable, the same as the project name (owner's request, 2026-12-15). Compiles; both do nothing until the detail page exists.
-  - [ ] Owner's browser check of the list page.
+  - [x] Owner's browser check of the list page (2026-12-15, with the other two).
   - [x] Detail page `/projects/<id>`, frontend only (2026-12-15); the list's name, screenshot and Comment open it. Sample comments work in memory. Compiles; no tests; not seen in a browser by Claude; checked by the owner in the browser; committed and pushed.
   - [x] Owner's browser check of the detail page (2026-12-15).
   - [ ] Owner's check of one Blog post (its "On this page" list is now a shared component).
   - [x] Add and edit page (`/projects/new`, `/projects/<id>/edit`), frontend only (2026-12-15). The Projects frontend is complete. Compiles; no tests; not seen in a browser by Claude; committed and pushed.
   - [x] Fixed (owner's screenshot, 2026-12-15): the empty space under the Explanation card; the Markdown box now stretches so both columns end level. Compiles; not seen in a browser by Claude; committed and pushed.
   - [x] Fixed (owner's report, 2026-12-15): the counts on the list's top card did not look like the Library's; their colours were removed. Compiles; not seen in a browser by Claude; committed and pushed.
-  - [ ] Owner's browser check of the form, and of writing a Blog post (its Markdown editor is now a shared component).
+  - [x] Owner's browser check of the form (2026-12-15, fine).
+  - [ ] Owner's check of writing a Blog post (its Markdown editor is now a shared component), and of one Blog post's "On this page" list.
   - [x] `projects` migration written (16 columns, approved by the owner, 2026-12-15); checked with `php -l`, `pint` and `migrate --pretend`; committed and pushed.
   - [x] Run on `lancersky06` at the owner's word and checked with `db:table` (16 columns, both indexes, cascade delete).
   - [x] Model `app/Models/Project.php` (model only, as asked), with the likes and comments trait; `php -l`, `pint`, `model:show`; no tests; committed and pushed.
@@ -32,7 +33,7 @@
   - Seen in the real database (2026-12-15): the owner added a project called "Test" (id 11, in progress, started 2025-12-12) through the new form, so saving from the screen works. It is the owner's own entry, not seeded, and is not in `seeded-projects.json`.
   - Files of the connection: `stores/projects.js` (rewritten), `stores/comments.js` (in-memory branch and `localCount` removed), `ProjectsView.vue`, `ProjectView.vue`, `ProjectFormView.vue`, `ProjectCard.vue` (comment count from the project), `router/index.js` (async `knownProject`), `database/seeders/ProjectSeeder.php` and `data/projects.json`; `data/projectSamples.js` deleted.
   - [ ] Remove the seeded projects when the owner asks (ids in `storage/app/private/seeded-projects.json`).
-  - [ ] Owner's browser check: open the list and a project, like, comment, reply and delete a comment, change a status, feature another, add a project with a screenshot, edit, delete, reload (everything stays), both themes.
+  - [x] Owner's browser check of all three Projects pages: fine (2026-12-15).
   - [ ] Owner: learning questions on the seeder (why it is run by name; why it goes through `StoreProjectRequest`; what the record file protects).
   - [ ] Owner: learning questions on the model (which fields are fillable and why `user_id`, `cover_path` and `is_featured` are not; the casts for `tags`, `started_on`, `ended_on`, `is_featured`; the trait and `AppServiceProvider` change for likes and comments).
   - [ ] Then connect the screens and remove the samples.

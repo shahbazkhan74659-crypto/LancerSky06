@@ -963,7 +963,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: The Projects pages are connected end to end, with 10 seeded projects and no seeded reactions
 
-- Status: Built 2026-12-15 (not yet checked by the owner in a browser)
+- Status: Built 2026-12-15; the three pages checked by the owner in the browser (fine)
 - Date: 2026-12-15
 - Context: The three Projects screens ran on in-memory samples while the table, API and likes and comments support existed.
 - Decision (owner): connect all three screens, including likes and comments, and seed the 10 sample projects into the real account. Claude chose to seed no likes or comments and to delete the samples file.
@@ -972,7 +972,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: "Newest first" on the Projects list means the day a project was added
 
-- Status: Built 2026-12-15 (not yet checked by the owner in a browser)
+- Status: Built 2026-12-15; the owner checked the Projects pages afterwards (fine)
 - Date: 2026-12-15
 - Context: The list first sorted by start date. The owner added a project ("Test", started 2025-12-12) and expected it first, but three 2026 projects ranked above it.
 - Decision (owner, from three options): Newest and Oldest first sort by when a project was added, as the Library does. Title A to Z is unchanged.

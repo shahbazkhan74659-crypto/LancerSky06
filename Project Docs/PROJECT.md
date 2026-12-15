@@ -112,7 +112,7 @@ The navigation built on 2026-12-01 also has Blog and Library (Library was called
 - **Mechanism:** add, edit, delete, status changes, like, comment and share.
 - **Home:** the "running projects" card is connected to these projects (it is sample data today).
 - **Statuses (owner, 2026-12-15):** In progress, Live / Shipped, Archived. **Types:** Website, App, SEO, Design. **One featured project**, the rest as full-width rows; a project has its own detail page.
-- **Built (2026-12-15): the list, detail and add/edit screens, end to end.** Projects are saved in the database with a private screenshot; likes and comments (the owner's) work on them. The owner's account holds 10 invented projects seeded for development (removable on request). Home's running projects card is still sample data. "Newest first" and "Oldest first" on the list go by when a project was added (owner, 2026-12-15), not by its start date.
+- **Built (2026-12-15): the list, detail and add/edit screens, end to end, checked by the owner in the browser (fine).** Projects are saved in the database with a private screenshot; likes and comments (the owner's) work on them. The owner's account holds 10 invented projects seeded for development (removable on request). Home's running projects card is still sample data. "Newest first" and "Oldest first" on the list go by when a project was added (owner, 2026-12-15), not by its start date.
 - **Still open:** how this relates to the "Projects" experience type, and the other statuses on Home's sample card.
 
 **Experience limit (owner, 2026-12-14):** to be lowered from 15 to **10**. Not built yet; the app still allows 15.
