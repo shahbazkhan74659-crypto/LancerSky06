@@ -908,7 +908,7 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 
 ## Decision: Notifications behind the header bell replace Home's activity card
 
-- Status: Card removed 2026-12-13; the bell's page and notifications are planned, not built
+- Status: Card removed 2026-12-13; built for likes 2026-12-16 as a panel, not a page (see the last decisions)
 - Date: 2026-12-13
 - Context: Home's Activity card showed invented likes, comments and shares. The header already has a bell with a sample count.
 - Decision (owner): remove the card from Home for now, and record the bell and Laravel's built-in `notifications` table as the way to show this. The Notifications page, the built-in notifications and building them together with public pages were Claude's recommendation.
@@ -1033,3 +1033,22 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Decision: Claude made the skeleton appear only while a page's stores have nothing stored and are still loading (`composables/useFirstLoad.js`), and not on every visit. The owner was offered "on every visit" and has not chosen it. Pages whose data comes from several stores wait for all of them (Home: leads and projects; Profile: profile, experiences and projects; record pages with comments: the list and the thread).
 - Reasoning: Lists are kept alive so they return exactly as they were left (see "A list page is kept alive"); a skeleton on every return would undo that.
 - Consequences: A reload of the tab shows the skeleton on the page you are on; moving between pages whose data is stored shows no skeleton. If the owner wants it on every visit, `useFirstLoad` is the one place to change, and kept lists would flash a skeleton on return.
+
+## Decision: Notifications are a panel under the bell, not a page
+
+- Status: Built 2026-12-16
+- Date: 2026-12-16
+- Context: A full page had been planned. Only a few notification types can exist at launch.
+- Decision (owner): a dropdown panel with one tile per notification (a heading and a line). Claude recommended it.
+- Reasoning: A page would be mostly empty, and a panel can be read without leaving the current page.
+- Consequences: No history view. A "See all" page can be added if the panel gets cramped.
+
+## Decision: A like notifies through Laravel's database channel, including the owner's own for now
+
+- Status: Built 2026-12-16 (not yet checked by the owner in a browser)
+- Date: 2026-12-16
+- Context: Only the owner can like anything until there are public pages.
+- Decision (owner): their own likes notify them for now, so the flow can be seen; the sample tiles of the unbuilt types are hidden. Claude chose to store one row per like, group them when listing, and remove the row on unlike.
+- Reasoning: One row per like fits visitors later without a change of shape.
+- Consequences: This sets aside, for now, the earlier note that the owner's own actions should not notify them; it must apply again with public pages. A title is kept as it was when liked. Likes made before this have no notification.
+

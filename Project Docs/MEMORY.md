@@ -4,13 +4,21 @@ Running log of progress, learning and what comes next. Newest day first. Facts o
 
 ## 2026-12-16
 
-### Tomorrow: Notifications (decide first, then design)
+### Latest: notification bell built, Like connected (read this first)
+
+1. Owner chose a dropdown over a full page. Built the panel (samples first), then fixed the owner's two points: the page scrolled behind it, and it was too big.
+2. **Like connected end to end** (plan approved; owner's choices: own likes notify for now, other sample tiles hidden). Laravel database notifications; `notifications` table migrated on `lancersky06`. Throwaway check passed, PostgreSQL searches checked, compiles. No test files; **not committed**; the owner has not checked it in a browser.
+3. New rules from the owner: a message starting with the ox emoji is for Doily, the pet (see `CLAUDE.md`); keep the dev servers running during edits. They are running.
+4. Learning questions given, not yet answered: how `notify()` knows `notifiable_type` and `notifiable_id`; what `ShouldQueue` would change; why `jsonb`; why the like ids are collected before deleting.
+5. **Next:** the owner's check, then follow-up reminders and expired daily tasks.
+
+### Earlier: the plan for notifications (done above)
 
 1. The owner wants to design the Notification page next. Before designing, decide whether a full page is needed at all: Claude's view was a bell dropdown (latest items, unread badge, mark all as read) first, with a "See all" page only if the dropdown feels cramped, and notification preferences in Settings.
 2. Two questions for the owner to research first: (a) do platforms like Upwork, Fiverr or LinkedIn use a dedicated notifications page, and how much would it be used; (b) how many notification types LancerSky has at launch (under about five makes a full page hard to justify).
 3. Nothing built or decided yet. Dev servers (`composer run dev`) were started this session on request and stopped again at the owner's request; they are not running.
 
-### Latest: loading skeletons across the app (read this first)
+### Before that: loading skeletons across the app
 
 0. **Owner's check (2026-12-16): the skeletons are fine in the browser. Servers stopped by the owner. Committed (`1921b04`); the owner added their own learning notes.**
 

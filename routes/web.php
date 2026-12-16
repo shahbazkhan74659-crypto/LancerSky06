@@ -11,6 +11,7 @@ use App\Http\Controllers\LeadController;
 use App\Http\Controllers\LeadNoteController;
 use App\Http\Controllers\LikeController;
 use App\Http\Controllers\MeController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PostController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProjectController;
@@ -143,6 +144,10 @@ Route::prefix('api')->group(function () {
                 Route::delete('comments/{comment}', [CommentController::class, 'destroy']);
             });
         }
+
+        // The header bell: the signed-in user's notifications, and marking them all read.
+        Route::get('notifications', [NotificationController::class, 'index']);
+        Route::post('notifications/read', [NotificationController::class, 'markRead']);
 
         // Keep this last in the group. An unknown API address answers 401 to
         // guests, like every other locked address, and 404 once signed in.

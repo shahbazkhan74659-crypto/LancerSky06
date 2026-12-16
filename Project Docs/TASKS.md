@@ -2,6 +2,16 @@
 
 ## Active
 
+**Notification bell (owner, 2026-12-16; plans approved):**
+
+- [x] Panel under the header bell instead of a full page (`components/shell/NotificationPanel.vue`): one tile per notification with a heading and a line; first built with six sample tiles.
+- [x] Owner's browser check of the panel: the page scrolled behind it and it was too big. Fixed: the page is locked while it is open, and it is narrower and shorter.
+- [x] **Like connected end to end:** `notifications` table (migrated on `lancersky06`), `ThingLiked`, `NotificationController`, two `api/notifications` routes, `stores/notifications.js`. The five other sample tiles are hidden (`sampleNotifications` stays in `data/sample.js`, unused). A throwaway check through the real routes passed (19 assertions) and the `data` searches were run on PostgreSQL in a rolled-back transaction; compiles; no test files; **not committed**.
+- [ ] Owner's browser check: the smaller panel, then like, open the bell, unlike, on a post, project and Library work.
+- [ ] Next types: follow-up reminders and expired daily tasks (possible now); comments and shares (with public pages; shares are not recorded yet); client messages (needs client accounts).
+- [ ] With public pages: do not notify the owner of their own likes.
+- [ ] Owner: the learning questions on database notifications.
+
 **Loading skeletons across the app (owner, 2026-12-16; plan approved):**
 
 - [x] Built (frontend only, no PHP): `ui/SkeletonBlock.vue`, `ui/LoadingRegion.vue`, the `skeleton` style in `css/app.css`, and layout skeletons in `components/skeletons/` (`ListSkeleton`, `TableSkeleton`, `DetailSkeleton`, `FormSkeleton`, `SkeletonCard`, `SkeletonLines`). They replace the "Loading your …" lines on Projects, Clients, Blog, Library, Services and Experience, and fill Home's pipeline board, follow-ups and running projects card, and Profile's name, town and experiences.
@@ -64,7 +74,7 @@
   - [x] Owner's browser check of all three Projects pages: fine (2026-12-15).
   - [ ] Owner: learning questions on the seeder (why it is run by name; why it goes through `StoreProjectRequest`; what the record file protects).
   - [ ] Owner: learning questions on the model (which fields are fillable and why `user_id`, `cover_path` and `is_featured` are not; the casts for `tags`, `started_on`, `ended_on`, `is_featured`; the trait and `AppServiceProvider` change for likes and comments).
-  - [ ] Then connect the screens and remove the samples.
+  - [x] Then connect the screens and remove the samples (done 2026-12-15, see "Connected end to end" below).
 - [x] Home's "running projects" card redesigned, **frontend pass only, not connected** (owner's request, 2026-12-15; plan approved): `components/home/RunningProjectsCard.vue`; only running (in progress) projects; each row shows the screenshot, name, type, "Since <month> · <how long>", the brief, up to three technologies with "+N", likes, comments and a Live site link; three rows show, the rest scroll; "View all projects" link; empty state with "Add project". Built first on sample data in the real projects' shape; `runningFor` added to `utils/dates.js`. Committed and pushed (`106a575`).
   - Details: rows are 7.5rem tall and show three at once (`max-h-[22.5rem]`); the screenshot is hidden below the `sm` width and the likes, comments and Live site link below `md`; the type comes from `WEB_PROJECT_TYPES`; the start month and "how long" come from `formatDate` and the new `runningFor` (days under a month, then months, then years and months); the sample projects' start dates are counted back from the day Home is opened. `useHomeData` filters to `status === 'progress'` and sorts newest start first. The old status mapping `PROJECT_STATUSES` in `data/constants.js` is no longer used (left in place, awaiting the owner's say-so). The Activity card's samples and everything else on Home are untouched.
 - [ ] Owner's check of the card on Home (both themes, scrolling past three rows, a narrow window, the row beside it).
@@ -77,14 +87,14 @@
 - [x] Experience limit lowered from 15 to 10 (owner, 2026-12-15; plan approved): `Experience::MAX_PER_USER` and `experiencesMax` in `constants.js` (every message, the bar and the guard read them); comments in `ExperienceService` and `router/index.js`; `tests/js/experience.test.js` now uses 9 and 10 entries (**not run**). Checked with `php -l`, `pint`, a throwaway in-memory check through `ExperienceService` (10 created, the 11th refused with 409 "You have reached the limit of 10 experiences.", a delete makes room again) and a throwaway build. No PHP experience tests exist; the PHP suite was not run. The owner's account holds 6 experiences. Committed and pushed.
   - [ ] Owner's check of the Experience list (the "N / 10" bar and wording).
   - [ ] Owner: learning questions on the limit (why `create()` locks the user's row before counting; why the limit is a constant on the model).
-- [ ] Today's other task: the notifications bell and its page.
+- [x] Today's other task: the notifications bell (built 2026-12-16 as a panel, see "Notification bell" above).
 
 **Where things stand (2026-12-13, latest):** everything is committed and pushed, including likes and comments connected on both detail pages. Dev servers are running (Laravel 8000, Vite 5173), started by Claude.
 
 **Activity card and notifications (2026-12-13):**
 
 - [x] Activity card removed from Home; projects and daily tasks now 2/3 and 1/3 (its component and sample data are kept, unused). Not seen in a browser by Claude; committed and pushed.
-- [ ] Planned, with public pages: the header bell opens a Notifications page using Laravel's built-in `notifications` table (database channel), with a real unread badge.
+- [x] The header bell uses Laravel's built-in `notifications` table with a real unread badge (2026-12-16: a panel, not a page; likes only so far).
 - [ ] Owner: learn the database channel (`via()`, `toArray()`, unread notifications, where to call `notify()` so your own like sends nothing).
 
 **Likes and comments on the screens (2026-12-13; plan approved):**
@@ -370,7 +380,7 @@ The four fixes are done but **not yet seen in a browser**; waiting for the owner
 
 ## Next
 
-- [ ] Notifications (planned for 2026-12-16): first decide whether a full page is needed or a bell dropdown is enough (owner researches Upwork/Fiverr/LinkedIn and counts the launch notification types), then design it. Nothing built.
+- [x] Notifications: decided on a bell dropdown (2026-12-16); built for likes. A "See all" page may come later.
 - [x] Experience detail page (`experience/:slug`), frontend only with sample data (2026-12-03; not checked in the browser).
 - [x] Review of the first detail page: replaced by the six new layouts (2026-12-04); their browser check is listed below.
 - [x] Picture fields on the forms: certificate, screenshots and gallery exist on the types that use them (2026-12-04; nothing is stored).
@@ -456,7 +466,7 @@ The lead, slot, moderation, seeding, beta and launch tasks further down belong t
 - [ ] Slot booking (3 per lead, 5 per freelancer, atomic) and the daily 14-day expiry job.
 - [ ] My Leads: save, status and notes.
 - [ ] Profile page: decide the edit flow, replace or remove the sample stats before real users see the page, and make "Contact support" and "Report an issue" real once a support channel exists.
-- [ ] App shell: nested routes, a real notification badge, real nav links, real destinations for Experience, My Leads and Settings.
+- [ ] App shell: nested routes, real nav links, real destinations for Experience, My Leads and Settings.
 - [ ] Vue app beyond the auth screens: dashboard, lead feed, lead detail, My Leads.
 - [ ] Lead submission, moderation, reports and the admin panel.
 - [ ] Seed curated leads (aim for 200 to 500 for the DNH area).

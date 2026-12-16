@@ -4,7 +4,20 @@
 // stores/profile.js and stores/leads.js); so is the signed-in email (auth store).
 import { addDays, toISODate } from '@/utils/dates'
 
-export const sampleUnreadNotifications = 6
+/** The header bell's panel (sample): one of each type. */
+export const sampleNotifications = [
+  { id: 'n-1', type: 'like', text: '3 new likes on Portfolio website' },
+  {
+    id: 'n-2',
+    type: 'comment',
+    name: 'Priya Shah',
+    text: 'This looks really clean. Could you build something similar for our shop next month?',
+  },
+  { id: 'n-3', type: 'share', text: 'Homestay booking page was shared 4 times' },
+  { id: 'n-4', type: 'taskExpiry', text: "Yesterday's tasks have expired: 2 done, 1 not finished." },
+  { id: 'n-5', type: 'clientMessage', text: 'Harbor Café sent a message' },
+  { id: 'n-6', type: 'followUp', text: 'Today is your follow-up with Sainath Restaurant.' },
+]
 
 /** Anonymous reactions to published work (sample): counts and new likes only. */
 export const sampleActivity = {

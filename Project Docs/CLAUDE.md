@@ -4,6 +4,10 @@ Rules and instructions for how Claude should work in this repository.
 
 Never Commit and Push without my consult. And never delete anything even a garbage without consulting me. Also never use MCPs (chrome automation, figma, etc) without consulting me. Never upadte the Pahses.md until explicitely said, even when I say "Upadte the docs" dont touch Phases.md. Dont Perform Tests after every single edits! Perform tests only for Backend changes even only when i tell you to.
 
+## Messages for Doily
+
+Set by the owner. Doily is the owner's /buddy pet. A prompt or message that starts with "🐂" is for Doily, not for Claude: Claude does not treat it as a question or a task, and does not answer on Doily's behalf. Claude's whole reply is that one emoji, "🐂", with nothing else.
+
 ## Learning Rules
 
 On Every new ideas i propose or on every new step of development, ask me questions that forces me to move to Websites and other places to learn it first! Ask me the right questions, propose challenges, and tell me how many codes will be change and how many codes i have to understand totally to learn the PHP. Also On every new steps of development explain me what new feature of any new code will do, how many things/codes it will affact, and how many better alternative codes and approach we can use for making our code simple and clean. Give me all the Learning Notes onpoy for PHP and Laravel. Dont give me anything about js, html, css, styling, etc.

@@ -6,8 +6,10 @@ use App\Http\Controllers\Concerns\FindsOwnThing;
 use App\Models\Post;
 use App\Models\Project;
 use App\Models\Work;
+use App\Notifications\ThingLiked;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\DatabaseNotification;
 
 /**
  * The owner's like on their own work, post or project. Every answer is the count and whether the owner
@@ -34,6 +36,8 @@ class LikeController extends Controller
 
             try {
                 $like->save();
+                // The owner is the only one who can like today. With visitors, skip the owner's own.
+                $request->user()->notify(new ThingLiked($thing, $like));
             } catch (UniqueConstraintViolationException) {
                 // Liked at the same moment from somewhere else: it is liked, as asked.
             }
@@ -46,7 +50,12 @@ class LikeController extends Controller
     public function destroy(Request $request): array
     {
         $thing = $this->ownThing($request);
-        $thing->likes()->where('user_id', $request->user()->id)->delete();
+        $likes = $thing->likes()->where('user_id', $request->user()->id);
+        $ids = $likes->pluck('id')->all();
+        $likes->delete();
+
+        // Taking a like back takes its notification back too.
+        DatabaseNotification::query()->where('type', ThingLiked::class)->whereIn('data->like_id', $ids)->delete();
 
         return $this->state($request, $thing);
     }

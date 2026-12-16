@@ -14,10 +14,10 @@ import { RouterLink, useRoute } from 'vue-router'
 import BaseIcon from '@/components/ui/BaseIcon.vue'
 import PageLink from '@/components/ui/PageLink.vue'
 import { useTheme } from '@/composables/useTheme'
-import { sampleUnreadNotifications as unread } from '@/data/sample'
 
 import BrandMark from './BrandMark.vue'
 import { ACCOUNT_ITEMS, NAV_ITEMS } from './nav'
+import NotificationPanel from './NotificationPanel.vue'
 import ThemeToggle from './ThemeToggle.vue'
 import UserMenu from './UserMenu.vue'
 
@@ -125,15 +125,7 @@ watch(
         >
           <BaseIcon :name="`${nextTheme}_mode`" :size="20" />
         </button>
-        <PageLink :class="iconButton" :aria-label="`Notifications, ${unread} unread`">
-          <BaseIcon name="notifications" :size="20" />
-          <span
-            v-if="unread"
-            class="absolute top-1 right-1 flex h-3.5 min-w-3.5 items-center justify-center bg-accent px-0.5 font-display text-[9px] leading-none font-bold text-on-accent"
-            aria-hidden="true"
-            >{{ unread }}</span
-          >
-        </PageLink>
+        <NotificationPanel />
         <div class="ml-2">
           <UserMenu />
         </div>
