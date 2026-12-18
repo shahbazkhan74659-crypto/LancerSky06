@@ -6,9 +6,9 @@ use App\Http\Requests\StoreDailyTaskRequest;
 use App\Http\Requests\UpdateDailyTaskRequest;
 use App\Http\Resources\DailyTaskResource;
 use App\Models\DailyTask;
+use App\Support\DailyTaskExpiry;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\DB;
 
 /**
  * The signed-in user's tasks for today. A task lives for its day in India only: asking for the
@@ -24,7 +24,7 @@ class DailyTaskController extends Controller
      */
     public function index(Request $request): array
     {
-        $expired = $this->expire($request);
+        $expired = DailyTaskExpiry::run($request->user());
 
         return [
             'tasks' => DailyTaskResource::collection(
@@ -62,31 +62,5 @@ class DailyTaskController extends Controller
             ->delete();
 
         return response()->noContent();
-    }
-
-    /**
-     * Delete the tasks from before today. The rows are locked while they are counted, so two
-     * pages opened at once do not both report them.
-     *
-     * @return array{done: int, notDone: int}|null
-     */
-    private function expire(Request $request): ?array
-    {
-        return DB::transaction(function () use ($request) {
-            $old = $request->user()->dailyTasks()
-                ->whereDate('task_date', '<', DailyTask::today())
-                ->lockForUpdate()
-                ->get();
-
-            if ($old->isEmpty()) {
-                return null;
-            }
-
-            DailyTask::query()->whereKey($old->modelKeys())->delete();
-
-            $done = $old->where('is_done', true)->count();
-
-            return ['done' => $done, 'notDone' => $old->count() - $done];
-        });
     }
 }

@@ -2,6 +2,19 @@
 
 Running log of progress, learning and what comes next. Newest day first. Facts only; detail lives in the other docs files.
 
+## 2026-12-18
+
+### Latest: every possible notification type connected (read this first)
+
+1. Started the dev servers (`composer run dev` from PowerShell; `composer` is not on the Bash PATH). They are running, without the scheduler (it was registered afterwards).
+2. Owner's choices: scheduled commands for time-based types; shares and client messages left out for now; the owner's own actions notify (temporary).
+3. **Built (backend):** `CommentAdded`, `FollowUpDue`, `DailyTasksExpired`; commands `followups:remind` (every 15 min, once per lead and date) and `tasks:expire` (00:05 India); `Support/DailyTaskExpiry` shared with `DailyTaskController`; `NotificationController` maps all four types; `schedule:work` registered as a dev process. Checked in a rolled-back transaction; no test files.
+4. **Bug fixed (frontend):** the badge only showed after clicking the bell. The panel now reloads after every successful write, on tab focus and every 30 seconds.
+5. **Tiles:** like and comment tiles name the thing ("Post: Title"), carry `path`, and open its detail page; other tiles are not links.
+6. **Nothing committed.** Not seen in a browser by the owner. The first scheduler run will notify every already-overdue follow-up once.
+7. Learning questions given: why `followups:remind` runs every 15 minutes yet sends once; why `thing_type` is stored as `work` not `App\Models\Work`. Research: Laravel "Task Scheduling".
+8. **Next:** the owner's browser check; restart the dev servers for the scheduler; make follow-up and expiry tiles clickable; commit when the owner says.
+
 ## 2026-12-16
 
 ### Latest: notification bell built, Like connected (read this first)

@@ -1052,3 +1052,21 @@ Carried over on 2026-12-01 for the restart from scratch. Each entry's **Status**
 - Reasoning: One row per like fits visitors later without a change of shape.
 - Consequences: This sets aside, for now, the earlier note that the owner's own actions should not notify them; it must apply again with public pages. A title is kept as it was when liked. Likes made before this have no notification.
 
+## Decision: Time-based notifications come from scheduled commands, with one shared expiry rule
+
+- Status: Built 2026-12-18 (checked by Claude in a rolled-back transaction; not yet seen by the owner in a browser)
+- Date: 2026-12-18
+- Context: Follow-up reminders and expired daily tasks are caused by time, not by a click.
+- Decision (owner chose between a scheduled command and checking when the bell loads): scheduled commands, `followups:remind` every 15 minutes and `tasks:expire` at 00:05 India time, with `schedule:work` added to the dev processes. Claude moved the expiry rule into `Support/DailyTaskExpiry` so the command and the task list share it, and made the reminder skip follow-ups that already have a notification.
+- Reasoning: Writing from a read request would mix the two and only fire when the app is opened; the scheduler is Laravel's own way and works with the app closed.
+- Consequences: The scheduler must run wherever the app runs (cron `schedule:run` in production). The first run notifies every follow-up already overdue, once each. Shares and client messages stay hidden until shares are recorded and client accounts exist.
+
+## Decision: The bell refreshes on its own, and like and comment tiles open the thing
+
+- Status: Built 2026-12-18 (not yet seen by the owner in a browser)
+- Date: 2026-12-18
+- Context: The badge only appeared after the bell was clicked (the list was read on page change and on opening). The owner also wanted a comment tile to say which post it was on and tiles to open the thing.
+- Decision (owner): the badge appears when the event happens; like and comment tiles name the thing ("Post: Title") and link to its detail page; other types later. Claude chose refresh-after-change plus a 30-second poll over a push channel.
+- Reasoning: Refreshing after the app's own writes is instant for the owner's actions; polling covers the scheduler; no websocket server is needed for one user.
+- Consequences: One extra small request every 30 seconds while the tab is visible. Real-time push can replace the poll if visitors need it.
+

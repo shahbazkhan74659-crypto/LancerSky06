@@ -1,9 +1,10 @@
 <script setup>
 import { PopoverContent, PopoverPortal, PopoverRoot, PopoverTrigger } from 'reka-ui'
-import { ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { RouterLink, useRoute } from 'vue-router'
 
 import BaseIcon from '@/components/ui/BaseIcon.vue'
+import { http } from '@/lib/http'
 import { useNotificationsStore } from '@/stores/notifications'
 
 const route = useRoute()
@@ -20,6 +21,39 @@ watch(
   },
   { immediate: true },
 )
+
+// The badge must appear when something happens, not when the bell is opened. So the list is also
+// read after every successful change the app makes (a like, a comment, a follow-up), when the
+// tab is looked at again, and every 30 seconds (for the scheduled reminders).
+let timer = null
+let soon = null
+function refreshSoon() {
+  clearTimeout(soon)
+  soon = setTimeout(() => {
+    if (!open.value) store.load()
+  }, 400)
+}
+function onVisible() {
+  if (document.visibilityState === 'visible') refreshSoon()
+}
+const interceptor = http.interceptors.response.use((response) => {
+  const { method, url } = response.config
+  if (method !== 'get' && !url?.startsWith('/api/notifications')) refreshSoon()
+  return response
+})
+
+onMounted(() => {
+  timer = setInterval(() => {
+    if (document.visibilityState === 'visible' && !open.value) store.load()
+  }, 30000)
+  document.addEventListener('visibilitychange', onVisible)
+})
+onBeforeUnmount(() => {
+  clearInterval(timer)
+  clearTimeout(soon)
+  document.removeEventListener('visibilitychange', onVisible)
+  http.interceptors.response.eject(interceptor)
+})
 
 // Opening reads the latest list, then counts it as seen.
 watch(open, async (isOpen) => {
@@ -63,20 +97,25 @@ const TYPES = {
       >
         <p class="t-label shrink-0 border-b-2 border-line bg-raised px-3 py-2">Notifications</p>
         <ul v-if="store.items.length" class="scroll-area flex min-h-0 flex-col gap-1.5 overscroll-contain p-1.5">
-          <li
-            v-for="item in store.items"
-            :key="item.id"
-            class="flex shrink-0 gap-2.5 border-2 border-line bg-raised px-2.5 py-2"
-          >
-            <BaseIcon :name="TYPES[item.type].icon" :size="16" class="mt-0.5 shrink-0 text-link" />
-            <div class="min-w-0 flex-1">
-              <p class="t-label">{{ TYPES[item.type].heading }}</p>
-              <p v-if="item.type === 'comment'" class="mt-0.5 truncate text-xs text-muted">
-                <span class="font-bold text-ink">{{ item.name }}</span
-                >: {{ item.text }}
-              </p>
-              <p v-else class="mt-0.5 text-xs text-muted">{{ item.text }}</p>
-            </div>
+          <li v-for="item in store.items" :key="item.id" class="shrink-0">
+            <component
+              :is="item.path ? RouterLink : 'div'"
+              :to="item.path"
+              class="flex gap-2.5 border-2 border-line bg-raised px-2.5 py-2"
+              :class="item.path && 'hover:border-ink focus-visible:border-ink focus-visible:outline-none'"
+              @click="item.path && (open = false)"
+            >
+              <BaseIcon :name="TYPES[item.type].icon" :size="16" class="mt-0.5 shrink-0 text-link" />
+              <div class="min-w-0 flex-1">
+                <p class="t-label">{{ TYPES[item.type].heading }}</p>
+                <p v-if="item.type === 'comment' && item.name" class="mt-0.5 truncate text-xs text-muted">
+                  <span class="font-bold text-ink">{{ item.name }}</span
+                  >: {{ item.text }}
+                </p>
+                <p v-else class="mt-0.5 text-xs text-muted">{{ item.text }}</p>
+                <p v-if="item.on" class="mt-0.5 truncate text-xs text-muted">on {{ item.on }}</p>
+              </div>
+            </component>
           </li>
         </ul>
         <p v-else class="px-3 py-6 text-center text-xs text-muted" role="status">

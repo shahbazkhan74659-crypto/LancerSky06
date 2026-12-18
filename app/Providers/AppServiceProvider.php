@@ -7,6 +7,7 @@ use App\Models\Project;
 use App\Models\Work;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Foundation\DevCommands;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\RateLimiter;
@@ -33,6 +34,9 @@ class AppServiceProvider extends ServiceProvider
         // The names kept in the `likeable_type` and `commentable_type` columns, so a renamed
         // class does not orphan the rows.
         Relation::morphMap(['work' => Work::class, 'post' => Post::class, 'project' => Project::class]);
+
+        // `composer run dev` also runs the scheduler, so the reminders and the expiry fire locally.
+        DevCommands::artisan('schedule:work', 'scheduler');
 
         // Signing in: 5 a minute per email from one IP, 20 per 15 minutes per IP.
         // The email limit includes the IP, so a stranger guessing from elsewhere

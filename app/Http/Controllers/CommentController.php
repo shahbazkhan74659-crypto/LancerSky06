@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\FindsOwnThing;
 use App\Http\Requests\StoreCommentRequest;
 use App\Http\Resources\CommentResource;
+use App\Notifications\CommentAdded;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -36,6 +38,9 @@ class CommentController extends Controller
         // The owner's own needs no approval.
         $comment->is_approved = true;
         $comment->save();
+        // TEMP: the owner is the only one who can comment today, so their own comments notify
+        // them. With visitors, skip the owner's own.
+        $request->user()->notify(new CommentAdded($request->thing(), $comment));
 
         return new CommentResource($comment);
     }
@@ -43,7 +48,12 @@ class CommentController extends Controller
     /** Its replies are deleted with it by the database. */
     public function destroy(Request $request): Response
     {
-        $this->ownThing($request)->comments()->findOrFail((int) $request->route('comment'))->delete();
+        $comment = $this->ownThing($request)->comments()->findOrFail((int) $request->route('comment'));
+        $ids = $comment->replies()->pluck('id')->push($comment->id)->all();
+        $comment->delete();
+
+        // Taking a comment back takes its notification, and its replies' ones, back too.
+        DatabaseNotification::query()->where('type', CommentAdded::class)->whereIn('data->comment_id', $ids)->delete();
 
         return response()->noContent();
     }

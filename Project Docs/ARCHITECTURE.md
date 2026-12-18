@@ -26,8 +26,8 @@ C:\LancerSky
 │   ├── Models/            → User, Profile, OtpCode, Experience, ExperienceImage, Service, Lead, LeadNote, LeadActivity, Post, Work, DailyTask, Like, Comment, Concerns/HasLikesAndComments
 │   ├── Enums/             → ExperienceType, FreelanceKind, ImagePurpose
 │   ├── Services/          → OtpService, PasswordResetVerification, AvatarService, ExperienceService, ExperienceImageService, ImageRedrawer, ServiceCatalogue, PostCoverService, WorkFileService
-│   ├── Support/           → ExperienceRules
-│   ├── Mail/OtpMail, Exceptions/OtpCooldownException, Console/Commands/SetUserPassword
+│   ├── Support/           → ExperienceRules, DailyTaskExpiry
+│   ├── Mail/OtpMail, Exceptions/OtpCooldownException, Console/Commands/SetUserPassword, ExpireDailyTasks, SendFollowUpReminders
 │   └── Providers/         → AppServiceProvider (rate limiters)
 ├── bootstrap/app.php      → guest redirect, JSON errors for the API
 ├── database/              → migrations, UserFactory, ProfileFactory, DatabaseSeeder, ExperienceSeeder (data/experiences.json), ServiceSeeder, LeadSeeder, PostSeeder, WorkSeeder
@@ -159,13 +159,19 @@ Ported from the Home page of `C:\LancerSky_Frontend` only.
 
 **Built:** authentication, the profile (read, save, photo) and experiences (2026-12-04), behind the login lock in `routes/web.php`. `UserResource` (`/api/me`) returns `id`, `email`, `email_verified_at` and `created_at` only; the profile and experiences have their own endpoints.
 
-### Notifications (built 2026-12-16, likes only)
+### Notifications (built 2026-12-16 for likes; comments, follow-ups and task expiry added 2026-12-18)
 
-- **Flow:** `LikeController@store` saves the like, then `$request->user()->notify(new ThingLiked($thing, $like))` writes a row in `notifications` (database channel, `data`: `like_id`, `thing_type`, `thing_id`, `title`). Unliking deletes that row; deleting the work, post or project deletes its rows (`HasLikesAndComments`).
-- **API:** `GET /api/notifications` answers `{items: [{id, type, text, unread}], unread}`, one item per liked thing, from the latest 100 rows; `POST /api/notifications/read` marks all read (204). Both behind `auth` (`NotificationController`).
-- **Screen:** `stores/notifications.js` and `components/shell/NotificationPanel.vue` (a Reka UI popover; `modal`, so the page does not scroll behind it). It reloads on every page and on opening (no polling); opening marks all read. Tiles are not clickable yet.
+- **Types built:** four classes in `app/Notifications/`, all database channel only (`via()` = `['database']`; `toArray()` is what goes in `data`):
+  - `ThingLiked` (`like_id`, `thing_type`, `thing_id`, `title`): written by `LikeController@store`; unliking deletes it.
+  - `CommentAdded` (`comment_id`, `thing_type`, `thing_id`, `title`, `body` cut to 80 characters): written by `CommentController@store`; deleting a comment deletes its notification and those of its replies.
+  - `FollowUpDue` (`lead_id`, `name`, `date`, `note`): written by the command `followups:remind`; cleared by `LeadController` when the follow-up is rescheduled, marked done or the lead is deleted.
+  - `DailyTasksExpired` (`done`, `not_done`): written by `Support/DailyTaskExpiry`.
+  - Deleting a work, post or project still deletes its like rows (`HasLikesAndComments`). **Temporary:** the owner's own likes and comments notify them (public pages will need the recipient to be the thing's owner and the owner's own actions skipped). Not built: shares (not recorded anywhere) and client messages (no client accounts).
+- **Scheduler:** `routes/console.php`: `followups:remind` every 15 minutes (`SendFollowUpReminders`: leads with a follow-up due today or overdue in India time, skipped when a `FollowUpDue` with the same `lead_id` and `date` exists, so it is safe to repeat) and `tasks:expire` daily at 00:05 India time (`ExpireDailyTasks`). Both `withoutOverlapping()`. `schedule:work` is registered as a dev process in `AppServiceProvider` (`DevCommands::artisan`), so `composer run dev` runs it. In production a cron entry for `schedule:run` is still to be set up (hosting is deferred).
+- **Task expiry rule:** `Support/DailyTaskExpiry::run($user)` deletes tasks from before today (rows locked while counted), notifies, and returns the counts. Two callers share it: the command and `DailyTaskController@index` (which keeps the on-screen "expired" message, so whichever runs first reports it).
+- **API:** `GET /api/notifications` answers `{items, unread}` from the latest 100 rows of the four types. An item is `{id, type, text, unread}` plus: `name` and `on` (a lone comment: "You" and "Post: Title"), `path` (like and comment: `/library/:id`, `/blog/:id` or `/projects/:id`, from the `THINGS` map in `NotificationController`). Likes and comments group by thing; follow-ups by lead and date; expiries one each. An unknown stored type is skipped. `POST /api/notifications/read` marks all read (204). Both behind `auth`.
+- **Screen:** `stores/notifications.js` and `components/shell/NotificationPanel.vue` (a Reka UI popover; `modal`, so the page does not scroll behind it). The list is read on every page, on opening, after every successful non-GET request the app makes (through an axios response interceptor on `lib/http.js`'s instance, 0.4 s later), when the tab becomes visible again, and every 30 seconds while the panel is closed; so the badge shows without opening the bell. Opening marks all read. Like and comment tiles are `RouterLink`s to the thing's page and close the panel; the other tiles are not clickable yet.
 - **Table:** Laravel's `notifications` (`2026_12_16_160230_create_notifications_table.php`, migrated on `lancersky06`), with `data` changed from the generator's `text` to `jsonb` so PostgreSQL can search inside it.
-- **For public pages:** the recipient must become the thing's owner, and the owner's own likes must not notify.
 
 ### Experiences backend
 

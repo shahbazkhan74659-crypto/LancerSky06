@@ -9,8 +9,10 @@ use App\Http\Requests\UpdateLeadStatusRequest;
 use App\Http\Resources\LeadResource;
 use App\Models\Lead;
 use App\Models\User;
+use App\Notifications\FollowUpDue;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 
@@ -111,6 +113,7 @@ class LeadController extends Controller
                 'follow_up_note' => $request->validated('note'),
             ]);
             $this->log($lead, 'followup', 'Follow-up scheduled.');
+            $this->clearReminders($lead);
         });
 
         return $this->withHistory($lead);
@@ -125,6 +128,7 @@ class LeadController extends Controller
             DB::transaction(function () use ($lead) {
                 $lead->update(['follow_up_on' => null, 'follow_up_note' => null]);
                 $this->log($lead, 'followup-done', 'Follow-up completed.');
+                $this->clearReminders($lead);
             });
         }
 
@@ -134,9 +138,17 @@ class LeadController extends Controller
     /** The notes and timeline go with it (cascade delete in the database). */
     public function destroy(Request $request, int $lead): Response
     {
-        $this->own($request, $lead)->delete();
+        $lead = $this->own($request, $lead);
+        $this->clearReminders($lead);
+        $lead->delete();
 
         return response()->noContent();
+    }
+
+    /** A follow-up that was moved, done or deleted no longer needs its "due" notifications. */
+    private function clearReminders(Lead $lead): void
+    {
+        DatabaseNotification::query()->where('type', FollowUpDue::class)->where('data->lead_id', $lead->id)->delete();
     }
 
     /** One of the signed-in user's leads, or 404. */
