@@ -2,6 +2,20 @@
 
 Running log of progress, learning and what comes next. Newest day first. Facts only; detail lives in the other docs files.
 
+## 2026-12-19
+
+### Latest: notification panel rebuilt from the Stitch design; backend checked (read this first)
+
+1. Read all the docs; started the dev servers (`composer run dev`). They were stopped by Claude Code for low memory later and started again on request; they are running.
+2. Owner asked for a New state: highlighted new notifications and New / Marked Read buttons at the panel's bottom. Owner's choices: read by a tile click, a per-tile "Mark as Read" or "Mark all Read"; Marked Read = last 6 months, 10 at a time on scroll. First build (backend `tab`, `offset`, mark by `ids`, new `MarkNotificationsReadRequest`, store and panel rewritten, opening marks nothing) compiled and passed `pint`, but the owner **rejected the design**.
+3. Claude wrote a **master prompt for Stitch** (every state, both themes, the app's tokens). The owner brought back `designs/stitch_lancersky_notification_panel_ui.zip`, a one-file state board; Claude extracted it to the scratchpad and read it in full.
+4. **Rebuilt the panel from it (frontend plus one small backend field, owner's choice):** the shell `NotificationPanel.vue` plus `components/shell/notifications/` (`NotificationBell`, `NotificationTile`, `NotificationList`, `NotificationState`, `NotificationTabs`), `composables/useOnline.js`, `utils/notificationTime.js`, store `markFailed` and `leaving`, tokens `--new-fill` and `--danger-wash`, the `wifi_off` icon. Every state on the board was built except the Share and Client Message tiles. Backend: each entry has `at` and follow-ups have `overdue`.
+5. **Backend checked at the owner's request:** permanent `tests/Feature/NotificationTest.php` (11 tests); full PHP suite 207 passed; `pint` passes. One real gap fixed: deleting a work, post or project left its comment notifications (`HasLikesAndComments` now removes them too). A suspected gap, `ids: []` marking everything, was a false alarm (Laravel's `filled()` counts an empty array as filled); a test locks it in. Old read rows are kept (owner's choice).
+6. Docs updated: `TASKS.md`, `ARCHITECTURE.md` (the panel's parts, the API, the test file), `DECISIONS.md` (a new decision), `PROJECT.md` (the Notifications row and Current Status), this file. `PHASES.md` untouched.
+7. **Nothing committed.** The panel is not yet seen in a browser by the owner; no JavaScript tests exist or were run for it; Prettier was not run (no config).
+8. Learning given: `created_at` as a Carbon object and `toIso8601String()`; why the server decides `overdue`; `filled()` vs `has()`; model `deleted` events in a trait; `RefreshDatabase`. Questions not yet answered by the owner (see `TASKS.md`).
+9. **Next:** the owner's browser check against the board; make the follow-up and expiry tiles open something; commit when the owner says.
+
 ## 2026-12-18
 
 ### Latest: every possible notification type connected (read this first)

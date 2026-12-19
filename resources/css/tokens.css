@@ -23,6 +23,8 @@
   --danger: #a51f18;
   --danger-fill: #ffb4ab;
   --on-danger-fill: #4d0804;
+  --new-fill: #fff8db;
+  --danger-wash: #fdecea;
   --violet: #4b32a8;
   --teal: #00595f;
   --shadow-color: #0b1622;
@@ -56,6 +58,8 @@
   --danger: #ffb4ab;
   --danger-fill: #93000a;
   --on-danger-fill: #ffdad6;
+  --new-fill: #252216;
+  --danger-wash: #331b1a;
   --violet: #c4b5ff;
   --teal: #63e0e6;
   --shadow-color: #00344a;

@@ -37,6 +37,8 @@
   --color-danger: var(--danger);
   --color-danger-fill: var(--danger-fill);
   --color-on-danger-fill: var(--on-danger-fill);
+  --color-new-fill: var(--new-fill);
+  --color-danger-wash: var(--danger-wash);
   --color-violet: var(--violet);
   --color-teal: var(--teal);
   --color-scrim: var(--scrim);

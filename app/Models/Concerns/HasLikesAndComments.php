@@ -4,6 +4,7 @@ namespace App\Models\Concerns;
 
 use App\Models\Comment;
 use App\Models\Like;
+use App\Notifications\CommentAdded;
 use App\Notifications\ThingLiked;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
@@ -22,7 +23,7 @@ trait HasLikesAndComments
             $model->likes()->delete();
             $model->comments()->delete();
             DatabaseNotification::query()
-                ->where('type', ThingLiked::class)
+                ->whereIn('type', [ThingLiked::class, CommentAdded::class])
                 ->where('data->thing_type', $model->getMorphClass())
                 ->where('data->thing_id', $model->getKey())
                 ->delete();
